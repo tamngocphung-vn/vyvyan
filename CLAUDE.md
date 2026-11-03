@@ -1,0 +1,192 @@
+# CLAUDE.md
+
+Instructions for Claude Code working in this repository. Read this fully before making changes.
+
+## Project
+
+An **Android badminton training app** with a cute **Pokémon sticker theme** built on **Material Design 3**.
+
+- There is **one trainer**: the person using the app (the coach). No login, no trainer profile.
+  The trainer's avatar is always `mascot_dragonite.webp`, the silly Dragonite doodle.
+- There are **many trainees**. Each has a profile with a sticker avatar.
+- The trainer plans drills on a calendar, assigns trainees to days, and after a session **ticks each
+  trainee who trained**. Ticked sessions build the trainee's history and streaks.
+- Trainees can open their own profile on the same device to see their progress.
+
+App name: **Vyvyan** (`app_name` in `strings.xml`; never hard-code it).
+
+The app will grow over time. Build the MVP below cleanly, and don't build future features early.
+
+## Tech stack (confirmed)
+
+| Concern        | Choice                                                         |
+|----------------|----------------------------------------------------------------|
+| Language       | Kotlin (latest stable 2.x)                                     |
+| UI             | Jetpack Compose + **Material 3** (`androidx.compose.material3`) |
+| Navigation     | Navigation Compose, single `Activity`                           |
+| Architecture   | MVVM: `ViewModel` + `StateFlow` UI state, repository layer      |
+| Persistence    | Room (local, offline-only for MVP)                              |
+| DI             | Hilt                                                            |
+| Dates          | `java.time` (`LocalDate`); inject a `Clock` for "today"         |
+| Images         | Bundled WebP drawables in `res/drawable-nodpi/`                 |
+| Build          | Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`) |
+| Min / target   | minSdk 26, target/compile = latest stable installed SDK         |
+
+Package name: `com.vyvyan.badminton`.
+
+Ask before adding any dependency not listed here.
+
+## Environment
+
+- Android Studio is installed. Use its bundled JDK for command-line builds:
+  `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`
+- Android SDK: `~/Library/Android/sdk` (goes in `local.properties`, which is git-ignored).
+
+## Commands
+
+```bash
+./gradlew assembleDebug              # build debug APK
+./gradlew installDebug               # install on connected device/emulator
+./gradlew testDebugUnitTest          # JVM unit tests
+./gradlew connectedDebugAndroidTest  # instrumented/UI tests (needs device)
+./gradlew lint                       # Android lint
+```
+
+A change isn't done until `assembleDebug` and `testDebugUnitTest` pass.
+
+## MVP screens
+
+Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
+
+### 1. Calendar (home tab)
+- A large month grid filling most of the screen. Swipe or use arrows to change month, plus a "Today" button.
+- Each day cell shows the day number, up to 2 drill names as compact chips, and `+N` if there are more.
+- Small avatar dots for the trainees assigned that day.
+- Today is highlighted, past days are slightly muted, and future days look normal.
+- Tapping a day opens **Day Detail**.
+
+### 2. Day Detail (where drills are entered for a day)
+- Header with the full date.
+- **Drills section:** an ordered list of the day's drills. Add (pick from the library or create one inline),
+  remove, and reorder (drag or up/down buttons). Per-day fields: sets/reps or duration, and notes.
+- **Trainees section:** assign or unassign trainees for this day.
+- **Attendance:** each assigned trainee has a "Trained ✓" checkbox that the trainer ticks.
+  - Enabled only when the date is **today or in the past**.
+  - Disabled for future dates, with a short hint ("Can be ticked on or after the session day").
+
+### 3. Drills library (tab)
+- A list of reusable drills: name, category, default duration/reps, description.
+- Create, edit, delete. Categories (enum to start): Footwork, Clear, Drop, Smash, Net, Defense,
+  Serve, Fitness, Game play.
+
+### 4. Trainees list + Add/Edit Trainee
+- Trainee cards showing avatar sticker, name, and current streak.
+- "Add trainee" FAB opens a form: name (required), nickname, birth year (optional), level
+  (Beginner / Intermediate / Advanced), dominant hand, and **avatar** (grid picker of all stickers).
+- The trainee's avatar can be changed later from their profile (tap the avatar).
+
+### 5. Trainee Profile (also the trainee's own progress view)
+- Header: large avatar sticker (tap to change), name, level.
+- **Stats row:** current streak 🔥, best streak, sessions this month, total sessions, total minutes.
+- **Streak calendar:** a month view (swipeable) of this trainee only:
+  - trained days get a stamp (e.g. a Pokéball or their avatar sticker),
+  - past assigned days that weren't ticked are shown as missed (subtle, not shaming),
+  - future assigned days are outlined as "scheduled".
+- **History list:** completed sessions only, newest first, with the date and the drills done (from the snapshot).
+- Make it fun and kid-friendly. It should feel like a trainer card.
+
+## Data model (Room)
+
+```
+Trainee(id, name, nickname?, birthYear?, level, dominantHand, avatarKey, createdAt)
+Drill(id, name, category, defaultDurationMin?, defaultReps?, description?)
+PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?)
+Assignment(id, traineeId, date: LocalDate)                  // unique (traineeId, date)
+TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
+TrainingRecordDrill(recordId, drillName, category, durationMin?, reps?)  // snapshot
+```
+
+Rules (enforce in use cases/repositories, not only in the UI, and unit-test them):
+- Store `LocalDate` with a Room `TypeConverter` (epoch day `Long`).
+- A `TrainingRecord` can only be created when `date <= today` and the trainee is assigned to that date.
+- **The past is immutable:** when a record is created, **snapshot** the day's drills into
+  `TrainingRecordDrill`. Later edits to the calendar or the drill library never change history.
+- Unticking "Trained" deletes that record. Deleting a trainee deletes their assignments and records.
+- Deleting a drill from the library removes future `PlannedDrill`s but never touches records.
+
+Streaks (compute in `domain/`; don't store them):
+- A streak counts **consecutive assigned sessions that were trained**. Days with no assignment don't break it.
+- A past assigned day without a record breaks the streak.
+- Today's assignment that isn't ticked yet doesn't break it.
+- Best streak = the longest such run ever.
+
+## Theme & assets
+
+Root `assets/` is the **design reference** (not the Android `assets/` folder). See `assets/STICKERS.md`.
+- `calendar.jpg`, the "Poketober 2026" sticker calendar, is the **main visual reference**.
+- The 29 stickers are already converted to `app/src/main/res/drawable-nodpi/sticker_<key>.webp` (512px).
+  They have opaque white backgrounds, so always render them on a white rounded surface.
+- `mascot_dragonite.webp` (transparent) is the **trainer's avatar**. Show it in the top app bar (e.g.
+  "Coach Dragonite" greeting on Calendar), next to the attendance ticks on Day Detail, and in empty
+  states / the splash screen. It's **not** in the trainee avatar picker. It's transparent, so it needs
+  no white backing.
+
+Style direction (from `calendar.jpg`):
+- Clean white cards, thin light-grey grid lines, rounded corners, generous padding.
+- Colours: coral red (like the "Poke" lettering) is **primary**, teal/sky blue (like "tober 2026" and the
+  stars) is **secondary**, and near-black is used for the top bar and headers. Sample exact hex values from
+  the image and generate the full M3 colour scheme from them. Support light and dark themes.
+- Playful but readable: a rounded font (e.g. Nunito or Fredoka via downloadable Google Fonts), sticker
+  avatars, and a small Pokéball-style motif for the FAB, streak stamps and empty states. Don't use official
+  Pokémon logos or trademarked fonts.
+- Use real Material 3 components (TopAppBar, NavigationBar, Cards, FAB, Chips, Dialogs). Theme them;
+  don't reinvent them.
+
+Asset rules:
+- Map stickers through one `Stickers` object (`avatarKey` → `@DrawableRes` + display name). Profiles
+  store the stable key, never a resource ID. Unknown key → fallback sticker.
+- Never rename a shipped sticker file (that would break stored keys). Add new ones instead.
+- Resource names must be lowercase `[a-z0-9_]` and can't start with a digit. Downscale new art to
+  ~512px WebP. Leave originals in root `assets/` untouched.
+- The stickers are fan art by "Yellowdog", which is fine for personal/family use. Flag it to the user
+  before any public release (e.g. Play Store).
+
+## Code conventions
+
+- Packages:
+  ```
+  com.vyvyan.badminton/
+    data/        (Room entities, DAOs, database, repositories)
+    domain/      (models, use cases: MarkTrainedUseCase, StreakCalculator, ...)
+    ui/theme/    (Color.kt, Theme.kt, Type.kt, Shape.kt)
+    ui/calendar/ ui/day/ ui/drills/ ui/trainees/ ui/profile/
+    ui/components/ (shared composables: StickerAvatar, AvatarPicker, DrillChip, MonthGrid, ...)
+    navigation/
+  ```
+- `MonthGrid` is shared by the main Calendar and the profile streak calendar. Build it once, with
+  a slot for cell content.
+- One `XxxScreen` (stateless, takes UI state + callbacks) and one `XxxViewModel` per screen. A thin
+  `XxxRoute` composable wires them together. Every screen gets a `@Preview` with fake data.
+- All user-facing strings go in `strings.xml`. Every icon and image needs a content description.
+- Touch targets ≥ 48dp. Text must stay readable over sticker decoration.
+- No `!!`. No blocking calls on the main thread. Use Room's suspend/Flow APIs.
+- Unit-test ViewModels and use cases with a fixed `Clock`, especially "past days only", snapshots and streaks.
+
+## Working agreement
+
+- Work in small, verifiable slices (see `.agents/skills/incremental-implementation`). Suggested order:
+  1. Project scaffold, theme, bottom nav with empty screens, `Stickers` + `StickerAvatar`.
+  2. Room schema + repositories + use cases + tests (incl. streaks).
+  3. Drills library.
+  4. Trainees list + Add/Edit trainee with avatar picker.
+  5. Calendar month grid.
+  6. Day Detail (drills, assignments, attendance ticks).
+  7. Trainee Profile: stats, streak calendar, history.
+- After each slice: build, run the tests, and summarize what changed and how to see it on the device.
+- Don't commit, push or add dependencies without asking.
+- If a requirement here is ambiguous, ask instead of guessing, and update this file once it's decided.
+
+## Out of scope for now (future ideas; don't build yet)
+
+Multiple trainers/accounts, cloud sync, notifications/reminders, XP & badges ("Pokédex" of mastered
+drills), video clips per drill, statistics charts, export/share, iOS.

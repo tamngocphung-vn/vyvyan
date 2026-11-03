@@ -7,8 +7,11 @@ enum class Level { Beginner, Intermediate, Advanced }
 
 enum class Hand { Right, Left }
 
-/** Stored by name in the database: renaming an entry needs a migration. */
-enum class DrillCategory { Footwork, Clear, Drop, Smash, Net, Defense, Serve, Fitness, GamePlay }
+/**
+ * Stored by name in the database: renaming an entry needs a migration. Declaration order is the
+ * display order (strokes first, then movement and conditioning).
+ */
+enum class DrillCategory { Serve, Clear, Drive, Drop, Smash, Net, Defense, Footwork, Fitness, GamePlay }
 
 data class Trainee(
     val id: Long = 0,

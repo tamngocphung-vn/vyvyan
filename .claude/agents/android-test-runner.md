@@ -38,6 +38,18 @@ On-device: wait at least 2s after any navigation tap before taking a screenshot.
 
 ## On-device check (only when asked)
 
+`adb` may not be on PATH: use `$ANDROID_HOME/platform-tools/adb`. Tap helper (zsh-safe; pass a grep
+pattern and optionally which match to use, e.g. `tap 'text="Smash"' 2`):
+
+```bash
+tap() { for i in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep "$1" | sed -n "${2:-1}p" | grep -o 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
+  [ -n "$b" ] && break; sleep 1; done; set -- ${=b}; adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }
+```
+
+Wait 2.5s after every tap. Before typing, tap the field and wait 1s, then check the typed value in a
+dump before saving. Start flows with `adb shell pm clear com.vyvyan.badminton` so data is the fresh seed.
+
 1. If `adb devices` shows no device, start the emulator in the background and wait for boot:
    ```bash
    $ANDROID_HOME/emulator/emulator -avd Medium_Phone_API_37.0 -no-snapshot-save -no-audio >/dev/null 2>&1 &

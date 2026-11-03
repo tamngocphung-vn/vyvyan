@@ -14,29 +14,36 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.vyvyan.badminton.navigation.TopLevelDestination
 import com.vyvyan.badminton.ui.calendar.CalendarScreen
-import com.vyvyan.badminton.ui.drills.DrillsScreen
+import com.vyvyan.badminton.ui.drills.DrillEditorRoute
+import com.vyvyan.badminton.ui.drills.DrillEditorViewModel
+import com.vyvyan.badminton.ui.drills.DrillsRoute
 import com.vyvyan.badminton.ui.trainees.TraineesScreen
 
 /**
  * App shell: bottom navigation plus the screen for the selected tab. Each screen draws its own
  * top bar (which handles the status bar inset), so this Scaffold adds no window insets of its own.
+ * The bottom bar shows only on the three tabs, not on detail screens like the drill editor.
  */
 @Composable
 fun VyvyanApp() {
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
+    val onTopLevel = TopLevelDestination.entries.any { it.route == currentDestination?.route }
 
     Scaffold(
         contentWindowInsets = WindowInsets(0),
         bottomBar = {
-            NavigationBar {
+            if (onTopLevel) NavigationBar {
                 TopLevelDestination.entries.forEach { destination ->
                     val selected = currentDestination?.hierarchy?.any { it.route == destination.route } == true
                     NavigationBarItem(
@@ -66,8 +73,28 @@ fun VyvyanApp() {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(TopLevelDestination.Calendar.route) { CalendarScreen() }
-            composable(TopLevelDestination.Drills.route) { DrillsScreen() }
+            composable(TopLevelDestination.Drills.route) {
+                DrillsRoute(
+                    onAddDrill = { navController.navigate(drillEditorRoute(drillId = 0)) },
+                    onOpenDrill = { navController.navigate(drillEditorRoute(it)) },
+                )
+            }
+            composable(
+                route = DRILL_EDITOR_ROUTE,
+                arguments = listOf(navArgument(DrillEditorViewModel.DRILL_ID_ARG) { type = NavType.LongType; defaultValue = 0L }),
+            ) {
+                DrillEditorRoute(onClose = { navController.popBackStackFrom(DRILL_EDITOR_ROUTE) })
+            }
             composable(TopLevelDestination.Trainees.route) { TraineesScreen() }
         }
     }
+}
+
+private const val DRILL_EDITOR_ROUTE = "drills/edit?${DrillEditorViewModel.DRILL_ID_ARG}={${DrillEditorViewModel.DRILL_ID_ARG}}"
+
+private fun drillEditorRoute(drillId: Long) = "drills/edit?${DrillEditorViewModel.DRILL_ID_ARG}=$drillId"
+
+/** Pops only if [route] is on top, so a double "close" (e.g. Save then back) can't pop the tab below. */
+private fun NavHostController.popBackStackFrom(route: String) {
+    if (currentBackStackEntry?.destination?.route == route) popBackStack()
 }

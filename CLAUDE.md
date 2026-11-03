@@ -99,8 +99,16 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 
 ### 3. Drills library (tab)
 - A list of reusable drills: name, category, default duration/reps, description.
-- Create, edit, delete. Categories (enum to start): Footwork, Clear, Drop, Smash, Net, Defense,
-  Serve, Fitness, Game play.
+- Create, edit, delete. Categories, in display order: Serve, Clear, Drive, Drop shot, Smash, Net play,
+  Defense, Footwork, Fitness, Game play.
+- Built in part 3: list grouped by category (`DrillsScreen`), with a full-screen editor
+  (`DrillEditorScreen`, route `drills/edit?drillId=`, where 0 means new). The bottom bar hides on the editor.
+  Delete asks for confirmation and explains that past days and history keep the drill.
+
+### Seed data (first launch)
+`SeedDatabaseCallback` runs once, when the database is created: 5 drills (Drive, Clear, Drop shot, Smash,
+Net kill; 10 min each) and one trainee, **Vivian** (Eevee avatar). Users can edit or delete them. It only
+runs on a fresh install, and never re-adds anything.
 
 ### 4. Trainees list + Add/Edit Trainee
 - Trainee cards showing avatar sticker, name, and current streak.
@@ -206,13 +214,23 @@ Asset rules:
     domain/      (models, use cases: MarkTrainedUseCase, StreakCalculator, ...)
     ui/theme/    (Color.kt, Theme.kt, Type.kt, Shape.kt)
     ui/calendar/ ui/day/ ui/drills/ ui/trainees/ ui/profile/
-    ui/components/ (shared composables: StickerAvatar, AvatarPicker, DrillChip, MonthGrid, ...)
+    ui/components/ (shared composables: StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState;
+                    later AvatarPicker, MonthGrid, ...)
     navigation/
   ```
 - `MonthGrid` is shared by the main Calendar and the profile streak calendar. Build it once, with
   a slot for cell content.
 - One `XxxScreen` (stateless, takes UI state + callbacks) and one `XxxViewModel` per screen. A thin
   `XxxRoute` composable wires them together. Every screen gets a `@Preview` with fake data.
+  - ViewModels are `@HiltViewModel`. Get them with `hiltViewModel()` from
+    `androidx.hilt.lifecycle.viewmodel.compose` (not the older `androidx.hilt.navigation.compose`).
+  - Expose one `StateFlow<XxxUiState>`. List screens use `stateIn(WhileSubscribed(5_000))`. Forms keep a
+    `MutableStateFlow` and set `isDone` when the screen should close. Close with a guarded pop
+    (`popBackStackFrom(route)`) so a double close can't pop the tab underneath.
+  - Navigation arguments reach the ViewModel through `SavedStateHandle`. Keep the arg name as a
+    constant on the ViewModel.
+- Test helpers live in `app/src/test/.../testing/`: `MainDispatcherRule` and fake repositories. Reuse
+  and extend them instead of writing new fakes per test.
 - All user-facing strings go in `strings.xml`. Every icon and image needs a content description.
 - Touch targets ≥ 48dp. Text must stay readable over sticker decoration.
 - No `!!`. No blocking calls on the main thread. Use Room's suspend/Flow APIs.
@@ -229,7 +247,8 @@ Asset rules:
   6. Day Detail (drills, assignments, attendance ticks).
   7. Trainee Profile: stats, streak calendar, history.
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
-- Don't commit, push or add dependencies without asking.
+- Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
+  so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
 - If a requirement here is ambiguous, ask instead of guessing, and update this file once it's decided.
 
 ## Out of scope for now (future ideas; don't build yet)

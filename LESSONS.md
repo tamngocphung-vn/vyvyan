@@ -87,6 +87,23 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   `implementation`. Check with `./gradlew -q :app:dependencies --configuration debugAndroidTestRuntimeClasspath | grep <lib>`
   (it's a read-only task, so the hook allows it in the main session).
 
+### 2026-11-03: Kotlin 2.4 rejects mixed-type `arrayOf(...)`
+- **What happened:** `db.execSQL(sql, arrayOf(name, category, 10, description))` failed with
+  `TYPE_INTERSECTION_AS_REIFIED_ERROR` (inferred `Comparable<*> & Serializable`).
+- **Rule:** Give mixed bind-argument arrays an explicit type: `arrayOf<Any>(...)` (or `arrayOf<Any?>` with nulls).
+
+### 2026-11-03: Emulator UI driving is flaky; keep it short
+- **What happened:** In a long on-device flow, `adb shell input text "Shadow%sfootwork"` typed only "Sh"
+  (which then got saved), `uiautomator dump` sometimes returned "null root node", and a screenshot after a
+  tap caught the previous screen. The first tap on "Smash" hit the category header, not the row.
+- **Rule:**
+  - Retry dumps, wait 2.5s+ after taps, and pick the right match when a label appears twice (header and row).
+  - Before typing, tap the field and wait 1s. Type short words with `input text` and check the field
+    value in the dump before saving.
+  - Run `pm clear` first so test data never lingers.
+  - A few taps and a screenshot are quicker and more reliable from the main session with plain `adb`
+    (the hook only guards Gradle). Use the subagent for builds, tests and long flows.
+
 ### 2026-11-03: Check real versions instead of guessing
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
 - **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven

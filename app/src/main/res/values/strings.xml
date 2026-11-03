@@ -19,6 +19,47 @@
     <string name="trainees_empty_title">No trainees yet</string>
     <string name="trainees_empty_body">Add your players and let each one pick a sticker buddy.</string>
 
+    <!-- Common actions -->
+    <string name="action_save">Save</string>
+    <string name="action_close">Close</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_cancel">Cancel</string>
+
+    <!-- Drill categories -->
+    <string name="drill_category_serve">Serve</string>
+    <string name="drill_category_clear">Clear</string>
+    <string name="drill_category_drive">Drive</string>
+    <string name="drill_category_drop">Drop shot</string>
+    <string name="drill_category_smash">Smash</string>
+    <string name="drill_category_net">Net play</string>
+    <string name="drill_category_defense">Defense</string>
+    <string name="drill_category_footwork">Footwork</string>
+    <string name="drill_category_fitness">Fitness</string>
+    <string name="drill_category_game_play">Game play</string>
+
+    <!-- Drills library -->
+    <string name="drills_add">New drill</string>
+    <string name="drills_empty_action">Add your first drill</string>
+    <string name="drill_minutes">%1$d min</string>
+    <plurals name="drill_reps">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+
+    <!-- Drill editor -->
+    <string name="drill_editor_new_title">New drill</string>
+    <string name="drill_editor_edit_title">Edit drill</string>
+    <string name="drill_name_label">Name</string>
+    <string name="drill_name_error">Give the drill a name</string>
+    <string name="drill_category_label">Category</string>
+    <string name="drill_minutes_label">Minutes</string>
+    <string name="drill_reps_label">Reps</string>
+    <string name="drill_optional">Optional</string>
+    <string name="drill_description_label">Description (optional)</string>
+    <string name="drill_delete">Delete drill</string>
+    <string name="drill_delete_title">Delete this drill?</string>
+    <string name="drill_delete_body">It\'s removed from the drill list and from upcoming days. Past days and training history keep it.</string>
+
     <!-- Sticker names (see assets/STICKERS.md) -->
     <string name="sticker_lycanroc">Lycanroc</string>
     <string name="sticker_reuniclus">Reuniclus</string>

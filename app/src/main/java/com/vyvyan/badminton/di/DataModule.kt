@@ -2,6 +2,7 @@ package com.vyvyan.badminton.di
 
 import android.content.Context
 import androidx.room.Room
+import com.vyvyan.badminton.data.local.SeedDatabaseCallback
 import com.vyvyan.badminton.data.local.VyvyanDatabase
 import com.vyvyan.badminton.data.repository.RoomDrillRepository
 import com.vyvyan.badminton.data.repository.RoomPlanRepository
@@ -26,7 +27,9 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): VyvyanDatabase =
-        Room.databaseBuilder(context, VyvyanDatabase::class.java, "vyvyan.db").build()
+        Room.databaseBuilder(context, VyvyanDatabase::class.java, "vyvyan.db")
+            .addCallback(SeedDatabaseCallback())
+            .build()
 
     @Provides fun traineeDao(db: VyvyanDatabase) = db.traineeDao()
     @Provides fun drillDao(db: VyvyanDatabase) = db.drillDao()

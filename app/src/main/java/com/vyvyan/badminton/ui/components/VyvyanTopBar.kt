@@ -16,6 +16,7 @@ import com.vyvyan.badminton.ui.theme.VyvyanTheme
 /**
  * The dark header band from calendar.jpg: an optional teal [overline] above a bold title.
  * The header is dark in both themes, so MainActivity keeps the status bar icons light.
+ * Detail screens pass a back or close button as [navigationIcon].
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -23,6 +24,7 @@ fun VyvyanTopBar(
     title: String,
     modifier: Modifier = Modifier,
     overline: String? = null,
+    navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val colors = VyvyanTheme.extraColors
@@ -44,10 +46,12 @@ fun VyvyanTopBar(
                 )
             }
         },
+        navigationIcon = navigationIcon,
         actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = colors.header,
             titleContentColor = colors.onHeader,
+            navigationIconContentColor = colors.onHeader,
             actionIconContentColor = colors.onHeader,
         ),
     )

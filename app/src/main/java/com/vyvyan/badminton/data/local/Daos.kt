@@ -1,0 +1,145 @@
+package com.vyvyan.badminton.data.local
+
+import androidx.room.Dao
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import androidx.room.Transaction
+import androidx.room.Update
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+@Dao
+interface TraineeDao {
+    @Query("SELECT * FROM trainee ORDER BY name COLLATE NOCASE")
+    fun observeAll(): Flow<List<TraineeEntity>>
+
+    @Query("SELECT * FROM trainee WHERE id = :id")
+    fun observe(id: Long): Flow<TraineeEntity?>
+
+    @Insert
+    suspend fun insert(trainee: TraineeEntity): Long
+
+    @Update
+    suspend fun update(trainee: TraineeEntity)
+
+    /** Assignments and training records go with it (foreign-key CASCADE). */
+    @Query("DELETE FROM trainee WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface DrillDao {
+    @Query("SELECT * FROM drill WHERE archived = 0 ORDER BY category, name COLLATE NOCASE")
+    fun observeActive(): Flow<List<DrillEntity>>
+
+    @Query("SELECT * FROM drill WHERE id = :id AND archived = 0")
+    fun observe(id: Long): Flow<DrillEntity?>
+
+    @Insert
+    suspend fun insert(drill: DrillEntity): Long
+
+    @Update
+    suspend fun update(drill: DrillEntity)
+
+    @Query("UPDATE drill SET archived = 1 WHERE id = :id")
+    suspend fun archive(id: Long)
+
+    @Query("DELETE FROM planned_drill WHERE drillId = :drillId AND date > :today")
+    suspend fun deletePlannedAfter(drillId: Long, today: LocalDate)
+
+    @Transaction
+    suspend fun archiveAndUnplanFuture(id: Long, today: LocalDate) {
+        archive(id)
+        deletePlannedAfter(id, today)
+    }
+}
+
+@Dao
+interface PlanDao {
+    @Query(
+        """
+        SELECT pd.id, pd.date, pd.drillId, d.name AS drillName, d.category, pd.position,
+               pd.durationMin, pd.reps, pd.notes
+        FROM planned_drill pd JOIN drill d ON d.id = pd.drillId
+        WHERE pd.date BETWEEN :from AND :to
+        ORDER BY pd.date, pd.position
+        """,
+    )
+    fun observePlannedDrills(from: LocalDate, to: LocalDate): Flow<List<PlannedDrillRow>>
+
+    @Query("SELECT * FROM assignment WHERE date BETWEEN :from AND :to")
+    fun observeAssignments(from: LocalDate, to: LocalDate): Flow<List<AssignmentEntity>>
+
+    @Query("SELECT date FROM assignment WHERE traineeId = :traineeId ORDER BY date")
+    fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>>
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM planned_drill WHERE date = :date")
+    suspend fun maxPosition(date: LocalDate): Int
+
+    @Insert
+    suspend fun insertPlannedDrill(plannedDrill: PlannedDrillEntity): Long
+
+    @Transaction
+    suspend fun appendPlannedDrill(plannedDrill: PlannedDrillEntity): Long =
+        insertPlannedDrill(plannedDrill.copy(position = maxPosition(plannedDrill.date) + 1))
+
+    @Query("UPDATE planned_drill SET durationMin = :durationMin, reps = :reps, notes = :notes WHERE id = :id")
+    suspend fun updatePlannedDrill(id: Long, durationMin: Int?, reps: Int?, notes: String?)
+
+    @Query("DELETE FROM planned_drill WHERE id = :id")
+    suspend fun deletePlannedDrill(id: Long)
+
+    @Query("UPDATE planned_drill SET position = :position WHERE id = :id AND date = :date")
+    suspend fun setPosition(id: Long, date: LocalDate, position: Int)
+
+    @Transaction
+    suspend fun reorder(date: LocalDate, orderedIds: List<Long>) {
+        orderedIds.forEachIndexed { index, id -> setPosition(id, date, index) }
+    }
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAssignment(assignment: AssignmentEntity)
+
+    @Query("DELETE FROM assignment WHERE traineeId = :traineeId AND date = :date")
+    suspend fun deleteAssignment(traineeId: Long, date: LocalDate)
+
+    @Query("DELETE FROM training_record WHERE traineeId = :traineeId AND date = :date")
+    suspend fun deleteRecord(traineeId: Long, date: LocalDate)
+
+    @Transaction
+    suspend fun unassign(traineeId: Long, date: LocalDate) {
+        deleteRecord(traineeId, date)
+        deleteAssignment(traineeId, date)
+    }
+}
+
+@Dao
+interface TrainingRecordDao {
+    @Transaction
+    @Query("SELECT * FROM training_record WHERE traineeId = :traineeId ORDER BY date DESC")
+    fun observeForTrainee(traineeId: Long): Flow<List<RecordWithDrills>>
+
+    @Query("SELECT traineeId FROM training_record WHERE date = :date")
+    fun observeTraineeIdsOn(date: LocalDate): Flow<List<Long>>
+
+    @Query("SELECT EXISTS(SELECT 1 FROM training_record WHERE traineeId = :traineeId AND date = :date)")
+    suspend fun exists(traineeId: Long, date: LocalDate): Boolean
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertRecord(record: TrainingRecordEntity): Long
+
+    @Insert
+    suspend fun insertDrills(drills: List<TrainingRecordDrillEntity>)
+
+    /** Inserts the record and its drill snapshot together. Does nothing if one already exists. */
+    @Transaction
+    suspend fun insertWithDrills(record: TrainingRecordEntity, drills: List<TrainingRecordDrillEntity>) {
+        val recordId = insertRecord(record)
+        if (recordId == -1L) return
+        insertDrills(drills.map { it.copy(recordId = recordId) })
+    }
+
+    @Query("DELETE FROM training_record WHERE traineeId = :traineeId AND date = :date")
+    suspend fun delete(traineeId: Long, date: LocalDate)
+}

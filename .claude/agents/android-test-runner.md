@@ -27,7 +27,9 @@ Run exactly the tasks the caller asks for. If they don't say, run:
 Other tasks you may be asked for: `lint`, `installDebug`, `connectedDebugAndroidTest`.
 
 Always pipe Gradle output through `tail` or `grep`. Never print full logs. If a test fails, read its
-XML report in `app/build/test-results/` for the exact assertion message.
+XML report for the exact assertion message:
+- JVM unit tests: `app/build/test-results/testDebugUnitTest/`
+- Device tests (`connectedDebugAndroidTest`): `app/build/outputs/androidTest-results/connected/debug/`
 
 If a resource error makes no sense (e.g. "resource ... not found" for a file that exists), rerun
 once with `clean` before reporting. Stale incremental state is a known cause (see LESSONS.md).

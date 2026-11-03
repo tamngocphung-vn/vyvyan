@@ -1,0 +1,114 @@
+package com.vyvyan.badminton.data.repository
+
+import com.vyvyan.badminton.data.local.AssignmentEntity
+import com.vyvyan.badminton.data.local.DrillDao
+import com.vyvyan.badminton.data.local.PlanDao
+import com.vyvyan.badminton.data.local.PlannedDrillEntity
+import com.vyvyan.badminton.data.local.TraineeDao
+import com.vyvyan.badminton.data.local.TrainingRecordDao
+import com.vyvyan.badminton.data.local.TrainingRecordDrillEntity
+import com.vyvyan.badminton.data.local.TrainingRecordEntity
+import com.vyvyan.badminton.data.local.toEntity
+import com.vyvyan.badminton.data.local.toModel
+import com.vyvyan.badminton.domain.model.DayPlan
+import com.vyvyan.badminton.domain.model.Drill
+import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.Trainee
+import com.vyvyan.badminton.domain.model.TrainingRecord
+import com.vyvyan.badminton.domain.repository.DrillRepository
+import com.vyvyan.badminton.domain.repository.PlanRepository
+import com.vyvyan.badminton.domain.repository.TraineeRepository
+import com.vyvyan.badminton.domain.repository.TrainingRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import java.time.Instant
+import java.time.LocalDate
+import javax.inject.Inject
+
+class RoomTraineeRepository @Inject constructor(private val dao: TraineeDao) : TraineeRepository {
+    override fun observeAll(): Flow<List<Trainee>> = dao.observeAll().map { list -> list.map { it.toModel() } }
+    override fun observe(id: Long): Flow<Trainee?> = dao.observe(id).map { it?.toModel() }
+
+    override suspend fun upsert(trainee: Trainee): Long =
+        if (trainee.id == 0L) dao.insert(trainee.toEntity()) else trainee.id.also { dao.update(trainee.toEntity()) }
+
+    override suspend fun delete(id: Long) = dao.delete(id)
+}
+
+class RoomDrillRepository @Inject constructor(private val dao: DrillDao) : DrillRepository {
+    override fun observeAll(): Flow<List<Drill>> = dao.observeActive().map { list -> list.map { it.toModel() } }
+    override fun observe(id: Long): Flow<Drill?> = dao.observe(id).map { it?.toModel() }
+
+    override suspend fun upsert(drill: Drill): Long =
+        if (drill.id == 0L) dao.insert(drill.toEntity()) else drill.id.also { dao.update(drill.toEntity()) }
+
+    override suspend fun delete(id: Long, today: LocalDate) = dao.archiveAndUnplanFuture(id, today)
+}
+
+class RoomPlanRepository @Inject constructor(private val dao: PlanDao) : PlanRepository {
+
+    override fun observeRange(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DayPlan>> =
+        combine(dao.observePlannedDrills(from, to), dao.observeAssignments(from, to)) { drills, assignments ->
+            val drillsByDate = drills.map { it.toModel() }.groupBy { it.date }
+            val traineesByDate = assignments.groupBy({ it.date }, { it.traineeId })
+            (drillsByDate.keys + traineesByDate.keys).associateWith { date ->
+                DayPlan(
+                    date = date,
+                    drills = drillsByDate[date].orEmpty(),
+                    assignedTraineeIds = traineesByDate[date].orEmpty().toSet(),
+                )
+            }
+        }
+
+    override fun observeDay(date: LocalDate): Flow<DayPlan> =
+        observeRange(date, date).map { it[date] ?: DayPlan(date) }
+
+    override suspend fun getDay(date: LocalDate): DayPlan = observeDay(date).first()
+
+    override fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>> = dao.observeAssignedDates(traineeId)
+
+    override suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?): Long =
+        dao.appendPlannedDrill(
+            PlannedDrillEntity(date = date, drillId = drillId, position = 0, durationMin = durationMin, reps = reps, notes = notes),
+        )
+
+    override suspend fun updateDrill(plannedDrillId: Long, durationMin: Int?, reps: Int?, notes: String?) =
+        dao.updatePlannedDrill(plannedDrillId, durationMin, reps, notes)
+
+    override suspend fun removeDrill(plannedDrillId: Long) = dao.deletePlannedDrill(plannedDrillId)
+
+    override suspend fun reorderDrills(date: LocalDate, orderedIds: List<Long>) = dao.reorder(date, orderedIds)
+
+    override suspend fun assign(traineeId: Long, date: LocalDate) = dao.insertAssignment(AssignmentEntity(traineeId, date))
+
+    override suspend fun unassign(traineeId: Long, date: LocalDate) = dao.unassign(traineeId, date)
+}
+
+class RoomTrainingRepository @Inject constructor(private val dao: TrainingRecordDao) : TrainingRepository {
+    override fun observeRecords(traineeId: Long): Flow<List<TrainingRecord>> =
+        dao.observeForTrainee(traineeId).map { list -> list.map { it.toModel() } }
+
+    override fun observeTrainedTraineeIds(date: LocalDate): Flow<Set<Long>> =
+        dao.observeTraineeIdsOn(date).map { it.toSet() }
+
+    override suspend fun isTrained(traineeId: Long, date: LocalDate): Boolean = dao.exists(traineeId, date)
+
+    override suspend fun saveRecord(traineeId: Long, date: LocalDate, completedAt: Instant, drills: List<RecordDrill>) =
+        dao.insertWithDrills(
+            TrainingRecordEntity(traineeId = traineeId, date = date, completedAt = completedAt),
+            drills.mapIndexed { index, drill ->
+                TrainingRecordDrillEntity(
+                    recordId = 0,
+                    position = index,
+                    drillName = drill.drillName,
+                    category = drill.category,
+                    durationMin = drill.durationMin,
+                    reps = drill.reps,
+                )
+            },
+        )
+
+    override suspend fun deleteRecord(traineeId: Long, date: LocalDate) = dao.delete(traineeId, date)
+}

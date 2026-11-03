@@ -8,7 +8,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.vyvyan.badminton.ui.VyvyanApp
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         // The header band is dark in both themes, so status bar icons are always light.

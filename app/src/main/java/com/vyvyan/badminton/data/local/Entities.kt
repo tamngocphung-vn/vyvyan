@@ -1,0 +1,132 @@
+package com.vyvyan.badminton.data.local
+
+import androidx.room.ColumnInfo
+import androidx.room.Embedded
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+import androidx.room.Relation
+import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.Hand
+import com.vyvyan.badminton.domain.model.Level
+import java.time.Instant
+import java.time.LocalDate
+
+@Entity(tableName = "trainee")
+data class TraineeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val nickname: String?,
+    val birthYear: Int?,
+    val level: Level,
+    val dominantHand: Hand,
+    val avatarKey: String,
+    val createdAt: Instant,
+)
+
+/** Deleting a drill only sets [archived], so past days keep showing it. */
+@Entity(tableName = "drill")
+data class DrillEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val category: DrillCategory,
+    val defaultDurationMin: Int?,
+    val defaultReps: Int?,
+    val description: String?,
+    @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
+)
+
+@Entity(
+    tableName = "planned_drill",
+    foreignKeys = [ForeignKey(entity = DrillEntity::class, parentColumns = ["id"], childColumns = ["drillId"])],
+    indices = [Index("date"), Index("drillId")],
+)
+data class PlannedDrillEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val date: LocalDate,
+    val drillId: Long,
+    val position: Int,
+    val durationMin: Int?,
+    val reps: Int?,
+    val notes: String?,
+)
+
+@Entity(
+    tableName = "assignment",
+    primaryKeys = ["traineeId", "date"],
+    foreignKeys = [
+        ForeignKey(
+            entity = TraineeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["traineeId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("date")],
+)
+data class AssignmentEntity(
+    val traineeId: Long,
+    val date: LocalDate,
+)
+
+@Entity(
+    tableName = "training_record",
+    foreignKeys = [
+        ForeignKey(
+            entity = TraineeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["traineeId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["traineeId", "date"], unique = true), Index("date")],
+)
+data class TrainingRecordEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val traineeId: Long,
+    val date: LocalDate,
+    val completedAt: Instant,
+)
+
+/** Snapshot of a drill as it was when the session was recorded. No link back to [DrillEntity]. */
+@Entity(
+    tableName = "training_record_drill",
+    foreignKeys = [
+        ForeignKey(
+            entity = TrainingRecordEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["recordId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("recordId")],
+)
+data class TrainingRecordDrillEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val recordId: Long,
+    val position: Int,
+    val drillName: String,
+    val category: DrillCategory,
+    val durationMin: Int?,
+    val reps: Int?,
+)
+
+/** Query result: a planned drill joined with its drill's name and category. */
+data class PlannedDrillRow(
+    val id: Long,
+    val date: LocalDate,
+    val drillId: Long,
+    val drillName: String,
+    val category: DrillCategory,
+    val position: Int,
+    val durationMin: Int?,
+    val reps: Int?,
+    val notes: String?,
+)
+
+data class RecordWithDrills(
+    @Embedded val record: TrainingRecordEntity,
+    @Relation(parentColumn = "id", entityColumn = "recordId")
+    val drills: List<TrainingRecordDrillEntity>,
+)

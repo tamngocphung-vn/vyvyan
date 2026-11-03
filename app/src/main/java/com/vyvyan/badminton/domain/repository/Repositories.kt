@@ -1,0 +1,73 @@
+package com.vyvyan.badminton.domain.repository
+
+import com.vyvyan.badminton.domain.model.DayPlan
+import com.vyvyan.badminton.domain.model.Drill
+import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.Trainee
+import com.vyvyan.badminton.domain.model.TrainingRecord
+import kotlinx.coroutines.flow.Flow
+import java.time.Instant
+import java.time.LocalDate
+
+interface TraineeRepository {
+    fun observeAll(): Flow<List<Trainee>>
+    fun observe(id: Long): Flow<Trainee?>
+
+    /** Inserts when [Trainee.id] is 0, otherwise updates. Returns the id. */
+    suspend fun upsert(trainee: Trainee): Long
+
+    /** Also deletes the trainee's assignments and training records. */
+    suspend fun delete(id: Long)
+}
+
+interface DrillRepository {
+    /** Library drills (deleted ones excluded), by category then name. */
+    fun observeAll(): Flow<List<Drill>>
+    fun observe(id: Long): Flow<Drill?>
+
+    /** Inserts when [Drill.id] is 0, otherwise updates. Returns the id. */
+    suspend fun upsert(drill: Drill): Long
+
+    /**
+     * Removes the drill from the library and from days after [today]. Past and today's plans keep
+     * it, and training records are never touched.
+     */
+    suspend fun delete(id: Long, today: LocalDate)
+}
+
+interface PlanRepository {
+    /** Day plans between [from] and [to] inclusive. Days with nothing planned are left out. */
+    fun observeRange(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DayPlan>>
+    fun observeDay(date: LocalDate): Flow<DayPlan>
+    suspend fun getDay(date: LocalDate): DayPlan
+
+    /** All dates the trainee is assigned to, oldest first. */
+    fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>>
+
+    /** Appends the drill to the end of the day. Returns the planned drill's id. */
+    suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?): Long
+    suspend fun updateDrill(plannedDrillId: Long, durationMin: Int?, reps: Int?, notes: String?)
+    suspend fun removeDrill(plannedDrillId: Long)
+
+    /** Sets the day's order to [orderedIds]. */
+    suspend fun reorderDrills(date: LocalDate, orderedIds: List<Long>)
+
+    suspend fun assign(traineeId: Long, date: LocalDate)
+
+    /** Also removes the trainee's training record for that day, if any. */
+    suspend fun unassign(traineeId: Long, date: LocalDate)
+}
+
+interface TrainingRepository {
+    /** The trainee's completed sessions, newest first. */
+    fun observeRecords(traineeId: Long): Flow<List<TrainingRecord>>
+
+    /** Ids of trainees ticked as trained on [date]. */
+    fun observeTrainedTraineeIds(date: LocalDate): Flow<Set<Long>>
+
+    suspend fun isTrained(traineeId: Long, date: LocalDate): Boolean
+
+    /** Low-level write. Use [com.vyvyan.badminton.domain.MarkTrainedUseCase], which enforces the rules. */
+    suspend fun saveRecord(traineeId: Long, date: LocalDate, completedAt: Instant, drills: List<RecordDrill>)
+    suspend fun deleteRecord(traineeId: Long, date: LocalDate)
+}

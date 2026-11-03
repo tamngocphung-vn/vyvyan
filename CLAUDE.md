@@ -34,7 +34,8 @@ The app will grow over time. Build the MVP below cleanly, and don't build future
 | Build          | Gradle 9.8 wrapper, AGP 9.5 (built-in Kotlin, so no `kotlin-android` plugin), Kotlin DSL + version catalog |
 | Min / target   | minSdk 26, compile/target 37                                    |
 
-Hilt and Room get added in build part 2, when the data layer arrives.
+Versions in use: Room 2.8.5 (with the Room Gradle plugin for schema export), Hilt 2.60.1, KSP 2.3.13.
+Room 3.x exists but isn't used yet. Moving to it would be a deliberate migration.
 
 Package name: `com.vyvyan.badminton`.
 
@@ -121,20 +122,32 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 
 ```
 Trainee(id, name, nickname?, birthYear?, level, dominantHand, avatarKey, createdAt)
-Drill(id, name, category, defaultDurationMin?, defaultReps?, description?)
+Drill(id, name, category, defaultDurationMin?, defaultReps?, description?, archived)
 PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?)
-Assignment(id, traineeId, date: LocalDate)                  // unique (traineeId, date)
+Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
-TrainingRecordDrill(recordId, drillName, category, durationMin?, reps?)  // snapshot
+TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?)  // snapshot
 ```
+
+Where it lives (built in part 2):
+- `domain/model/`: plain Kotlin models. `domain/repository/`: repository interfaces. `domain/`: use cases
+  (`MarkTrainedUseCase`, `StreakCalculator`). The domain layer has no Android or Room imports.
+- `data/local/`: Room entities, DAOs, converters, mappers. `data/repository/`: `Room*Repository` implementations.
+- `di/DataModule.kt`: Hilt bindings, plus the app-wide `Clock`. Always get "today" from the injected `Clock`.
+- Room schemas are exported to `app/schemas/` and committed. Bump the DB version and write a migration
+  for every schema change; never use destructive fallback (it would wipe training history).
+- Enums are stored by name, so renaming an enum entry needs a migration.
 
 Rules (enforce in use cases/repositories, not only in the UI, and unit-test them):
 - Store `LocalDate` with a Room `TypeConverter` (epoch day `Long`).
 - A `TrainingRecord` can only be created when `date <= today` and the trainee is assigned to that date.
 - **The past is immutable:** when a record is created, **snapshot** the day's drills into
   `TrainingRecordDrill`. Later edits to the calendar or the drill library never change history.
-- Unticking "Trained" deletes that record. Deleting a trainee deletes their assignments and records.
-- Deleting a drill from the library removes future `PlannedDrill`s but never touches records.
+- Unticking "Trained" deletes that record. Unassigning a trainee from a day also deletes that day's record.
+  Deleting a trainee deletes their assignments and records (foreign-key cascade).
+- Deleting a drill **archives** it (it disappears from the library) and removes it from days **after**
+  today. Past days and today keep showing it, and training records are never touched.
+- Ticking "Trained" twice is a no-op: the first snapshot wins.
 
 Streaks (compute in `domain/`; don't store them):
 - A streak counts **consecutive assigned sessions that were trained**. Days with no assignment don't break it.

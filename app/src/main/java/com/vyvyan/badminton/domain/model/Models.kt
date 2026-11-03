@@ -1,0 +1,67 @@
+package com.vyvyan.badminton.domain.model
+
+import java.time.Instant
+import java.time.LocalDate
+
+enum class Level { Beginner, Intermediate, Advanced }
+
+enum class Hand { Right, Left }
+
+/** Stored by name in the database: renaming an entry needs a migration. */
+enum class DrillCategory { Footwork, Clear, Drop, Smash, Net, Defense, Serve, Fitness, GamePlay }
+
+data class Trainee(
+    val id: Long = 0,
+    val name: String,
+    val nickname: String? = null,
+    val birthYear: Int? = null,
+    val level: Level = Level.Beginner,
+    val dominantHand: Hand = Hand.Right,
+    val avatarKey: String,
+    val createdAt: Instant,
+)
+
+data class Drill(
+    val id: Long = 0,
+    val name: String,
+    val category: DrillCategory,
+    val defaultDurationMin: Int? = null,
+    val defaultReps: Int? = null,
+    val description: String? = null,
+)
+
+/** A drill placed on a calendar day. [position] orders drills within the day. */
+data class PlannedDrill(
+    val id: Long,
+    val date: LocalDate,
+    val drillId: Long,
+    val drillName: String,
+    val category: DrillCategory,
+    val position: Int,
+    val durationMin: Int? = null,
+    val reps: Int? = null,
+    val notes: String? = null,
+)
+
+/** Everything planned for one calendar day. */
+data class DayPlan(
+    val date: LocalDate,
+    val drills: List<PlannedDrill> = emptyList(),
+    val assignedTraineeIds: Set<Long> = emptySet(),
+)
+
+/** A completed session. [drills] is a snapshot taken when the trainer ticked "Trained". */
+data class TrainingRecord(
+    val id: Long = 0,
+    val traineeId: Long,
+    val date: LocalDate,
+    val completedAt: Instant,
+    val drills: List<RecordDrill>,
+)
+
+data class RecordDrill(
+    val drillName: String,
+    val category: DrillCategory,
+    val durationMin: Int? = null,
+    val reps: Int? = null,
+)

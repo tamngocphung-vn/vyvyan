@@ -1,0 +1,160 @@
+package com.vyvyan.badminton.data
+
+import androidx.room.Room
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vyvyan.badminton.data.local.VyvyanDatabase
+import com.vyvyan.badminton.data.repository.RoomDrillRepository
+import com.vyvyan.badminton.data.repository.RoomPlanRepository
+import com.vyvyan.badminton.data.repository.RoomTraineeRepository
+import com.vyvyan.badminton.data.repository.RoomTrainingRepository
+import com.vyvyan.badminton.domain.MarkTrainedResult
+import com.vyvyan.badminton.domain.MarkTrainedUseCase
+import com.vyvyan.badminton.domain.model.Drill
+import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.Trainee
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+@RunWith(AndroidJUnit4::class)
+class VyvyanDatabaseTest {
+
+    private val today = LocalDate.of(2026, 11, 10)
+    private val clock = Clock.fixed(today.atTime(18, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
+
+    private lateinit var db: VyvyanDatabase
+    private lateinit var trainees: RoomTraineeRepository
+    private lateinit var drills: RoomDrillRepository
+    private lateinit var plans: RoomPlanRepository
+    private lateinit var training: RoomTrainingRepository
+    private lateinit var markTrained: MarkTrainedUseCase
+
+    @Before
+    fun setUp() {
+        db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), VyvyanDatabase::class.java).build()
+        trainees = RoomTraineeRepository(db.traineeDao())
+        drills = RoomDrillRepository(db.drillDao())
+        plans = RoomPlanRepository(db.planDao())
+        training = RoomTrainingRepository(db.trainingRecordDao())
+        markTrained = MarkTrainedUseCase(plans, training, clock)
+    }
+
+    @After
+    fun tearDown() = db.close()
+
+    private suspend fun newTrainee(name: String = "Vy") =
+        trainees.upsert(Trainee(name = name, avatarKey = "eevee", createdAt = Instant.EPOCH))
+
+    private suspend fun newDrill(name: String, category: DrillCategory = DrillCategory.Footwork) =
+        drills.upsert(Drill(name = name, category = category))
+
+    @Test
+    fun drillsAreAppendedInOrderAndCanBeReordered() = runTest {
+        val a = plans.addDrill(today, newDrill("Shadow"), 10, null, null)
+        val b = plans.addDrill(today, newDrill("Smash"), null, 20, "Full power")
+        assertEquals(listOf("Shadow", "Smash"), plans.getDay(today).drills.map { it.drillName })
+
+        plans.reorderDrills(today, listOf(b, a))
+        val day = plans.getDay(today)
+        assertEquals(listOf("Smash", "Shadow"), day.drills.map { it.drillName })
+        assertEquals("Full power", day.drills.first().notes)
+    }
+
+    @Test
+    fun recordSnapshotSurvivesPlanAndLibraryChanges() = runTest {
+        val vy = newTrainee()
+        val drillId = newDrill("Net kills", DrillCategory.Net)
+        val planned = plans.addDrill(today, drillId, 15, null, null)
+        plans.assign(vy, today)
+        assertEquals(MarkTrainedResult.Success, markTrained(vy, today))
+
+        drills.upsert(Drill(id = drillId, name = "Renamed", category = DrillCategory.Smash))
+        plans.removeDrill(planned)
+
+        val record = training.observeRecords(vy).first().single()
+        assertEquals("Net kills", record.drills.single().drillName)
+        assertEquals(DrillCategory.Net, record.drills.single().category)
+        assertEquals(15, record.drills.single().durationMin)
+    }
+
+    @Test
+    fun futureDayCannotBeMarkedTrained() = runTest {
+        val vy = newTrainee()
+        val tomorrow = today.plusDays(1)
+        plans.assign(vy, tomorrow)
+
+        assertEquals(MarkTrainedResult.FutureDate, markTrained(vy, tomorrow))
+        assertFalse(training.isTrained(vy, tomorrow))
+    }
+
+    @Test
+    fun deletingDrillKeepsPastAndTodayButRemovesFuture() = runTest {
+        val drillId = newDrill("Clears")
+        plans.addDrill(today.minusDays(1), drillId, null, null, null)
+        plans.addDrill(today, drillId, null, null, null)
+        plans.addDrill(today.plusDays(1), drillId, null, null, null)
+
+        drills.delete(drillId, today)
+
+        assertTrue(drills.observeAll().first().isEmpty())
+        assertNull(drills.observe(drillId).first())
+        assertEquals(1, plans.getDay(today.minusDays(1)).drills.size)
+        assertEquals(1, plans.getDay(today).drills.size)
+        assertEquals(0, plans.getDay(today.plusDays(1)).drills.size)
+    }
+
+    @Test
+    fun unassignRemovesThatDaysRecord() = runTest {
+        val vy = newTrainee()
+        plans.assign(vy, today)
+        markTrained(vy, today)
+
+        plans.unassign(vy, today)
+
+        assertFalse(training.isTrained(vy, today))
+        assertTrue(plans.getDay(today).assignedTraineeIds.isEmpty())
+    }
+
+    @Test
+    fun deletingTraineeCascadesAssignmentsAndRecords() = runTest {
+        val vy = newTrainee("Vy")
+        val an = newTrainee("An")
+        plans.assign(vy, today)
+        plans.assign(an, today)
+        markTrained(vy, today)
+        markTrained(an, today)
+
+        trainees.delete(vy)
+
+        assertEquals(setOf(an), plans.getDay(today).assignedTraineeIds)
+        assertEquals(setOf(an), training.observeTrainedTraineeIds(today).first())
+        assertTrue(training.observeRecords(vy).first().isEmpty())
+        assertEquals(listOf("An"), trainees.observeAll().first().map { it.name })
+    }
+
+    @Test
+    fun monthRangeGroupsByDay() = runTest {
+        val vy = newTrainee()
+        val drillId = newDrill("Serve")
+        plans.addDrill(today, drillId, null, null, null)
+        plans.assign(vy, today.plusDays(2))
+
+        val range = plans.observeRange(today.withDayOfMonth(1), today.withDayOfMonth(30)).first()
+
+        assertEquals(setOf(today, today.plusDays(2)), range.keys)
+        assertEquals(1, range.getValue(today).drills.size)
+        assertEquals(setOf(vy), range.getValue(today.plusDays(2)).assignedTraineeIds)
+    }
+}

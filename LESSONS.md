@@ -68,6 +68,15 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   crossfade, not a layout bug.
 - **Rule:** Wait 2s or more after navigating before taking a screenshot. Re-shoot before "fixing" overlaps.
 
+### 2026-11-03: Device tests use the app's dependency versions
+- **What happened:** All `connectedDebugAndroidTest` tests failed with
+  `NoSuchMethodError: runBlockingK$default` from `runTest`.
+- **Why:** AGP pins the androidTest classpath to the app's versions (`{strictly 1.9.0}` coroutines, from
+  AndroidX), but `kotlinx-coroutines-test` 1.11.0 needs core 1.11.0.
+- **Rule:** When adding a test library, also declare its runtime counterpart at the same version in
+  `implementation`. Check with `./gradlew -q :app:dependencies --configuration debugAndroidTestRuntimeClasspath | grep <lib>`
+  (it's a read-only task, so the hook allows it in the main session).
+
 ### 2026-11-03: Check real versions instead of guessing
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
 - **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven

@@ -35,6 +35,25 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew lint                       # lint checks
 ```
 
+## Project layout
+
+```
+app/src/main/java/com/vyvyan/badminton/
+  MainActivity.kt            entry point (edge-to-edge, theme)
+  navigation/                bottom-nav tabs
+  ui/VyvyanApp.kt            app shell: bottom nav + screens
+  ui/theme/                  colours (from the calendar art), Nunito type, theme
+  ui/components/             StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState, Stickers
+  ui/calendar|drills|trainees/  one folder per screen
+```
+
+## Working with Claude Code
+
+- [CLAUDE.md](CLAUDE.md) holds the spec and conventions. [LESSONS.md](LESSONS.md) is a running log of
+  mistakes and fixes, so future sessions don't repeat them.
+- Builds and tests run in the `android-test-runner` subagent (Haiku). A hook in `.claude/settings.json`
+  blocks Gradle build/test runs in the main session, so long logs stay out of the conversation.
+
 ## Assets
 
 - `assets/` holds the original design reference: the "Poketober 2026" sticker calendar and its stickers.

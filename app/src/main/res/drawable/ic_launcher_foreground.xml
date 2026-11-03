@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Coach Dragonite inside the adaptive-icon safe zone (66dp of 108dp). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/mascot_dragonite"
+    android:inset="24%" />

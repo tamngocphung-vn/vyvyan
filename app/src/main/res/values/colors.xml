@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Matches lightSurface / darkSurface in ui/theme/Color.kt -->
+    <color name="window_background">#FFFFF8F6</color>
+    <color name="ic_launcher_background">#FFFFDBD1</color>
+</resources>

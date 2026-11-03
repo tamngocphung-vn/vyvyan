@@ -1,0 +1,74 @@
+# Lessons learned
+
+A running log of mistakes, surprises, and better ways of working, kept for future Claude sessions and
+subagents. **Read this before starting a task. Add an entry whenever something goes wrong, a check
+catches a mistake, or the user corrects you.**
+
+Entry format: `### YYYY-MM-DD: short title`, then **What happened**, **Why**, and **Rule**. Keep each
+entry short. When a rule becomes a permanent convention, move it into CLAUDE.md and mark the entry
+`(promoted)`.
+
+---
+
+### 2026-11-03: Android resource names (promoted)
+- **What happened:** The sticker source files are named like `861854180_..._n.jpg`.
+- **Why:** Android resource names must be lowercase `[a-z0-9_]` and must not start with a digit.
+- **Rule:** Rename assets before copying them into `res/`. Mapping is in `assets/STICKERS.md`.
+
+### 2026-11-03: "Transparent" images can be fake
+- **What happened:** `dragonite.jpeg` had a grey/white checkerboard baked into the pixels. The first
+  edge flood-fill missed an enclosed pocket between the head and an antenna.
+- **Why:** JPEG has no alpha. Clip-art sites paint the checkerboard into the image.
+- **Rule:** View any "transparent" image on a dark background before shipping it. Clear every
+  background-coloured pixel, not only the edge-connected ones, when the subject has no such colours.
+
+### 2026-11-03: Don't scrub artist credits
+- **What happened:** The Dragonite doodle has a tiny artist URL near the feet.
+- **Rule:** Keep attribution and watermarks. Tell the user instead of removing them.
+
+### 2026-11-03: Identify assets by looking, and flag uncertainty
+- **What happened:** I guessed one sticker as "mystery_spider". The user said it is Eternatus.
+- **Rule:** When unsure, use a neutral key, mark it `?` in STICKERS.md, and ask. Rename keys only
+  before any data uses them.
+
+### 2026-11-03: git identity wasn't configured
+- **What happened:** `git commit` would have failed. No `user.name` or `user.email` was set.
+- **Rule:** Check `git config user.email` before the first commit. Set it repo-locally from the user's
+  account email and tell them.
+
+### 2026-11-03: zsh glob in grep flags
+- **What happened:** `grep -rn ... --include=*.md` failed with "no matches found".
+- **Why:** zsh expands the unquoted glob before grep sees it.
+- **Rule:** Quote globs in flags: `--include='*.md'`.
+
+### 2026-11-03: zsh doesn't word-split variables
+- **What happened:** `for p in "a b" ...; do set -- $p` produced empty `$1`/`$2`, creating `ic_.xml`.
+- **Why:** The Bash tool runs zsh. Unquoted `$p` stays one word in zsh.
+- **Rule:** Use zsh multi-variable loops (`for src dst in a b c d; do`) or `${=p}`. Check outputs with `ls`.
+
+### 2026-11-03: New subagent definitions load only at session start
+- **What happened:** `.claude/agents/android-test-runner.md` was created mid-session, and the
+  `android-test-runner` agent type wasn't found.
+- **Rule:** In the session that creates an agent, use `general-purpose` with `model: haiku` and tell it
+  to read and follow the agent file. From the next session on, use the agent type directly.
+
+### 2026-11-03: Renaming a res/ folder needs a clean build
+- **What happened:** After moving `mipmap-anydpi-v26` to `mipmap-anydpi` (lint ObsoleteSdkInt), the
+  incremental build failed with `AAPT: resource mipmap/ic_launcher not found`, though the file was fine.
+- **Why:** Stale incremental resource-merge state still pointed at the old folder.
+- **Rule:** After renaming or moving resource folders, ask the test runner for
+  `clean assembleDebug` before debugging anything else.
+
+### 2026-11-03: Piping Gradle through tail hides the exit code
+- **What happened:** The runner reported tail's exit code (0), not Gradle's.
+- **Rule:** The runner uses `set -o pipefail`. Trust the `BUILD SUCCESSFUL/FAILED` line.
+
+### 2026-11-03: Screenshots right after a tab switch catch the crossfade
+- **What happened:** The Drills screenshot showed two empty states overlapping. It was the NavHost
+  crossfade, not a layout bug.
+- **Rule:** Wait 2s or more after navigating before taking a screenshot. Re-shoot before "fixing" overlaps.
+
+### 2026-11-03: Check real versions instead of guessing
+- **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
+- **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven
+  `maven-metadata.xml` before writing `libs.versions.toml`.

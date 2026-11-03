@@ -29,8 +29,12 @@ The app will grow over time. Build the MVP below cleanly, and don't build future
 | DI             | Hilt                                                            |
 | Dates          | `java.time` (`LocalDate`); inject a `Clock` for "today"         |
 | Images         | Bundled WebP drawables in `res/drawable-nodpi/`                 |
-| Build          | Gradle Kotlin DSL + version catalog (`gradle/libs.versions.toml`) |
-| Min / target   | minSdk 26, target/compile = latest stable installed SDK         |
+| Icons          | Material Symbols **Rounded** as vector drawables in `res/drawable/ic_*.xml` (outlined + `_filled`); no icon library |
+| Font           | Nunito variable font, bundled in `res/font/nunito.ttf` (OFL; licence in `assets/fonts/`) |
+| Build          | Gradle 9.8 wrapper, AGP 9.5 (built-in Kotlin, so no `kotlin-android` plugin), Kotlin DSL + version catalog |
+| Min / target   | minSdk 26, compile/target 37                                    |
+
+Hilt and Room get added in build part 2, when the data layer arrives.
 
 Package name: `com.vyvyan.badminton`.
 
@@ -41,6 +45,24 @@ Ask before adding any dependency not listed here.
 - Android Studio is installed. Use its bundled JDK for command-line builds:
   `export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"`
 - Android SDK: `~/Library/Android/sdk` (goes in `local.properties`, which is git-ignored).
+
+## Before you start
+
+1. Read `LESSONS.md`: past mistakes and the rules that came out of them.
+2. Use the installed agent skills (`.claude/skills/`, start with `using-agent-skills`) whenever
+   they apply, e.g. `incremental-implementation` for building and `frontend-ui-engineering` for any UI.
+3. When something goes wrong, a check catches a mistake, or the user corrects you, add an entry to
+   `LESSONS.md` before finishing the task.
+
+## Builds and tests run in a subagent
+
+All Gradle build/test/lint/install runs go through the **`android-test-runner`** subagent
+(`.claude/agents/android-test-runner.md`, Haiku), so long Gradle logs stay out of the main conversation.
+- A PreToolUse hook (`.claude/hooks/gradle-guard.sh`) denies those Gradle tasks in the main session.
+  Subagent calls are allowed.
+- Tell the subagent which tasks to run. For on-device checks, give it a screenshot path in the
+  session scratchpad.
+- Non-build Gradle commands (e.g. `./gradlew --version`, `wrapper`) may run directly.
 
 ## Commands
 
@@ -141,6 +163,17 @@ Style direction (from `calendar.jpg`):
   Pokémon logos or trademarked fonts.
 - Use real Material 3 components (TopAppBar, NavigationBar, Cards, FAB, Chips, Dialogs). Theme them;
   don't reinvent them.
+
+Layout structure (built in part 1, keep it consistent):
+- `VyvyanApp` = `Scaffold` holding only the bottom `NavigationBar` (with `contentWindowInsets = WindowInsets(0)`)
+  plus a `NavHost`. Tabs show a filled icon when selected and an outlined one otherwise, always with a label.
+- Every screen draws its own `VyvyanTopBar` (the dark header band with an optional teal overline). Top-level
+  tabs show `TrainerAvatar` on the right. Detail screens (e.g. Day Detail) use the same bar with a back arrow.
+- A screen that needs a FAB or snackbar uses its own `Scaffold(contentWindowInsets = WindowInsets(0))`, so
+  insets aren't applied twice.
+- Colours come from `MaterialTheme.colorScheme` roles. The only extras are `VyvyanTheme.extraColors`
+  (header band). Never hard-code hex values in screens.
+- Spacing scale: 4, 8, 12, 16, 24, 32 dp. Screen edge padding 16dp. Empty states use `EmptyState`.
 
 Asset rules:
 - Map stickers through one `Stickers` object (`avatarKey` → `@DrawableRes` + display name). Profiles

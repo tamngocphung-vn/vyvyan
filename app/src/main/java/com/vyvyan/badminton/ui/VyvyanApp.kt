@@ -22,7 +22,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.vyvyan.badminton.navigation.TopLevelDestination
-import com.vyvyan.badminton.ui.calendar.CalendarScreen
+import com.vyvyan.badminton.ui.calendar.CalendarRoute
 import com.vyvyan.badminton.ui.drills.DrillEditorRoute
 import com.vyvyan.badminton.ui.drills.DrillEditorViewModel
 import com.vyvyan.badminton.ui.drills.DrillsRoute
@@ -74,7 +74,8 @@ fun VyvyanApp() {
             startDestination = TopLevelDestination.Calendar.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable(TopLevelDestination.Calendar.route) { CalendarScreen() }
+            // Day cells become tappable when Day Detail arrives (part 6).
+            composable(TopLevelDestination.Calendar.route) { CalendarRoute(onDayClick = null) }
             composable(TopLevelDestination.Drills.route) {
                 DrillsRoute(
                     onAddDrill = { navController.navigate(drillEditorRoute(drillId = 0)) },

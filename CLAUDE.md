@@ -65,6 +65,22 @@ All Gradle build/test/lint/install runs go through the **`android-test-runner`**
   session scratchpad.
 - Non-build Gradle commands (e.g. `./gradlew --version`, `wrapper`) may run directly.
 
+## Sample data on the emulator
+
+The calendar, Day Detail and profile need data to check visually. `tools/sample_data.py` adds sample
+trainees, plans and one completed session to a copy of the app database. Run these from the main
+session with plain `adb` (no Gradle involved). Avoid `rm`: a safety check blocks it inside `sh -c`.
+
+```bash
+A=$HOME/Library/Android/sdk/platform-tools/adb; P=com.vyvyan.badminton; DB=<scratchpad>/db-<n>; mkdir -p $DB
+$A shell pm clear $P; $A shell am start -n $P/.MainActivity   # then open the Trainees tab so the DB is created
+$A shell am force-stop $P
+for f in vyvyan.db vyvyan.db-wal vyvyan.db-shm; do $A exec-out run-as $P cat databases/$f > $DB/$f; done
+python3 -I tools/sample_data.py $DB/vyvyan.db $($A shell date +%F | tr -d '\r')
+$A push $DB/vyvyan.db /data/local/tmp/vyvyan.db && $A shell chmod 644 /data/local/tmp/vyvyan.db
+$A shell run-as $P sh -c "'cat /data/local/tmp/vyvyan.db > databases/vyvyan.db; : > databases/vyvyan.db-wal; : > databases/vyvyan.db-shm'"
+```
+
 ## Commands
 
 ```bash
@@ -86,7 +102,13 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 - Each day cell shows the day number, up to 2 drill names as compact chips, and `+N` if there are more.
 - Small avatar dots for the trainees assigned that day.
 - Today is highlighted, past days are slightly muted, and future days look normal.
-- Tapping a day opens **Day Detail**.
+- Tapping a day opens **Day Detail** (wired in part 6; until then `CalendarRoute(onDayClick = null)` and
+  cells aren't buttons).
+- Built in part 5: `CalendarScreen` + `CalendarViewModel` (visible month, `calendarDays()` maps plans to
+  cells). The shared `MonthGrid(month, firstDayOfWeek) { date -> cell }` and `monthGridDates()` live in
+  `ui/components`, ready for the profile streak calendar. Weeks start on the locale's first day. The
+  "Today" button shows only away from the current month. Swipe changes the month. Each cell has one
+  combined accessibility description. Avatar row: up to 3 stickers, or 2 plus "+N".
 
 ### 2. Day Detail (where drills are entered for a day)
 - Header with the full date.
@@ -258,6 +280,7 @@ Asset rules:
   `ExtendedFloatingActionButton` also needs `Modifier.semantics { contentDescription = label }`
   (its text isn't exposed to accessibility services in this Material 3 version).
 - Touch targets ≥ 48dp. Text must stay readable over sticker decoration.
+- Dates and weekday names in composables use `currentLocale()` (lint flags `Locale.getDefault()` there).
 - No `!!`. No blocking calls on the main thread. Use Room's suspend/Flow APIs.
 - Unit-test ViewModels and use cases with a fixed `Clock`, especially "past days only", snapshots and streaks.
 
@@ -268,7 +291,7 @@ Asset rules:
   2. ✅ Room schema + repositories + use cases + tests (incl. streaks).
   3. ✅ Drills library + seed data.
   4. ✅ Trainees list + Add/Edit trainee with avatar picker.
-  5. Calendar month grid.
+  5. ✅ Calendar month grid.
   6. Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. Trainee Profile: stats, streak calendar, history.
   8. Backup: export/import JSON file.

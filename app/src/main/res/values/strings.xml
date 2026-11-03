@@ -12,8 +12,6 @@
     <string name="trainer_avatar_description">Coach Dragonite (you)</string>
 
     <!-- Empty states -->
-    <string name="calendar_empty_title">No sessions planned yet</string>
-    <string name="calendar_empty_body">Soon you\'ll pick a day here, plan its drills and choose who\'s training.</string>
     <string name="drills_empty_title">No drills yet</string>
     <string name="drills_empty_body">Build your drill library: footwork, clears, smashes, net play and more.</string>
     <string name="trainees_empty_title">No trainees yet</string>
@@ -90,6 +88,21 @@
     <string name="trainee_delete">Delete trainee</string>
     <string name="trainee_delete_title">Delete %1$s?</string>
     <string name="trainee_delete_body">Their assignments and full training history will be deleted too. This can\'t be undone.</string>
+
+    <!-- Calendar -->
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_today">Today</string>
+    <string name="calendar_more">+%1$d</string>
+    <string name="calendar_day_nothing">Nothing planned</string>
+    <plurals name="calendar_day_drills">
+        <item quantity="one">%1$d drill: %2$s</item>
+        <item quantity="other">%1$d drills: %2$s</item>
+    </plurals>
+    <plurals name="calendar_day_trainees">
+        <item quantity="one">%1$d trainee</item>
+        <item quantity="other">%1$d trainees</item>
+    </plurals>
 
     <!-- Sticker names (see assets/STICKERS.md) -->
     <string name="sticker_lycanroc">Lycanroc</string>

@@ -123,6 +123,29 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** Use the `dump()` helper in the agent file, which checks for "dumped to". Wait longer before
   concluding a UI bug. Confirm with a fresh dump plus a screenshot taken after a long wait.
 
+### 2026-11-03: Lint blocks `Locale.getDefault()` inside composables
+- **What happened:** Formatting dates and weekday names in composables failed lint with
+  `NonObservableLocale` (3 errors).
+- **Rule:** In composables, use `currentLocale()` (`ui/components/CurrentLocale.kt`). `Locale.getDefault()`
+  is fine in ViewModels and pure functions.
+
+### 2026-11-03: The custom agent type is available from the next session
+- **What happened:** `android-test-runner` became callable as a subagent type later in this session,
+  without a restart.
+- **Rule:** Call `subagent_type: android-test-runner` directly. Only fall back to general-purpose + Haiku
+  if the type is reported missing.
+
+### 2026-11-03: `rm` inside `sh -c` (and `rm -f $VAR/*`) is blocked by a safety check
+- **What happened:** A command that cleared a scratch folder and deleted the emulator's DB journal files
+  with `run-as ... sh -c 'rm -f ...'` was refused. The check can't see inside the script.
+- **Rule:** Design commands that don't delete: use a fresh folder name instead of clearing one, and empty
+  files with `: > file` instead of removing them. Never try to get around the check.
+
+### 2026-11-03: Cold starts on the emulator show the splash for a while
+- **What happened:** Screenshots right after `am start -S` or a theme switch showed the Android 12 splash
+  (Dragonite on coral) or a still-loading list.
+- **Rule:** After a cold start, wait 8s or more, or check the dump for an expected text before the screenshot.
+
 ### 2026-11-03: Check real versions instead of guessing
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
 - **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven

@@ -44,6 +44,9 @@ interface PlanRepository {
     /** All dates the trainee is assigned to, oldest first. */
     fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>>
 
+    /** Every trainee's assigned dates, keyed by trainee id. Used for streaks on the trainee list. */
+    fun observeAssignedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>>
+
     /** Appends the drill to the end of the day. Returns the planned drill's id. */
     suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?): Long
     suspend fun updateDrill(plannedDrillId: Long, durationMin: Int?, reps: Int?, notes: String?)
@@ -64,6 +67,9 @@ interface TrainingRepository {
 
     /** Ids of trainees ticked as trained on [date]. */
     fun observeTrainedTraineeIds(date: LocalDate): Flow<Set<Long>>
+
+    /** Every trainee's trained dates, keyed by trainee id. */
+    fun observeTrainedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>>
 
     suspend fun isTrained(traineeId: Long, date: LocalDate): Boolean
 

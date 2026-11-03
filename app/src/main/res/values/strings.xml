@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Vyvyan</string>
 
     <!-- Navigation -->
@@ -59,6 +59,37 @@
     <string name="drill_delete">Delete drill</string>
     <string name="drill_delete_title">Delete this drill?</string>
     <string name="drill_delete_body">It\'s removed from the drill list and from upcoming days. Past days and training history keep it.</string>
+
+    <!-- Trainees -->
+    <string name="trainees_add">Add trainee</string>
+    <string name="trainees_empty_action">Add your first trainee</string>
+    <string name="trainee_born">Born %1$d</string>
+    <plurals name="trainee_streak_description">
+        <item quantity="one">%1$d session streak</item>
+        <item quantity="other">%1$d session streak</item>
+    </plurals>
+    <string name="level_beginner">Beginner</string>
+    <string name="level_intermediate">Intermediate</string>
+    <string name="level_advanced">Advanced</string>
+    <string name="hand_right">Right</string>
+    <string name="hand_left">Left</string>
+
+    <!-- Trainee editor -->
+    <string name="trainee_editor_new_title">New trainee</string>
+    <string name="trainee_editor_edit_title">Edit trainee</string>
+    <string name="trainee_name_label">Name</string>
+    <string name="trainee_name_error">Enter the trainee\'s name</string>
+    <string name="trainee_nickname_label">Nickname (optional)</string>
+    <string name="trainee_birth_year_label">Birth year (optional)</string>
+    <!-- A year range, not a count, so no plural. -->
+    <string name="trainee_birth_year_error" tools:ignore="PluralsCandidate">Enter a year between %1$d and %2$d</string>
+    <string name="trainee_level_label">Level</string>
+    <string name="trainee_hand_label">Dominant hand</string>
+    <string name="trainee_change_avatar">Change sticker</string>
+    <string name="trainee_avatar_picker_title">Pick a sticker buddy</string>
+    <string name="trainee_delete">Delete trainee</string>
+    <string name="trainee_delete_title">Delete %1$s?</string>
+    <string name="trainee_delete_body">Their assignments and full training history will be deleted too. This can\'t be undone.</string>
 
     <!-- Sticker names (see assets/STICKERS.md) -->
     <string name="sticker_lycanroc">Lycanroc</string>

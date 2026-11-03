@@ -74,6 +74,9 @@ interface PlanDao {
     @Query("SELECT date FROM assignment WHERE traineeId = :traineeId ORDER BY date")
     fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>>
 
+    @Query("SELECT traineeId, date FROM assignment")
+    fun observeAllAssignedDates(): Flow<List<TraineeDateRow>>
+
     @Query("SELECT COALESCE(MAX(position), -1) FROM planned_drill WHERE date = :date")
     suspend fun maxPosition(date: LocalDate): Int
 
@@ -122,6 +125,9 @@ interface TrainingRecordDao {
 
     @Query("SELECT traineeId FROM training_record WHERE date = :date")
     fun observeTraineeIdsOn(date: LocalDate): Flow<List<Long>>
+
+    @Query("SELECT traineeId, date FROM training_record")
+    fun observeAllTrainedDates(): Flow<List<TraineeDateRow>>
 
     @Query("SELECT EXISTS(SELECT 1 FROM training_record WHERE traineeId = :traineeId AND date = :date)")
     suspend fun exists(traineeId: Long, date: LocalDate): Boolean

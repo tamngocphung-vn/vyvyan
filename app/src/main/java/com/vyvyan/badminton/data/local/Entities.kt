@@ -112,6 +112,9 @@ data class TrainingRecordDrillEntity(
     val reps: Int?,
 )
 
+/** Query result: one (trainee, date) pair. */
+data class TraineeDateRow(val traineeId: Long, val date: LocalDate)
+
 /** Query result: a planned drill joined with its drill's name and category. */
 data class PlannedDrillRow(
     val id: Long,

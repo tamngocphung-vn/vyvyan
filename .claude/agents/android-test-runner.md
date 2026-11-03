@@ -26,10 +26,14 @@ Run exactly the tasks the caller asks for. If they don't say, run:
 
 Other tasks you may be asked for: `lint`, `installDebug`, `connectedDebugAndroidTest`.
 
+There is no `timeout` command on this Mac. Don't use it; set the Bash tool's own timeout instead.
+
 Always pipe Gradle output through `tail` or `grep`. Never print full logs. If a test fails, read its
 XML report for the exact assertion message:
 - JVM unit tests: `app/build/test-results/testDebugUnitTest/`
 - Device tests (`connectedDebugAndroidTest`): `app/build/outputs/androidTest-results/connected/debug/`
+  One XML file there holds **several `<testsuite>` elements**. Count tests across all of them
+  (`grep -o '<testsuite [^>]*>' *.xml`), not just the first.
 
 If a resource error makes no sense (e.g. "resource ... not found" for a file that exists, or an error
 path outside the checkout you're building), rerun once with `clean ... --no-build-cache` before
@@ -38,16 +42,18 @@ On-device: wait at least 2s after any navigation tap before taking a screenshot.
 
 ## On-device check (only when asked)
 
-`adb` may not be on PATH: use `$ANDROID_HOME/platform-tools/adb`. Tap helper (zsh-safe; pass a grep
-pattern and optionally which match to use, e.g. `tap 'text="Smash"' 2`):
+`adb` may not be on PATH: use `$ANDROID_HOME/platform-tools/adb`. `uiautomator dump` sometimes fails
+with "null root node" and leaves the **previous** dump on disk, so always check it succeeded. Helpers
+(zsh-safe; `tap` takes a grep pattern and optionally which match to use, e.g. `tap 'text="Smash"' 2`):
 
 ```bash
-tap() { for i in 1 2 3; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
-  b=$(adb shell cat /sdcard/ui.xml | tr '>' '\n' | grep "$1" | sed -n "${2:-1}p" | grep -o 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
-  [ -n "$b" ] && break; sleep 1; done; set -- ${=b}; adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }
+dump() { for i in 1 2 3 4 5 6; do adb shell uiautomator dump /sdcard/ui.xml 2>&1 | grep -q 'dumped to' \
+  && { adb shell cat /sdcard/ui.xml | tr '>' '\n'; return 0; }; sleep 1.5; done; echo "DUMP FAILED" >&2; return 1; }
+tap() { b=$(dump | grep "$1" | sed -n "${2:-1}p" | grep -o 'bounds="[^"]*"' | grep -oE '[0-9]+' | tr '\n' ' ')
+  [ -z "$b" ] && { echo "NOT FOUND: $1"; return 1; }; set -- ${=b}; adb shell input tap $(( ($1+$3)/2 )) $(( ($2+$4)/2 )); }
 ```
 
-Wait 2.5s after every tap. Before typing, tap the field and wait 1s, then check the typed value in a
+Wait 2.5s after every tap (bottom sheets and dialogs can take 5s+ to animate in on this emulator). Before typing, tap the field and wait 1s, then check the typed value in a
 dump before saving. Start flows with `adb shell pm clear com.vyvyan.badminton` so data is the fresh seed.
 
 1. If `adb devices` shows no device, start the emulator in the background and wait for boot:

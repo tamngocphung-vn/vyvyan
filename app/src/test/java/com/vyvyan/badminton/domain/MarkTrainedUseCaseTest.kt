@@ -3,18 +3,13 @@ package com.vyvyan.badminton.domain
 import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.PlannedDrill
-import com.vyvyan.badminton.domain.model.RecordDrill
-import com.vyvyan.badminton.domain.model.TrainingRecord
-import com.vyvyan.badminton.domain.repository.PlanRepository
-import com.vyvyan.badminton.domain.repository.TrainingRepository
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import com.vyvyan.badminton.testing.FakePlanRepository
+import com.vyvyan.badminton.testing.FakeTrainingRepository
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Clock
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -83,39 +78,4 @@ class MarkTrainedUseCaseTest {
 
         assertEquals(listOf("Net kills"), training.records.single().drills.map { it.drillName })
     }
-}
-
-private class FakePlanRepository : PlanRepository {
-    val days = mutableMapOf<LocalDate, DayPlan>()
-
-    override suspend fun getDay(date: LocalDate) = days[date] ?: DayPlan(date)
-
-    override fun observeRange(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DayPlan>> = flowOf(days.toMap())
-    override fun observeDay(date: LocalDate): Flow<DayPlan> = flowOf(days[date] ?: DayPlan(date))
-    override fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>> = flowOf(emptyList())
-    override suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?) = 0L
-    override suspend fun updateDrill(plannedDrillId: Long, durationMin: Int?, reps: Int?, notes: String?) = Unit
-    override suspend fun removeDrill(plannedDrillId: Long) = Unit
-    override suspend fun reorderDrills(date: LocalDate, orderedIds: List<Long>) = Unit
-    override suspend fun assign(traineeId: Long, date: LocalDate) = Unit
-    override suspend fun unassign(traineeId: Long, date: LocalDate) = Unit
-}
-
-private class FakeTrainingRepository : TrainingRepository {
-    val records = mutableListOf<TrainingRecord>()
-
-    override suspend fun isTrained(traineeId: Long, date: LocalDate) =
-        records.any { it.traineeId == traineeId && it.date == date }
-
-    override suspend fun saveRecord(traineeId: Long, date: LocalDate, completedAt: Instant, drills: List<RecordDrill>) {
-        records += TrainingRecord(traineeId = traineeId, date = date, completedAt = completedAt, drills = drills)
-    }
-
-    override suspend fun deleteRecord(traineeId: Long, date: LocalDate) {
-        records.removeAll { it.traineeId == traineeId && it.date == date }
-    }
-
-    override fun observeRecords(traineeId: Long): Flow<List<TrainingRecord>> = flowOf(records.filter { it.traineeId == traineeId })
-    override fun observeTrainedTraineeIds(date: LocalDate): Flow<Set<Long>> =
-        flowOf(records.filter { it.date == date }.map { it.traineeId }.toSet())
 }

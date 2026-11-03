@@ -104,6 +104,25 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   - A few taps and a screenshot are quicker and more reliable from the main session with plain `adb`
     (the hook only guards Gradle). Use the subagent for builds, tests and long flows.
 
+### 2026-11-03: ExtendedFloatingActionButton text isn't exposed to accessibility
+- **What happened:** The "Add trainee" and "New drill" FABs had `text=""` and no content-desc in
+  `uiautomator dump`, so a screen reader would announce an unlabelled button (and adb taps by text failed).
+- **Rule:** Give every `ExtendedFloatingActionButton` `Modifier.semantics { contentDescription = label }`.
+  After building a screen, check the dump: every clickable node needs text or a content-desc.
+
+### 2026-11-03: Subagent reports can miscount; check surprising numbers
+- **What happened:** The runner reported "1/1 device tests" when 9 had run. It read only the first
+  `<testsuite>` in a multi-suite XML file.
+- **Rule:** If a count doesn't match what you expect, check the XML yourself (it's quick) and fix the agent
+  instructions, rather than trusting or re-running blindly.
+
+### 2026-11-03: A failed `uiautomator dump` leaves the old file behind
+- **What happened:** "NOT FOUND" taps and a "missing bottom bar" screenshot were really timing problems:
+  `uiautomator dump` failed with "null root node" (exit code still 0), and `cat` read the previous dump.
+  Screenshots also lag behind slow animations (a bottom sheet took over 5s).
+- **Rule:** Use the `dump()` helper in the agent file, which checks for "dumped to". Wait longer before
+  concluding a UI bug. Confirm with a fresh dump plus a screenshot taken after a long wait.
+
 ### 2026-11-03: Check real versions instead of guessing
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
 - **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven

@@ -115,6 +115,11 @@ runs on a fresh install, and never re-adds anything.
 - "Add trainee" FAB opens a form: name (required), nickname, birth year (optional), level
   (Beginner / Intermediate / Advanced), dominant hand, and **avatar** (grid picker of all stickers).
 - The trainee's avatar can be changed later from their profile (tap the avatar).
+- Built in part 4: `TraineesScreen` (rows with sticker, name, nickname · level · born year, and a gold
+  🔥 `StreakBadge` when the current streak is above 0) and `TraineeEditorScreen` (route
+  `trainees/edit?traineeId=`). New trainees start with the first sticker no one uses yet.
+  `AvatarPickerSheet` (in `ui/components`) is a reusable bottom-sheet grid. Tapping a trainee opens
+  the editor until the profile exists (part 7).
 
 ### 5. Trainee Profile (also the trainee's own progress view)
 - Header: large avatar sticker (tap to change), name, level.
@@ -250,6 +255,8 @@ Asset rules:
 - Test helpers live in `app/src/test/.../testing/`: `MainDispatcherRule` and fake repositories. Reuse
   and extend them instead of writing new fakes per test.
 - All user-facing strings go in `strings.xml`. Every icon and image needs a content description.
+  `ExtendedFloatingActionButton` also needs `Modifier.semantics { contentDescription = label }`
+  (its text isn't exposed to accessibility services in this Material 3 version).
 - Touch targets ≥ 48dp. Text must stay readable over sticker decoration.
 - No `!!`. No blocking calls on the main thread. Use Room's suspend/Flow APIs.
 - Unit-test ViewModels and use cases with a fixed `Clock`, especially "past days only", snapshots and streaks.
@@ -260,7 +267,7 @@ Asset rules:
   1. ✅ Project scaffold, theme, bottom nav with empty screens, `Stickers` + `StickerAvatar`.
   2. ✅ Room schema + repositories + use cases + tests (incl. streaks).
   3. ✅ Drills library + seed data.
-  4. Trainees list + Add/Edit trainee with avatar picker.
+  4. ✅ Trainees list + Add/Edit trainee with avatar picker.
   5. Calendar month grid.
   6. Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. Trainee Profile: stats, streak calendar, history.

@@ -145,6 +145,24 @@ class VyvyanDatabaseTest {
     }
 
     @Test
+    fun datesByTraineeCoverEveryTrainee() = runTest {
+        val vy = newTrainee("Vy")
+        val an = newTrainee("An")
+        plans.assign(vy, today.minusDays(2))
+        plans.assign(vy, today)
+        plans.assign(an, today)
+        markTrained(vy, today.minusDays(2))
+
+        val assigned = plans.observeAssignedDatesByTrainee().first()
+        val trained = training.observeTrainedDatesByTrainee().first()
+
+        assertEquals(setOf(today.minusDays(2), today), assigned.getValue(vy).toSet())
+        assertEquals(listOf(today), assigned.getValue(an))
+        assertEquals(listOf(today.minusDays(2)), trained.getValue(vy))
+        assertNull(trained[an])
+    }
+
+    @Test
     fun monthRangeGroupsByDay() = runTest {
         val vy = newTrainee()
         val drillId = newDrill("Serve")

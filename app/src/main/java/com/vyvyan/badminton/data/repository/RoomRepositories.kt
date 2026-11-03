@@ -69,6 +69,9 @@ class RoomPlanRepository @Inject constructor(private val dao: PlanDao) : PlanRep
 
     override fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>> = dao.observeAssignedDates(traineeId)
 
+    override fun observeAssignedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>> =
+        dao.observeAllAssignedDates().map { rows -> rows.groupBy({ it.traineeId }, { it.date }) }
+
     override suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?): Long =
         dao.appendPlannedDrill(
             PlannedDrillEntity(date = date, drillId = drillId, position = 0, durationMin = durationMin, reps = reps, notes = notes),
@@ -92,6 +95,9 @@ class RoomTrainingRepository @Inject constructor(private val dao: TrainingRecord
 
     override fun observeTrainedTraineeIds(date: LocalDate): Flow<Set<Long>> =
         dao.observeTraineeIdsOn(date).map { it.toSet() }
+
+    override fun observeTrainedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>> =
+        dao.observeAllTrainedDates().map { rows -> rows.groupBy({ it.traineeId }, { it.date }) }
 
     override suspend fun isTrained(traineeId: Long, date: LocalDate): Boolean = dao.exists(traineeId, date)
 

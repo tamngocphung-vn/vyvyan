@@ -26,7 +26,9 @@ import com.vyvyan.badminton.ui.calendar.CalendarScreen
 import com.vyvyan.badminton.ui.drills.DrillEditorRoute
 import com.vyvyan.badminton.ui.drills.DrillEditorViewModel
 import com.vyvyan.badminton.ui.drills.DrillsRoute
-import com.vyvyan.badminton.ui.trainees.TraineesScreen
+import com.vyvyan.badminton.ui.trainees.TraineeEditorRoute
+import com.vyvyan.badminton.ui.trainees.TraineeEditorViewModel
+import com.vyvyan.badminton.ui.trainees.TraineesRoute
 
 /**
  * App shell: bottom navigation plus the screen for the selected tab. Each screen draws its own
@@ -85,7 +87,19 @@ fun VyvyanApp() {
             ) {
                 DrillEditorRoute(onClose = { navController.popBackStackFrom(DRILL_EDITOR_ROUTE) })
             }
-            composable(TopLevelDestination.Trainees.route) { TraineesScreen() }
+            composable(TopLevelDestination.Trainees.route) {
+                TraineesRoute(
+                    onAddTrainee = { navController.navigate(traineeEditorRoute(traineeId = 0)) },
+                    // Opens the editor until the trainee profile arrives in part 7.
+                    onOpenTrainee = { navController.navigate(traineeEditorRoute(it)) },
+                )
+            }
+            composable(
+                route = TRAINEE_EDITOR_ROUTE,
+                arguments = listOf(navArgument(TraineeEditorViewModel.TRAINEE_ID_ARG) { type = NavType.LongType; defaultValue = 0L }),
+            ) {
+                TraineeEditorRoute(onClose = { navController.popBackStackFrom(TRAINEE_EDITOR_ROUTE) })
+            }
         }
     }
 }
@@ -93,6 +107,10 @@ fun VyvyanApp() {
 private const val DRILL_EDITOR_ROUTE = "drills/edit?${DrillEditorViewModel.DRILL_ID_ARG}={${DrillEditorViewModel.DRILL_ID_ARG}}"
 
 private fun drillEditorRoute(drillId: Long) = "drills/edit?${DrillEditorViewModel.DRILL_ID_ARG}=$drillId"
+
+private const val TRAINEE_EDITOR_ROUTE = "trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}={${TraineeEditorViewModel.TRAINEE_ID_ARG}}"
+
+private fun traineeEditorRoute(traineeId: Long) = "trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}=$traineeId"
 
 /** Pops only if [route] is on top, so a double "close" (e.g. Save then back) can't pop the tab below. */
 private fun NavHostController.popBackStackFrom(route: String) {

@@ -25,3 +25,6 @@ release/
 
 # Claude Code personal settings (shared settings.json stays tracked)
 .claude/settings.local.json
+
+# Release signing secrets (keystore lives in ~/Documents/Vyvyan-release-key/)
+keystore.properties

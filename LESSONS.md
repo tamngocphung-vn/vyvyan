@@ -162,6 +162,19 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   helper (poll the dump for an expected text) instead of fixed sleeps. It's faster and more reliable
   on this slow emulator.
 
+### 2026-11-03: The Gradle hook matched text, not just commands
+- **What happened:** A heredoc that wrote docs mentioning a Gradle release task was blocked, and so was
+  the first hook-test command. The pattern matched `gradlew ... assemble` anywhere in the command string.
+- **Rule:** The hook now matches only where gradlew runs as a command (line start or after `; & | (`).
+  Test it with `bash .claude/hooks/test-gradle-guard.sh` after any change. Put strings that look like
+  commands into files (Write/Edit) rather than inline in a Bash command.
+
+### 2026-11-03: Release and debug builds can't replace each other on a device
+- **What happened:** Installing the release APK on the emulator meant uninstalling the debug app first
+  (different signing keys). The next debug install will need the same.
+- **Rule:** On the emulator that's fine (it clears test data). On the user's phone, only ever install
+  release builds **over** each other, signed with the one key in `~/Documents/Vyvyan-release-key/`.
+
 ### 2026-11-03: Check real versions instead of guessing
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
 - **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven

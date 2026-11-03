@@ -26,6 +26,20 @@ export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
 ./gradlew installDebug
 ```
 
+## Install on your phone (release APK)
+
+1. Get the latest `vyvyan-<version>.apk` from `~/Documents/Vyvyan-releases/`.
+2. Copy it to the phone (Google Drive, email to yourself, or USB cable) and open it on the phone.
+3. When Android asks, allow the app you opened it with (Files, Drive, Gmail…) to **install unknown apps**,
+   then tap **Install**. Google Play Protect may warn that the app is unknown. Choose "Install anyway".
+4. Updating: install the newer APK the same way, **over** the existing app. Your data is kept.
+   Never uninstall first, because uninstalling deletes all training history.
+
+Alternatively, with USB debugging on: `adb install -r ~/Documents/Vyvyan-releases/vyvyan-<version>.apk`.
+
+The signing key lives in `~/Documents/Vyvyan-release-key/`. **Back it up.** Without it, future
+versions can't be installed over the current one.
+
 ## Useful commands
 
 ```bash

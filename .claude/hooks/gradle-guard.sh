@@ -9,7 +9,9 @@ input=$(cat)
 cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
 agent=$(printf '%s' "$input" | jq -r '.agent_id // empty')
 
-if printf '%s' "$cmd" | grep -Eq 'gradlew[^|;&]*\b(assemble|build|test|check|lint|install|connected)'; then
+# Match only where gradlew runs as a command (line start, or after ; & | ( ), so text that merely
+# mentions it (docs, heredocs, quoted strings) passes. Test cases: .claude/hooks/test-gradle-guard.sh
+if printf '%s' "$cmd" | grep -Eq '(^|[;&|(])[[:space:]]*([^[:space:];&|`]*/)?gradlew[^|;&]*\b(assemble|build|test|check|lint|install|connected)'; then
   if [ -z "$agent" ]; then
     jq -n '{hookSpecificOutput: {hookEventName: "PreToolUse", permissionDecision: "deny",
       permissionDecisionReason: "Gradle build/test/lint/install runs go through the android-test-runner subagent (Haiku) to keep logs out of the main context. Use the Agent tool with subagent_type \"android-test-runner\" and say which tasks to run."}}'

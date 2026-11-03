@@ -28,6 +28,10 @@ Other tasks you may be asked for: `lint`, `installDebug`, `connectedDebugAndroid
 
 There is no `timeout` command on this Mac. Don't use it; set the Bash tool's own timeout instead.
 
+If `installDebug` fails with `INSTALL_FAILED_UPDATE_INCOMPATIBLE` (signatures do not match), a
+**release** build is installed on the emulator. Run `adb uninstall com.vyvyan.badminton` and retry,
+and mention it in the report (this clears the emulator's app data). Never do this on a real phone.
+
 Always pipe Gradle output through `tail` or `grep`. Never print full logs. If a test fails, read its
 XML report for the exact assertion message:
 - JVM unit tests: `app/build/test-results/testDebugUnitTest/`

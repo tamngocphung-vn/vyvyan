@@ -81,6 +81,20 @@ $A push $DB/vyvyan.db /data/local/tmp/vyvyan.db && $A shell chmod 644 /data/loca
 $A shell run-as $P sh -c "'cat /data/local/tmp/vyvyan.db > databases/vyvyan.db; : > databases/vyvyan.db-wal; : > databases/vyvyan.db-shm'"
 ```
 
+## Release builds
+
+- Signing key: `~/Documents/Vyvyan-release-key/vyvyan-release.jks` (alias `vyvyan`). Passwords are in
+  `keystore.properties` at the repo root (git-ignored; a backup copy sits next to the key). **Never commit,
+  print or regenerate the key.** Every update must be signed with this same key, or Android refuses to
+  update and the user would have to uninstall, which wipes their training history.
+- Build with the runner (task `assembleRelease`). Output: `app/build/outputs/apk/release/app-release.apk`.
+  Copy it to `~/Documents/Vyvyan-releases/vyvyan-<versionName>.apk`.
+- Bump `versionCode` (+1) and `versionName` for every release given to the user; Android won't install
+  an APK with a lower or equal versionCode over an existing one.
+- R8 shrinking is off (`isMinifyEnabled = false`). Turning it on needs a full on-device test of the release build.
+- Debug and release builds share the package name, so they can't be installed side by side. Switching
+  between them on a device means uninstalling first, which clears that device's data.
+
 ## Commands
 
 ```bash
@@ -210,7 +224,7 @@ Streaks (compute in `domain/`; don't store them):
   their own progress page** (profile, streak calendar, history). So keep the Trainee Profile
   self-contained, without trainer-only actions mixed into its main content.
 - **Trainee form** has all three optional fields: birth year, level, dominant hand.
-- **Release builds** (signing key, installable APK) wait until the user asks for a release.
+- **Release builds**: first release 0.6.0 made on 2026-11-03 at the user's request (see "Release builds").
 
 ## Theme & assets
 

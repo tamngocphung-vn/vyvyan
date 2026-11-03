@@ -161,7 +161,20 @@ Streaks (compute in `domain/`; don't store them):
 - A streak counts **consecutive assigned sessions that were trained**. Days with no assignment don't break it.
 - A past assigned day without a record breaks the streak.
 - Today's assignment that isn't ticked yet doesn't break it.
+- An **Excused** day neither counts nor breaks it (see below).
 - Best streak = the longest such run ever.
+
+### Product decisions (user, 2026-11-03)
+- **One session per trainee per day.** No morning/evening sessions. Don't add a session layer.
+- **Excused days** (to build in part 6): on today or a past day, each assigned trainee is **Trained**,
+  **Excused** (sick, school trip) or unmarked, which counts as missed once the day is past. Trained and
+  Excused exclude each other: setting one clears the other. Excused is stored as a new
+  `assignment.excused` column (DB version 2, via a Room `@AutoMigration` with default 0, which keeps
+  existing data). `StreakCalculator` skips excused days.
+- **Backup** (part 8): export everything to a single JSON file through the Android share/save sheet,
+  plus import from such a file. No accounts and no server. Android auto-backup stays on as a
+  safety net.
+- **Language: English only.** All text still goes in `strings.xml`, so adding a language later stays easy.
 
 ## Theme & assets
 
@@ -239,13 +252,14 @@ Asset rules:
 ## Working agreement
 
 - Work in small, verifiable slices (see `.agents/skills/incremental-implementation`). Suggested order:
-  1. Project scaffold, theme, bottom nav with empty screens, `Stickers` + `StickerAvatar`.
-  2. Room schema + repositories + use cases + tests (incl. streaks).
-  3. Drills library.
+  1. ✅ Project scaffold, theme, bottom nav with empty screens, `Stickers` + `StickerAvatar`.
+  2. ✅ Room schema + repositories + use cases + tests (incl. streaks).
+  3. ✅ Drills library + seed data.
   4. Trainees list + Add/Edit trainee with avatar picker.
   5. Calendar month grid.
-  6. Day Detail (drills, assignments, attendance ticks).
+  6. Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. Trainee Profile: stats, streak calendar, history.
+  8. Backup: export/import JSON file.
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
@@ -253,5 +267,5 @@ Asset rules:
 
 ## Out of scope for now (future ideas; don't build yet)
 
-Multiple trainers/accounts, cloud sync, notifications/reminders, XP & badges ("Pokédex" of mastered
-drills), video clips per drill, statistics charts, export/share, iOS.
+Multiple trainers/accounts, cloud sync, multiple sessions per day, notifications/reminders, XP & badges
+("Pokédex" of mastered drills), video clips per drill, statistics charts, other languages, iOS.

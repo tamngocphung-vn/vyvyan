@@ -175,6 +175,11 @@ Streaks (compute in `domain/`; don't store them):
   plus import from such a file. No accounts and no server. Android auto-backup stays on as a
   safety net.
 - **Language: English only.** All text still goes in `strings.xml`, so adding a language later stays easy.
+- **Trainer-only for now.** No PIN or kid mode. Later there will be a **trainee role that can only see
+  their own progress page** (profile, streak calendar, history). So keep the Trainee Profile
+  self-contained, without trainer-only actions mixed into its main content.
+- **Trainee form** has all three optional fields: birth year, level, dominant hand.
+- **Release builds** (signing key, installable APK) wait until the user asks for a release.
 
 ## Theme & assets
 
@@ -260,6 +265,7 @@ Asset rules:
   6. Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. Trainee Profile: stats, streak calendar, history.
   8. Backup: export/import JSON file.
+  9. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.

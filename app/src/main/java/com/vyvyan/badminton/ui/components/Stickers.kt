@@ -38,7 +38,7 @@ object Stickers {
         Sticker("shellder", R.drawable.sticker_shellder, R.string.sticker_shellder),
         Sticker("kangaskhan", R.drawable.sticker_kangaskhan, R.string.sticker_kangaskhan),
         Sticker("snorlax", R.drawable.sticker_snorlax, R.string.sticker_snorlax),
-        Sticker("totodile_shiny", R.drawable.sticker_totodile_shiny, R.string.sticker_totodile_shiny),
+        Sticker("snorlax_shiny", R.drawable.sticker_snorlax_shiny, R.string.sticker_snorlax_shiny),
         Sticker("greavard", R.drawable.sticker_greavard, R.string.sticker_greavard),
         Sticker("goomy", R.drawable.sticker_goomy, R.string.sticker_goomy),
         Sticker("raichu", R.drawable.sticker_raichu, R.string.sticker_raichu),

@@ -52,12 +52,22 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** In the session that creates an agent, use `general-purpose` with `model: haiku` and tell it
   to read and follow the agent file. From the next session on, use the agent type directly.
 
-### 2026-11-03: Renaming a res/ folder needs a clean build
-- **What happened:** After moving `mipmap-anydpi-v26` to `mipmap-anydpi` (lint ObsoleteSdkInt), the
-  incremental build failed with `AAPT: resource mipmap/ic_launcher not found`, though the file was fine.
-- **Why:** Stale incremental resource-merge state still pointed at the old folder.
-- **Rule:** After renaming or moving resource folders, ask the test runner for
-  `clean assembleDebug` before debugging anything else.
+### 2026-11-03: Renaming a res/ folder poisoned the Gradle build cache
+- **What happened:** After moving `mipmap-anydpi-v26` to `mipmap-anydpi` (lint ObsoleteSdkInt), builds
+  failed with `AAPT: resource mipmap/ic_launcher not found`, though the file was fine. Later, a fresh
+  worktree of the part-1 commit failed the same way, even after `clean`, and the error pointed at the
+  *main* repo's manifest path.
+- **Why:** A bad resource output was stored in the local Gradle build cache and restored by later builds.
+  Only `--no-build-cache` fixed it.
+- **Rule:** `org.gradle.caching` is now off for this project. If a resource error makes no sense, rerun with
+  `clean ... --no-build-cache`. An error path pointing outside the checkout you're building means
+  cached output.
+
+### 2026-11-03: Verify reconstructed commits in a separate worktree
+- **What happened:** Splitting work into part-1/part-2 commits meant rebuilding part-1 versions of
+  shared files by hand. Building that commit in a `git worktree` is what exposed the cache problem.
+- **Rule:** When a commit is assembled rather than built as-is, check it out in a scratch worktree
+  (copy `local.properties`) and have the runner build it there. Then `git worktree remove`.
 
 ### 2026-11-03: Piping Gradle through tail hides the exit code
 - **What happened:** The runner reported tail's exit code (0), not Gradle's.

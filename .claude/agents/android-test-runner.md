@@ -31,8 +31,9 @@ XML report for the exact assertion message:
 - JVM unit tests: `app/build/test-results/testDebugUnitTest/`
 - Device tests (`connectedDebugAndroidTest`): `app/build/outputs/androidTest-results/connected/debug/`
 
-If a resource error makes no sense (e.g. "resource ... not found" for a file that exists), rerun
-once with `clean` before reporting. Stale incremental state is a known cause (see LESSONS.md).
+If a resource error makes no sense (e.g. "resource ... not found" for a file that exists, or an error
+path outside the checkout you're building), rerun once with `clean ... --no-build-cache` before
+reporting. Stale build state is a known cause (see LESSONS.md).
 On-device: wait at least 2s after any navigation tap before taking a screenshot.
 
 ## On-device check (only when asked)

@@ -68,6 +68,8 @@ data class PlannedDrillEntity(
 data class AssignmentEntity(
     val traineeId: Long,
     val date: LocalDate,
+    /** Excused (sick, school trip): neither trained nor missed. Added in DB version 2. */
+    @ColumnInfo(defaultValue = "0") val excused: Boolean = false,
 )
 
 @Entity(

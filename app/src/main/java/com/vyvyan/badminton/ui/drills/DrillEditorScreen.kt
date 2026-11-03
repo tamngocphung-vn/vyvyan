@@ -37,13 +37,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.ui.components.NumberField
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
 
@@ -190,19 +190,6 @@ fun DrillEditorScreen(
             },
         )
     }
-}
-
-@Composable
-private fun NumberField(value: String, onValueChange: (String) -> Unit, labelRes: Int, modifier: Modifier = Modifier) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = { Text(stringResource(labelRes)) },
-        supportingText = { Text(stringResource(R.string.drill_optional)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
-        modifier = modifier,
-    )
 }
 
 @PreviewLightDark

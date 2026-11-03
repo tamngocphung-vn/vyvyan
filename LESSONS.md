@@ -84,7 +84,10 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Why:** AGP pins the androidTest classpath to the app's versions (`{strictly 1.9.0}` coroutines, from
   AndroidX), but `kotlinx-coroutines-test` 1.11.0 needs core 1.11.0.
 - **Rule:** When adding a test library, also declare its runtime counterpart at the same version in
-  `implementation`. Check with `./gradlew -q :app:dependencies --configuration debugAndroidTestRuntimeClasspath | grep <lib>`
+  `implementation`. **It happened again** with `room-testing` (part 6): `AbstractMethodError ...
+  GeneratedSerializer.typeParametersSerializers` because AndroidX pinned kotlinx-serialization-core 1.7.3.
+  Fixed by declaring serialization-core 1.8.1. Check the androidTest classpath *before* the first run
+  whenever you add an androidTest dependency. Check with `./gradlew -q :app:dependencies --configuration debugAndroidTestRuntimeClasspath | grep <lib>`
   (it's a read-only task, so the hook allows it in the main session).
 
 ### 2026-11-03: Kotlin 2.4 rejects mixed-type `arrayOf(...)`
@@ -145,6 +148,19 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **What happened:** Screenshots right after `am start -S` or a theme switch showed the Android 12 splash
   (Dragonite on coral) or a still-loading list.
 - **Rule:** After a cold start, wait 8s or more, or check the dump for an expected text before the screenshot.
+
+### 2026-11-03: Mixed LazyColumn sections need prefixed keys
+- **What happened:** Day Detail crashed on open: `Key "3" was already used`. Drills and trainees in one
+  LazyColumn both used their database id as the key, and drill #3 collided with trainee #3. Unit tests
+  couldn't catch it. The on-device walkthrough with sample data did.
+- **Rule:** In a LazyColumn with more than one kind of item, use string keys with a type prefix
+  (`"drill-$id"`, `"trainee-$id"`). Always open new screens on the device with realistic data before committing.
+
+### 2026-11-03: Long adb walkthroughs exceed the 2-minute Bash default
+- **What happened:** A 5-screen walkthrough with `waitfor` loops was moved to the background after 120s.
+- **Rule:** Give multi-screen adb flows `timeout: 300000`, or split them into 2–3 calls. Use a `waitfor`
+  helper (poll the dump for an expected text) instead of fixed sleeps. It's faster and more reliable
+  on this slow emulator.
 
 ### 2026-11-03: Check real versions instead of guessing
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).

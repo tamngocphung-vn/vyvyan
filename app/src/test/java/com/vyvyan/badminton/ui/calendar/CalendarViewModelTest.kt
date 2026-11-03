@@ -7,6 +7,7 @@ import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.testing.FakePlanRepository
 import com.vyvyan.badminton.testing.FakeTraineeRepository
 import com.vyvyan.badminton.testing.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -20,6 +21,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneOffset
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class CalendarViewModelTest {
 
     @get:Rule val mainDispatcherRule = MainDispatcherRule()

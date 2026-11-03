@@ -44,8 +44,14 @@ interface PlanRepository {
     /** All dates the trainee is assigned to, oldest first. */
     fun observeAssignedDates(traineeId: Long): Flow<List<LocalDate>>
 
-    /** Every trainee's assigned dates, keyed by trainee id. Used for streaks on the trainee list. */
+    /** Every trainee's assigned dates (excused ones included), keyed by trainee id. */
     fun observeAssignedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>>
+
+    /** Every trainee's excused dates, keyed by trainee id. */
+    fun observeExcusedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>>
+
+    /** Low-level write. Use [com.vyvyan.badminton.domain.SetAttendanceUseCase], which enforces the rules. */
+    suspend fun setExcused(traineeId: Long, date: LocalDate, excused: Boolean)
 
     /** Appends the drill to the end of the day. Returns the planned drill's id. */
     suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?): Long
@@ -73,7 +79,7 @@ interface TrainingRepository {
 
     suspend fun isTrained(traineeId: Long, date: LocalDate): Boolean
 
-    /** Low-level write. Use [com.vyvyan.badminton.domain.MarkTrainedUseCase], which enforces the rules. */
+    /** Low-level write. Use [com.vyvyan.badminton.domain.SetAttendanceUseCase], which enforces the rules. */
     suspend fun saveRecord(traineeId: Long, date: LocalDate, completedAt: Instant, drills: List<RecordDrill>)
     suspend fun deleteRecord(traineeId: Long, date: LocalDate)
 }

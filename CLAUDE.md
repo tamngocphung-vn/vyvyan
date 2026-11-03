@@ -102,8 +102,7 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 - Each day cell shows the day number, up to 2 drill names as compact chips, and `+N` if there are more.
 - Small avatar dots for the trainees assigned that day.
 - Today is highlighted, past days are slightly muted, and future days look normal.
-- Tapping a day opens **Day Detail** (wired in part 6; until then `CalendarRoute(onDayClick = null)` and
-  cells aren't buttons).
+- Tapping a day opens **Day Detail** (route `day/{epochDay}`).
 - Built in part 5: `CalendarScreen` + `CalendarViewModel` (visible month, `calendarDays()` maps plans to
   cells). The shared `MonthGrid(month, firstDayOfWeek) { date -> cell }` and `monthGridDates()` live in
   `ui/components`, ready for the profile streak calendar. Weeks start on the locale's first day. The
@@ -111,6 +110,11 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
   combined accessibility description. Avatar row: up to 3 stickers, or 2 plus "+N".
 
 ### 2. Day Detail (where drills are entered for a day)
+Built in part 6: `DayScreen` + `DayViewModel` + `DaySheets.kt` (`AddDrillSheet`, `AssignSheet`,
+`EditPlannedDrillSheet`). Drill rows show a number, name, category · dosage · notes, and ↑/↓ buttons.
+Tapping a row edits minutes, reps and notes, or removes it. Assigned trainees get **Trained** (gold) and
+**Excused** chips. Tapping the selected chip again un-marks it. Unchecking a marked trainee in the assign
+sheet asks for confirmation first.
 - Header with the full date.
 - **Drills section:** an ordered list of the day's drills. Add (pick from the library or create one inline),
   remove, and reorder (drag or up/down buttons). Per-day fields: sets/reps or duration, and notes.
@@ -166,7 +170,7 @@ TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?
 
 Where it lives (built in part 2):
 - `domain/model/`: plain Kotlin models. `domain/repository/`: repository interfaces. `domain/`: use cases
-  (`MarkTrainedUseCase`, `StreakCalculator`). The domain layer has no Android or Room imports.
+  (`SetAttendanceUseCase`, `StreakCalculator`). The domain layer has no Android or Room imports.
 - `data/local/`: Room entities, DAOs, converters, mappers. `data/repository/`: `Room*Repository` implementations.
 - `di/DataModule.kt`: Hilt bindings, plus the app-wide `Clock`. Always get "today" from the injected `Clock`.
 - Room schemas are exported to `app/schemas/` and committed. Bump the DB version and write a migration
@@ -256,7 +260,7 @@ Asset rules:
   ```
   com.vyvyan.badminton/
     data/        (Room entities, DAOs, database, repositories)
-    domain/      (models, use cases: MarkTrainedUseCase, StreakCalculator, ...)
+    domain/      (models, use cases: SetAttendanceUseCase, StreakCalculator, ...)
     ui/theme/    (Color.kt, Theme.kt, Type.kt, Shape.kt)
     ui/calendar/ ui/day/ ui/drills/ ui/trainees/ ui/profile/
     ui/components/ (shared composables: StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState;
@@ -280,9 +284,12 @@ Asset rules:
   `ExtendedFloatingActionButton` also needs `Modifier.semantics { contentDescription = label }`
   (its text isn't exposed to accessibility services in this Material 3 version).
 - Touch targets ≥ 48dp. Text must stay readable over sticker decoration.
+- LazyColumn keys must be unique across all item types: prefix them (`"drill-$id"`, `"trainee-$id"`).
 - Dates and weekday names in composables use `currentLocale()` (lint flags `Locale.getDefault()` there).
 - No `!!`. No blocking calls on the main thread. Use Room's suspend/Flow APIs.
 - Unit-test ViewModels and use cases with a fixed `Clock`, especially "past days only", snapshots and streaks.
+- Attendance changes go through `SetAttendanceUseCase` (Unmarked / Trained / Excused). Never write
+  records or the excused flag directly from UI code.
 
 ## Working agreement
 
@@ -292,7 +299,7 @@ Asset rules:
   3. ✅ Drills library + seed data.
   4. ✅ Trainees list + Add/Edit trainee with avatar picker.
   5. ✅ Calendar month grid.
-  6. Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
+  6. ✅ Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. Trainee Profile: stats, streak calendar, history.
   8. Backup: export/import JSON file.
   9. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.

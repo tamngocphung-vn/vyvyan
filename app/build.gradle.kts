@@ -63,6 +63,8 @@ dependencies {
 
     // Pinned explicitly: device tests must use the app's coroutines version, and coroutines-test needs a matching core.
     implementation(libs.kotlinx.coroutines.android)
+    // Same reason: room-testing (migration tests) needs serialization >= 1.8; AndroidX alone resolves 1.7.3.
+    implementation(libs.kotlinx.serialization.core)
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
@@ -79,4 +81,5 @@ dependencies {
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.kotlinx.coroutines.test)
+    androidTestImplementation(libs.androidx.room.testing)
 }

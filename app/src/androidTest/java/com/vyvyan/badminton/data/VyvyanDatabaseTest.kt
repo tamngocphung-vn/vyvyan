@@ -8,8 +8,9 @@ import com.vyvyan.badminton.data.repository.RoomDrillRepository
 import com.vyvyan.badminton.data.repository.RoomPlanRepository
 import com.vyvyan.badminton.data.repository.RoomTraineeRepository
 import com.vyvyan.badminton.data.repository.RoomTrainingRepository
-import com.vyvyan.badminton.domain.MarkTrainedResult
-import com.vyvyan.badminton.domain.MarkTrainedUseCase
+import com.vyvyan.badminton.domain.AttendanceResult
+import com.vyvyan.badminton.domain.SetAttendanceUseCase
+import com.vyvyan.badminton.domain.model.Attendance
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.Trainee
@@ -39,7 +40,7 @@ class VyvyanDatabaseTest {
     private lateinit var drills: RoomDrillRepository
     private lateinit var plans: RoomPlanRepository
     private lateinit var training: RoomTrainingRepository
-    private lateinit var markTrained: MarkTrainedUseCase
+    private lateinit var setAttendance: SetAttendanceUseCase
 
     @Before
     fun setUp() {
@@ -48,11 +49,14 @@ class VyvyanDatabaseTest {
         drills = RoomDrillRepository(db.drillDao())
         plans = RoomPlanRepository(db.planDao())
         training = RoomTrainingRepository(db.trainingRecordDao())
-        markTrained = MarkTrainedUseCase(plans, training, clock)
+        setAttendance = SetAttendanceUseCase(plans, training, clock)
     }
 
     @After
     fun tearDown() = db.close()
+
+    private suspend fun markTrained(traineeId: Long, date: LocalDate) =
+        setAttendance(traineeId, date, Attendance.Trained)
 
     private suspend fun newTrainee(name: String = "Vy") =
         trainees.upsert(Trainee(name = name, avatarKey = "eevee", createdAt = Instant.EPOCH))
@@ -78,7 +82,7 @@ class VyvyanDatabaseTest {
         val drillId = newDrill("Net kills", DrillCategory.Net)
         val planned = plans.addDrill(today, drillId, 15, null, null)
         plans.assign(vy, today)
-        assertEquals(MarkTrainedResult.Success, markTrained(vy, today))
+        assertEquals(AttendanceResult.Success, markTrained(vy, today))
 
         drills.upsert(Drill(id = drillId, name = "Renamed", category = DrillCategory.Smash))
         plans.removeDrill(planned)
@@ -95,7 +99,7 @@ class VyvyanDatabaseTest {
         val tomorrow = today.plusDays(1)
         plans.assign(vy, tomorrow)
 
-        assertEquals(MarkTrainedResult.FutureDate, markTrained(vy, tomorrow))
+        assertEquals(AttendanceResult.FutureDate, markTrained(vy, tomorrow))
         assertFalse(training.isTrained(vy, tomorrow))
     }
 
@@ -174,5 +178,19 @@ class VyvyanDatabaseTest {
         assertEquals(setOf(today, today.plusDays(2)), range.keys)
         assertEquals(1, range.getValue(today).drills.size)
         assertEquals(setOf(vy), range.getValue(today.plusDays(2)).assignedTraineeIds)
+    }
+
+    @Test
+    fun excusedIsStoredPerAssignmentAndClearedByTrained() = runTest {
+        val vy = newTrainee()
+        plans.assign(vy, today)
+
+        assertEquals(AttendanceResult.Success, setAttendance(vy, today, Attendance.Excused))
+        assertEquals(setOf(vy), plans.getDay(today).excusedTraineeIds)
+        assertEquals(listOf(today), plans.observeExcusedDatesByTrainee().first().getValue(vy))
+
+        setAttendance(vy, today, Attendance.Trained)
+        assertTrue(plans.getDay(today).excusedTraineeIds.isEmpty())
+        assertTrue(training.isTrained(vy, today))
     }
 }

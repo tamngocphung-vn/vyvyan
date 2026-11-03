@@ -1,5 +1,6 @@
 package com.vyvyan.badminton.data.local
 
+import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
@@ -13,8 +14,11 @@ import androidx.room.TypeConverters
         TrainingRecordEntity::class,
         TrainingRecordDrillEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
+    autoMigrations = [
+        AutoMigration(from = 1, to = 2), // adds assignment.excused (default 0)
+    ],
 )
 @TypeConverters(Converters::class)
 abstract class VyvyanDatabase : RoomDatabase() {

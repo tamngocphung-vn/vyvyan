@@ -77,6 +77,12 @@ interface PlanDao {
     @Query("SELECT traineeId, date FROM assignment")
     fun observeAllAssignedDates(): Flow<List<TraineeDateRow>>
 
+    @Query("SELECT traineeId, date FROM assignment WHERE excused = 1")
+    fun observeAllExcusedDates(): Flow<List<TraineeDateRow>>
+
+    @Query("UPDATE assignment SET excused = :excused WHERE traineeId = :traineeId AND date = :date")
+    suspend fun setExcused(traineeId: Long, date: LocalDate, excused: Boolean)
+
     @Query("SELECT COALESCE(MAX(position), -1) FROM planned_drill WHERE date = :date")
     suspend fun maxPosition(date: LocalDate): Int
 

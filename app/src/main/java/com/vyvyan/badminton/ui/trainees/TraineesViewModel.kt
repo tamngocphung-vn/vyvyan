@@ -34,8 +34,9 @@ class TraineesViewModel @Inject constructor(
     val uiState: StateFlow<TraineesUiState> = combine(
         traineeRepository.observeAll(),
         planRepository.observeAssignedDatesByTrainee(),
+        planRepository.observeExcusedDatesByTrainee(),
         trainingRepository.observeTrainedDatesByTrainee(),
-    ) { trainees, assigned, trained ->
+    ) { trainees, assigned, excused, trained ->
         val today = LocalDate.now(clock)
         TraineesUiState.Ready(
             trainees.map { trainee ->
@@ -43,6 +44,7 @@ class TraineesViewModel @Inject constructor(
                     assigned = assigned[trainee.id].orEmpty(),
                     trained = trained[trainee.id].orEmpty(),
                     today = today,
+                    excused = excused[trainee.id].orEmpty(),
                 )
                 TraineeListItem(trainee, streaks.current)
             },

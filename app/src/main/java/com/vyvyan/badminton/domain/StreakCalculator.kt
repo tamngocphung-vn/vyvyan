@@ -9,13 +9,20 @@ data class Streaks(val current: Int, val best: Int)
  * - days without an assignment don't break it,
  * - a past assigned day without a training record breaks it,
  * - today's assignment that isn't ticked yet doesn't break it (the session may not have happened),
+ * - an excused day neither counts nor breaks it,
  * - future assignments are ignored.
  */
 object StreakCalculator {
 
-    fun calculate(assigned: Collection<LocalDate>, trained: Collection<LocalDate>, today: LocalDate): Streaks {
+    fun calculate(
+        assigned: Collection<LocalDate>,
+        trained: Collection<LocalDate>,
+        today: LocalDate,
+        excused: Collection<LocalDate> = emptySet(),
+    ): Streaks {
         val trainedSet = trained.toSet()
-        val sessions = (assigned + trained).toSortedSet().filter { !it.isAfter(today) }
+        val excusedSet = excused.toSet()
+        val sessions = (assigned + trained).toSortedSet().filter { !it.isAfter(today) && it !in excusedSet }
 
         var best = 0
         var run = 0

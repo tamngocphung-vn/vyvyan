@@ -52,12 +52,14 @@ class RoomPlanRepository @Inject constructor(private val dao: PlanDao) : PlanRep
     override fun observeRange(from: LocalDate, to: LocalDate): Flow<Map<LocalDate, DayPlan>> =
         combine(dao.observePlannedDrills(from, to), dao.observeAssignments(from, to)) { drills, assignments ->
             val drillsByDate = drills.map { it.toModel() }.groupBy { it.date }
-            val traineesByDate = assignments.groupBy({ it.date }, { it.traineeId })
-            (drillsByDate.keys + traineesByDate.keys).associateWith { date ->
+            val assignmentsByDate = assignments.groupBy { it.date }
+            (drillsByDate.keys + assignmentsByDate.keys).associateWith { date ->
+                val dayAssignments = assignmentsByDate[date].orEmpty()
                 DayPlan(
                     date = date,
                     drills = drillsByDate[date].orEmpty(),
-                    assignedTraineeIds = traineesByDate[date].orEmpty().toSet(),
+                    assignedTraineeIds = dayAssignments.map { it.traineeId }.toSet(),
+                    excusedTraineeIds = dayAssignments.filter { it.excused }.map { it.traineeId }.toSet(),
                 )
             }
         }
@@ -71,6 +73,12 @@ class RoomPlanRepository @Inject constructor(private val dao: PlanDao) : PlanRep
 
     override fun observeAssignedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>> =
         dao.observeAllAssignedDates().map { rows -> rows.groupBy({ it.traineeId }, { it.date }) }
+
+    override fun observeExcusedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>> =
+        dao.observeAllExcusedDates().map { rows -> rows.groupBy({ it.traineeId }, { it.date }) }
+
+    override suspend fun setExcused(traineeId: Long, date: LocalDate, excused: Boolean) =
+        dao.setExcused(traineeId, date, excused)
 
     override suspend fun addDrill(date: LocalDate, drillId: Long, durationMin: Int?, reps: Int?, notes: String?): Long =
         dao.appendPlannedDrill(

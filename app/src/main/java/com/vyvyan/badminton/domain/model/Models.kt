@@ -46,12 +46,16 @@ data class PlannedDrill(
     val notes: String? = null,
 )
 
-/** Everything planned for one calendar day. */
+/** Everything planned for one calendar day. [excusedTraineeIds] is a subset of [assignedTraineeIds]. */
 data class DayPlan(
     val date: LocalDate,
     val drills: List<PlannedDrill> = emptyList(),
     val assignedTraineeIds: Set<Long> = emptySet(),
+    val excusedTraineeIds: Set<Long> = emptySet(),
 )
+
+/** A trainee's status for one assigned day. Unmarked on a past day counts as missed. */
+enum class Attendance { Unmarked, Trained, Excused }
 
 /** A completed session. [drills] is a snapshot taken when the trainer ticked "Trained". */
 data class TrainingRecord(

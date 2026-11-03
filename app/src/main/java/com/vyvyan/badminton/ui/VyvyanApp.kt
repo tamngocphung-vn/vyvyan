@@ -23,12 +23,15 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.vyvyan.badminton.navigation.TopLevelDestination
 import com.vyvyan.badminton.ui.calendar.CalendarRoute
+import com.vyvyan.badminton.ui.day.DayRoute
+import com.vyvyan.badminton.ui.day.DayViewModel
 import com.vyvyan.badminton.ui.drills.DrillEditorRoute
 import com.vyvyan.badminton.ui.drills.DrillEditorViewModel
 import com.vyvyan.badminton.ui.drills.DrillsRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorViewModel
 import com.vyvyan.badminton.ui.trainees.TraineesRoute
+import java.time.LocalDate
 
 /**
  * App shell: bottom navigation plus the screen for the selected tab. Each screen draws its own
@@ -74,8 +77,15 @@ fun VyvyanApp() {
             startDestination = TopLevelDestination.Calendar.route,
             modifier = Modifier.padding(innerPadding),
         ) {
-            // Day cells become tappable when Day Detail arrives (part 6).
-            composable(TopLevelDestination.Calendar.route) { CalendarRoute(onDayClick = null) }
+            composable(TopLevelDestination.Calendar.route) {
+                CalendarRoute(onDayClick = { navController.navigate(dayRoute(it)) })
+            }
+            composable(
+                route = DAY_ROUTE,
+                arguments = listOf(navArgument(DayViewModel.EPOCH_DAY_ARG) { type = NavType.LongType }),
+            ) {
+                DayRoute(onBack = { navController.popBackStackFrom(DAY_ROUTE) })
+            }
             composable(TopLevelDestination.Drills.route) {
                 DrillsRoute(
                     onAddDrill = { navController.navigate(drillEditorRoute(drillId = 0)) },
@@ -104,6 +114,10 @@ fun VyvyanApp() {
         }
     }
 }
+
+private const val DAY_ROUTE = "day/{${DayViewModel.EPOCH_DAY_ARG}}"
+
+private fun dayRoute(date: LocalDate) = "day/${date.toEpochDay()}"
 
 private const val DRILL_EDITOR_ROUTE = "drills/edit?${DrillEditorViewModel.DRILL_ID_ARG}={${DrillEditorViewModel.DRILL_ID_ARG}}"
 

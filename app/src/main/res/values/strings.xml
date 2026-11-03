@@ -22,6 +22,7 @@
     <string name="action_close">Close</string>
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
+    <string name="action_back">Back</string>
 
     <!-- Drill categories -->
     <string name="drill_category_serve">Serve</string>
@@ -103,6 +104,28 @@
         <item quantity="one">%1$d trainee</item>
         <item quantity="other">%1$d trainees</item>
     </plurals>
+
+    <!-- Day detail -->
+    <string name="day_section_drills">Drills</string>
+    <string name="day_add_drill">Add drill</string>
+    <string name="day_no_drills">No drills planned yet.</string>
+    <string name="day_section_trainees">Trainees</string>
+    <string name="day_assign">Assign</string>
+    <string name="day_no_trainees">No one assigned yet.</string>
+    <string name="day_future_hint">Trained and Excused can be ticked on or after this day.</string>
+    <string name="attendance_trained">Trained</string>
+    <string name="attendance_excused">Excused</string>
+    <string name="day_add_drill_title">Add a drill</string>
+    <string name="day_library_empty">Your drill library is empty. Add drills in the Drills tab.</string>
+    <string name="day_assign_title">Assign trainees</string>
+    <string name="day_no_trainees_yet">No trainees yet. Add them in the Trainees tab.</string>
+    <string name="day_unassign_title">Unassign %1$s?</string>
+    <string name="day_unassign_body">Their Trained or Excused mark for this day will be removed.</string>
+    <string name="action_unassign">Unassign</string>
+    <string name="day_move_up">Move %1$s up</string>
+    <string name="day_move_down">Move %1$s down</string>
+    <string name="day_notes_label">Notes (optional)</string>
+    <string name="day_remove_drill">Remove</string>
 
     <!-- Sticker names (see assets/STICKERS.md) -->
     <string name="sticker_lycanroc">Lycanroc</string>

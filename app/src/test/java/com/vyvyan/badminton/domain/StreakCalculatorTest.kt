@@ -52,4 +52,15 @@ class StreakCalculatorTest {
     fun `last session missed means current streak is zero`() {
         assertEquals(Streaks(0, 2), streaks(assigned = listOf(3, 4, 9), trained = listOf(3, 4)))
     }
+
+    @Test
+    fun `excused days neither count nor break the streak`() {
+        val result = StreakCalculator.calculate(
+            assigned = listOf(2, 4, 6, 8).map(::day),
+            trained = listOf(2, 6, 8).map(::day),
+            today = today,
+            excused = listOf(day(4)),
+        )
+        assertEquals(Streaks(3, 3), result)
+    }
 }

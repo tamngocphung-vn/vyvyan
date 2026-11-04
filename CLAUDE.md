@@ -128,6 +128,12 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
   `ui/components`, shared with the profile streak calendar. Weeks start on the locale's first day. The
   "Today" button shows only away from the current month. Swipe changes the month. Each cell has one
   combined accessibility description. Avatar row: up to 3 stickers, or 2 plus "+N".
+- **Copy a week's plan** (copy icon in the top bar): a sheet offers "Last week → this week" and "This week →
+  next week". `CopyWeekUseCase` copies each day's drills (minutes, reps, notes, order) and assigned trainees.
+  Only today and later days change. Trained and Excused marks aren't copied, a day that already has marks is
+  left alone, deleted drills are skipped, and a day with nothing to copy keeps its plan. If the week already
+  has plans on those days, a dialog asks: Replace, Keep (fill only the empty days) or Cancel. All in one
+  transaction (`PlanRepository.replaceDays`).
 
 ### 2. Day Detail (where drills are entered for a day)
 Built in part 6: `DayScreen` + `DayViewModel` + `DaySheets.kt` (`AddDrillSheet`, `AssignSheet`,
@@ -346,8 +352,10 @@ Asset rules:
   8. ✅ Coach's note on each trainee: free text on what to improve or what's going well.
   9. ✅ Drag-and-drop drill reordering on Day Detail.
   10. ✅ Next session card on the profile, and drill tags (the tags replace the planned "difficulty level").
-  11. Polish (user approved): "Copy last week's plan", coach note per trainee per session.
-  12. Backup: export/import JSON file (when others start using the app, or before a phone change).
+  11. ✅ Copy a week's plan. (The per-session coach note was dropped by the user on 2026-11-04: the note on
+      each trainee is enough.)
+  12. Progress on the trainee card: hours per skill, year activity grid (user, 2026-11-04).
+  13. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.

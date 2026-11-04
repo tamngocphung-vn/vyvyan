@@ -73,4 +73,6 @@ class FakePlanRepository(private val library: List<Drill> = emptyList()) : PlanR
         update(date) { day ->
             day.copy(drills = day.drills.map { drill -> drill.copy(position = orderedIds.indexOf(drill.id)) }.sortedBy { it.position })
         }
+
+    override suspend fun replaceDays(plans: List<DayPlan>) = plans.forEach { days[it.date] = it }
 }

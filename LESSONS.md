@@ -215,3 +215,10 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** When a suggestion matches or overlaps something already built or planned, stop and ask, showing
   what exists today, before recording or building it. Now in CLAUDE.md's working agreement.
 
+### 2026-11-04: Clearing a one-shot state too early cancels its own snackbar
+- **What happened:** The calendar cleared "week copied" and then called `showSnackbar` in a `LaunchedEffect` that
+  only exists while that state is set. Clearing it removed the effect, which cancelled the snackbar, so the
+  message never appeared. The ViewModel tests passed because they never draw the screen.
+- **Rule:** Clear a one-shot UI state after `showSnackbar` returns, and check messages on the device. Burst
+  screenshots catch short-lived UI that a slow `uiautomator dump` misses.
+

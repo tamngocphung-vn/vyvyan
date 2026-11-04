@@ -9,6 +9,7 @@ import com.vyvyan.badminton.data.repository.RoomPlanRepository
 import com.vyvyan.badminton.data.repository.RoomTraineeRepository
 import com.vyvyan.badminton.data.repository.RoomTrainingRepository
 import com.vyvyan.badminton.domain.AttendanceResult
+import com.vyvyan.badminton.domain.CopyWeekUseCase
 import com.vyvyan.badminton.domain.SetAttendanceUseCase
 import com.vyvyan.badminton.domain.model.Attendance
 import com.vyvyan.badminton.domain.model.Drill
@@ -65,6 +66,38 @@ class VyvyanDatabaseTest {
 
     private suspend fun newDrill(name: String, category: DrillCategory = DrillCategory.Footwork) =
         drills.upsert(Drill(name = name, category = category))
+
+    @Test
+    fun copyingAWeekWritesDrillsAndTraineesAndKeepsMarksOnTheSourceDay() = runTest {
+        val vy = newTrainee("Vy")
+        val an = newTrainee("An")
+        val clear = newDrill("Clear")
+        val smash = newDrill("Smash")
+        val source = today.minusWeeks(1)
+        plans.addDrill(source, clear, durationMin = 15, reps = 20, notes = "High")
+        plans.addDrill(source, smash, durationMin = 10, reps = null, notes = null)
+        plans.assign(vy, source)
+        plans.assign(an, source)
+        markTrained(vy, source)
+        setAttendance(an, source, Attendance.Excused)
+        val copyWeek = CopyWeekUseCase(plans, drills, training, clock)
+
+        // A planned day is replaced in full, and today's week starts on today in this test.
+        plans.addDrill(today, smash, durationMin = 1, reps = null, notes = null)
+        assertEquals(1, copyWeek.copy(today, replacePlannedDays = true))
+
+        val copy = plans.getDay(today)
+        assertEquals(listOf("Clear", "Smash"), copy.drills.map { it.drillName })
+        assertEquals(listOf(15, 10), copy.drills.map { it.durationMin })
+        assertEquals("High", copy.drills.first().notes)
+        assertEquals(setOf(vy, an), copy.assignedTraineeIds)
+        assertTrue(copy.excusedTraineeIds.isEmpty())
+        assertFalse(training.isTrained(vy, today))
+
+        // The source week is untouched.
+        assertTrue(training.isTrained(vy, source))
+        assertEquals(setOf(an), plans.getDay(source).excusedTraineeIds)
+    }
 
     @Test
     fun drillsAreAppendedInOrderAndCanBeReordered() = runTest {

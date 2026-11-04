@@ -65,6 +65,13 @@ interface PlanRepository {
 
     /** Also removes the trainee's training record for that day, if any. */
     suspend fun unassign(traineeId: Long, date: LocalDate)
+
+    /**
+     * Makes each given day's drills and assignments exactly [plans]' in one transaction, so a failure
+     * can't leave a week half copied. Drill ids and names are ignored, and nobody is marked as excused.
+     * Low-level write that keeps training records. Use [com.vyvyan.badminton.domain.CopyWeekUseCase].
+     */
+    suspend fun replaceDays(plans: List<DayPlan>)
 }
 
 interface TrainingRepository {

@@ -135,6 +135,30 @@
         <item quantity="other">%1$d trainees</item>
     </plurals>
 
+    <!-- Copy a week's plan -->
+    <string name="copy_week_title">Copy a week\'s plan</string>
+    <string name="copy_week_hint">Copies drills and trainees. Trained and Excused marks stay behind.</string>
+    <string name="copy_week_last_to_this">Last week → this week</string>
+    <string name="copy_week_this_to_next">This week → next week</string>
+    <string name="copy_week_range">%1$s – %2$s</string>
+    <string name="copy_week_from_today">%1$s, only from today on</string>
+    <string name="copy_week_nothing">Nothing to copy</string>
+    <string name="copy_week_replace_title">Some days already have a plan</string>
+    <plurals name="copy_week_replace_or_keep">
+        <item quantity="one">%1$d day already has a plan. Replace it, or keep it and fill only the empty days?</item>
+        <item quantity="other">%1$d days already have a plan. Replace them, or keep them and fill only the empty days?</item>
+    </plurals>
+    <plurals name="copy_week_replace">
+        <item quantity="one">%1$d day already has a plan. Replace it?</item>
+        <item quantity="other">%1$d days already have a plan. Replace them?</item>
+    </plurals>
+    <string name="copy_week_replace_action">Replace</string>
+    <string name="copy_week_keep_action">Keep</string>
+    <plurals name="copy_week_done">
+        <item quantity="one">Copied %1$d day to %2$s</item>
+        <item quantity="other">Copied %1$d days to %2$s</item>
+    </plurals>
+
     <!-- Day detail -->
     <string name="day_section_drills">Drills</string>
     <string name="day_add_drill">Add drill</string>

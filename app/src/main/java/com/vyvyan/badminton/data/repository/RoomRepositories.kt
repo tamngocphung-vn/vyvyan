@@ -95,6 +95,16 @@ class RoomPlanRepository @Inject constructor(private val dao: PlanDao) : PlanRep
     override suspend fun assign(traineeId: Long, date: LocalDate) = dao.insertAssignment(AssignmentEntity(traineeId, date))
 
     override suspend fun unassign(traineeId: Long, date: LocalDate) = dao.unassign(traineeId, date)
+
+    override suspend fun replaceDays(plans: List<DayPlan>) = dao.replaceDays(
+        dates = plans.map { it.date },
+        drills = plans.flatMap { plan ->
+            plan.drills.map {
+                PlannedDrillEntity(date = plan.date, drillId = it.drillId, position = it.position, durationMin = it.durationMin, reps = it.reps, notes = it.notes)
+            }
+        },
+        assignments = plans.flatMap { plan -> plan.assignedTraineeIds.map { AssignmentEntity(it, plan.date) } },
+    )
 }
 
 class RoomTrainingRepository @Inject constructor(private val dao: TrainingRecordDao) : TrainingRepository {

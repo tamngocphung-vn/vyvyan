@@ -121,6 +121,26 @@ interface PlanDao {
         deleteRecord(traineeId, date)
         deleteAssignment(traineeId, date)
     }
+
+    @Query("DELETE FROM planned_drill WHERE date IN (:dates)")
+    suspend fun deletePlannedDrills(dates: List<LocalDate>)
+
+    @Query("DELETE FROM assignment WHERE date IN (:dates)")
+    suspend fun deleteAssignments(dates: List<LocalDate>)
+
+    @Insert
+    suspend fun insertPlannedDrills(drills: List<PlannedDrillEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertAssignments(assignments: List<AssignmentEntity>)
+
+    @Transaction
+    suspend fun replaceDays(dates: List<LocalDate>, drills: List<PlannedDrillEntity>, assignments: List<AssignmentEntity>) {
+        deletePlannedDrills(dates)
+        deleteAssignments(dates)
+        insertPlannedDrills(drills)
+        insertAssignments(assignments)
+    }
 }
 
 @Dao

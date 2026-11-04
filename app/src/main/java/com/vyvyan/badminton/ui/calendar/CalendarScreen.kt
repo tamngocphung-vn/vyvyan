@@ -1,27 +1,15 @@
 package com.vyvyan.badminton.ui.calendar
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.wrapContentSize
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,27 +18,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
+import com.vyvyan.badminton.ui.components.DayNumber
+import com.vyvyan.badminton.ui.components.MonthBar
 import com.vyvyan.badminton.ui.components.MonthGrid
 import com.vyvyan.badminton.ui.components.StickerAvatar
 import com.vyvyan.badminton.ui.components.Stickers
+import com.vyvyan.badminton.ui.components.SwipeableMonth
 import com.vyvyan.badminton.ui.components.TrainerAvatar
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.components.currentLocale
@@ -103,29 +89,11 @@ fun CalendarScreen(
             onToday = onToday,
         )
 
-        val swipeThreshold = with(LocalDensity.current) { 64.dp.toPx() }
-        AnimatedContent(
-            targetState = uiState.month,
-            transitionSpec = {
-                val forward = targetState > initialState
-                slideInHorizontally { width -> if (forward) width else -width } togetherWith
-                    slideOutHorizontally { width -> if (forward) -width else width }
-            },
-            label = "month",
-            modifier = Modifier
-                .weight(1f)
-                .pointerInput(Unit) {
-                    var dragged = 0f
-                    detectHorizontalDragGestures(
-                        onDragStart = { dragged = 0f },
-                        onDragEnd = {
-                            when {
-                                dragged > swipeThreshold -> onPreviousMonth()
-                                dragged < -swipeThreshold -> onNextMonth()
-                            }
-                        },
-                    ) { _, dragAmount -> dragged += dragAmount }
-                },
+        SwipeableMonth(
+            month = uiState.month,
+            onPreviousMonth = onPreviousMonth,
+            onNextMonth = onNextMonth,
+            modifier = Modifier.weight(1f),
         ) { month ->
             MonthGrid(month = month, firstDayOfWeek = uiState.firstDayOfWeek, modifier = Modifier.fillMaxSize()) { date ->
                 DayCell(
@@ -135,39 +103,6 @@ fun CalendarScreen(
                     today = uiState.today,
                     onClick = onDayClick?.let { { it(date) } },
                 )
-            }
-        }
-    }
-}
-
-@Composable
-private fun MonthBar(
-    month: YearMonth,
-    isCurrentMonth: Boolean,
-    onPreviousMonth: () -> Unit,
-    onNextMonth: () -> Unit,
-    onToday: () -> Unit,
-) {
-    val title = month.format(DateTimeFormatter.ofPattern("LLLL yyyy", currentLocale()))
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp),
-    ) {
-        IconButton(onClick = onPreviousMonth) {
-            Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.calendar_previous_month))
-        }
-        Text(
-            text = title,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.semantics { heading() },
-        )
-        IconButton(onClick = onNextMonth) {
-            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = stringResource(R.string.calendar_next_month))
-        }
-        Box(Modifier.weight(1f))
-        if (!isCurrentMonth) {
-            OutlinedButton(onClick = onToday, modifier = Modifier.padding(end = 8.dp)) {
-                Text(stringResource(R.string.calendar_today))
             }
         }
     }
@@ -217,26 +152,6 @@ private fun DayCell(
                 if (avatars.size > shown) MoreLabel(avatars.size - shown)
             }
         }
-    }
-}
-
-@Composable
-private fun DayNumber(dayOfMonth: Int, isToday: Boolean) {
-    if (isToday) {
-        Surface(shape = CircleShape, color = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp)) {
-            Text(
-                text = dayOfMonth.toString(),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.wrapContentSize(Alignment.Center),
-            )
-        }
-    } else {
-        Text(
-            text = dayOfMonth.toString(),
-            style = MaterialTheme.typography.labelMedium,
-            modifier = Modifier.padding(start = 4.dp, top = 2.dp),
-        )
     }
 }
 

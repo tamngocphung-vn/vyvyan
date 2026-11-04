@@ -119,7 +119,7 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 - Tapping a day opens **Day Detail** (route `day/{epochDay}`).
 - Built in part 5: `CalendarScreen` + `CalendarViewModel` (visible month, `calendarDays()` maps plans to
   cells). The shared `MonthGrid(month, firstDayOfWeek) { date -> cell }` and `monthGridDates()` live in
-  `ui/components`, ready for the profile streak calendar. Weeks start on the locale's first day. The
+  `ui/components`, shared with the profile streak calendar. Weeks start on the locale's first day. The
   "Today" button shows only away from the current month. Swipe changes the month. Each cell has one
   combined accessibility description. Avatar row: up to 3 stickers, or 2 plus "+N".
 
@@ -159,7 +159,7 @@ runs on a fresh install, and never re-adds anything.
   🔥 `StreakBadge` when the current streak is above 0) and `TraineeEditorScreen` (route
   `trainees/edit?traineeId=`). New trainees start with the first sticker no one uses yet.
   `AvatarPickerSheet` (in `ui/components`) is a reusable bottom-sheet grid. Tapping a trainee opens
-  the editor until the profile exists (part 7).
+  their profile; the pencil on the profile opens the editor.
 
 ### 5. Trainee Profile (also the trainee's own progress view)
 - Header: large avatar sticker (tap to change), name, level.
@@ -170,6 +170,12 @@ runs on a fresh install, and never re-adds anything.
   - future assigned days are outlined as "scheduled".
 - **History list:** completed sessions only, newest first, with the date and the drills done (from the snapshot).
 - Make it fun and kid-friendly. It should feel like a trainer card.
+- Built in part 7: `ProfileScreen` + `ProfileViewModel` (route `trainee/{traineeId}`), titled "Trainee card".
+  `domain/DayStatus.kt` decides each day's mark: Trained (sticker on a gold wash), Scheduled (teal ring,
+  also today until it's ticked), Missed (small grey dot), Excused (short grey dash), with a legend below
+  the grid. Stats are all-time and don't change with the month shown. The streak calendar has a fixed height
+  so the page doesn't jump between months. `MonthBar`, `SwipeableMonth` and `DayNumber` in `ui/components`
+  are shared with the main Calendar. Deleting the trainee from the editor closes the profile too (`isGone`).
 
 ## Data model (Room)
 
@@ -216,9 +222,9 @@ Streaks (compute in `domain/`; don't store them):
   Excused exclude each other: setting one clears the other. Excused is stored as a new
   `assignment.excused` column (DB version 2, via a Room `@AutoMigration` with default 0, which keeps
   existing data). `StreakCalculator` skips excused days.
-- **Backup** (part 8): export everything to a single JSON file through the Android share/save sheet,
-  plus import from such a file. No accounts and no server. Android auto-backup stays on as a
-  safety net.
+- **Backup** (later, moved back on 2026-11-04 because only the coach uses the app for now): export
+  everything to a single JSON file through the Android share/save sheet, plus import from such a file.
+  No accounts and no server. Android auto-backup stays on as a safety net.
 - **Language: English only.** All text still goes in `strings.xml`, so adding a language later stays easy.
 - **Trainer-only for now.** No PIN or kid mode. Later there will be a **trainee role that can only see
   their own progress page** (profile, streak calendar, history). So keep the Trainee Profile
@@ -314,13 +320,22 @@ Asset rules:
   4. ✅ Trainees list + Add/Edit trainee with avatar picker.
   5. ✅ Calendar month grid.
   6. ✅ Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
-  7. Trainee Profile: stats, streak calendar, history.
-  8. Backup: export/import JSON file.
-  9. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.
+  7. ✅ Trainee Profile: stats, streak calendar, history.
+  8. Coach's note on each trainee: free text on what to improve or what's going well.
+  9. Drag-and-drop drill reordering on Day Detail.
+  10. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.
+  11. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
 - If a requirement here is ambiguous, ask instead of guessing, and update this file once it's decided.
+
+## Draft ideas (from the user, 2026-11-04; not decided, don't build yet)
+
+- **Drill tags:** group drills by format (Solo / Double), by focus (Footwork / Defensive) or by level
+  (Beginner / Intermediate / Advanced). This overlaps with today's category and the planned drill
+  difficulty level, so settle how they fit together before building either.
+- **Reference page:** a collection of videos from YouTube, Facebook, TikTok etc. to watch later.
 
 ## Out of scope for now (future ideas; don't build yet)
 

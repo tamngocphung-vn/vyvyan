@@ -64,7 +64,10 @@ data class TrainingRecord(
     val date: LocalDate,
     val completedAt: Instant,
     val drills: List<RecordDrill>,
-)
+) {
+    /** Drills without a duration add nothing. */
+    val totalMinutes: Int get() = drills.sumOf { it.durationMin ?: 0 }
+}
 
 data class RecordDrill(
     val drillName: String,

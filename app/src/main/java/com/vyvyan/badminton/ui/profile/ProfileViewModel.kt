@@ -1,0 +1,106 @@
+package com.vyvyan.badminton.ui.profile
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.vyvyan.badminton.domain.DayStatus
+import com.vyvyan.badminton.domain.StreakCalculator
+import com.vyvyan.badminton.domain.Streaks
+import com.vyvyan.badminton.domain.dayStatuses
+import com.vyvyan.badminton.domain.model.Trainee
+import com.vyvyan.badminton.domain.model.TrainingRecord
+import com.vyvyan.badminton.domain.repository.PlanRepository
+import com.vyvyan.badminton.domain.repository.TraineeRepository
+import com.vyvyan.badminton.domain.repository.TrainingRepository
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.WeekFields
+import java.util.Locale
+import javax.inject.Inject
+
+data class ProfileUiState(
+    /** The month shown on the streak calendar. The stats don't depend on it. */
+    val month: YearMonth,
+    val today: LocalDate,
+    val firstDayOfWeek: DayOfWeek,
+    val isLoading: Boolean = true,
+    val trainee: Trainee? = null,
+    val streaks: Streaks = Streaks(current = 0, best = 0),
+    /** Sessions in the current calendar month. */
+    val sessionsThisMonth: Int = 0,
+    val totalSessions: Int = 0,
+    val totalMinutes: Int = 0,
+    /** Only days the trainee was assigned or trained; other days are blank. */
+    val days: Map<LocalDate, DayStatus> = emptyMap(),
+    /** Completed sessions, newest first. */
+    val history: List<TrainingRecord> = emptyList(),
+    /** The trainee no longer exists (deleted from the editor): the screen should close. */
+    val isGone: Boolean = false,
+)
+
+@HiltViewModel
+class ProfileViewModel @Inject constructor(
+    savedStateHandle: SavedStateHandle,
+    private val traineeRepository: TraineeRepository,
+    planRepository: PlanRepository,
+    trainingRepository: TrainingRepository,
+    private val clock: Clock,
+) : ViewModel() {
+
+    private val traineeId: Long = checkNotNull(savedStateHandle[TRAINEE_ID_ARG])
+    private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
+    private val month = MutableStateFlow(YearMonth.now(clock))
+
+    val uiState: StateFlow<ProfileUiState> = combine(
+        traineeRepository.observe(traineeId),
+        planRepository.observeAssignedDates(traineeId),
+        planRepository.observeExcusedDatesByTrainee().map { it[traineeId].orEmpty() },
+        trainingRepository.observeRecords(traineeId),
+        month,
+    ) { trainee, assigned, excused, records, month ->
+        val today = LocalDate.now(clock)
+        val trained = records.map { it.date }
+        ProfileUiState(
+            month = month,
+            today = today,
+            firstDayOfWeek = firstDayOfWeek,
+            isLoading = false,
+            trainee = trainee,
+            streaks = StreakCalculator.calculate(assigned, trained, today, excused),
+            sessionsThisMonth = trained.count { YearMonth.from(it) == YearMonth.from(today) },
+            totalSessions = records.size,
+            totalMinutes = records.sumOf { it.totalMinutes },
+            days = dayStatuses(assigned, trained, excused, today),
+            history = records,
+            isGone = trainee == null,
+        )
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(5_000),
+        ProfileUiState(month.value, LocalDate.now(clock), firstDayOfWeek),
+    )
+
+    fun showPreviousMonth() = month.update { it.minusMonths(1) }
+    fun showNextMonth() = month.update { it.plusMonths(1) }
+    fun showToday() { month.value = YearMonth.now(clock) }
+
+    fun setAvatar(key: String) {
+        val trainee = uiState.value.trainee ?: return
+        viewModelScope.launch { traineeRepository.upsert(trainee.copy(avatarKey = key)) }
+    }
+
+    companion object {
+        const val TRAINEE_ID_ARG = "traineeId"
+    }
+}

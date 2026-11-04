@@ -1,0 +1,158 @@
+package com.vyvyan.badminton.ui.profile
+
+import androidx.lifecycle.SavedStateHandle
+import com.vyvyan.badminton.domain.DayStatus
+import com.vyvyan.badminton.domain.Streaks
+import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.Trainee
+import com.vyvyan.badminton.testing.FakePlanRepository
+import com.vyvyan.badminton.testing.FakeTraineeRepository
+import com.vyvyan.badminton.testing.FakeTrainingRepository
+import com.vyvyan.badminton.testing.MainDispatcherRule
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneOffset
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ProfileViewModelTest {
+
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    private val today = LocalDate.of(2026, 11, 10)
+    private val clock = Clock.fixed(today.atTime(9, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
+
+    private val vivian = Trainee(1, "Vivian", avatarKey = "eevee", createdAt = Instant.EPOCH)
+    private val an = Trainee(2, "An", avatarKey = "raichu", createdAt = Instant.EPOCH)
+
+    private val trainees = FakeTraineeRepository(listOf(vivian, an))
+    private val plans = FakePlanRepository()
+    private val training = FakeTrainingRepository()
+
+    private fun TestScope.viewModel(traineeId: Long = vivian.id): ProfileViewModel {
+        val vm = ProfileViewModel(
+            SavedStateHandle(mapOf(ProfileViewModel.TRAINEE_ID_ARG to traineeId)),
+            trainees,
+            plans,
+            training,
+            clock,
+        )
+        // uiState is WhileSubscribed: keep a collector running.
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        return vm
+    }
+
+    private suspend fun trained(traineeId: Long, date: LocalDate, vararg minutes: Int?) {
+        plans.assign(traineeId, date)
+        training.saveRecord(traineeId, date, Instant.EPOCH, minutes.map { RecordDrill("Clear", DrillCategory.Clear, it) })
+    }
+
+    @Test
+    fun `stats count this trainee's sessions and minutes`() = runTest {
+        trained(vivian.id, LocalDate.of(2026, 10, 20), 15, 10)
+        trained(vivian.id, today.minusDays(5), 20, null) // a drill without a duration adds nothing
+        trained(vivian.id, today.minusDays(1))
+        trained(an.id, today.minusDays(1), 60) // someone else's session
+
+        val state = viewModel().uiState.value
+
+        assertEquals(3, state.totalSessions)
+        assertEquals(2, state.sessionsThisMonth) // the October session isn't this month
+        assertEquals(45, state.totalMinutes)
+    }
+
+    @Test
+    fun `streaks skip excused days and break on missed ones`() = runTest {
+        trained(vivian.id, today.minusDays(9))
+        trained(vivian.id, today.minusDays(8))
+        plans.assign(vivian.id, today.minusDays(7)) // missed
+        trained(vivian.id, today.minusDays(3))
+        plans.assign(vivian.id, today.minusDays(2))
+        plans.setExcused(vivian.id, today.minusDays(2), true)
+        trained(vivian.id, today.minusDays(1))
+        plans.assign(vivian.id, today) // not ticked yet today
+
+        assertEquals(Streaks(current = 2, best = 2), viewModel().uiState.value.streaks)
+    }
+
+    @Test
+    fun `calendar shows each day's status`() = runTest {
+        trained(vivian.id, today.minusDays(3))
+        plans.assign(vivian.id, today.minusDays(2))
+        plans.setExcused(vivian.id, today.minusDays(2), true)
+        plans.assign(vivian.id, today.minusDays(1))
+        plans.assign(vivian.id, today.plusDays(1))
+        plans.assign(an.id, today.plusDays(2)) // someone else's day
+
+        assertEquals(
+            mapOf(
+                today.minusDays(3) to DayStatus.Trained,
+                today.minusDays(2) to DayStatus.Excused,
+                today.minusDays(1) to DayStatus.Missed,
+                today.plusDays(1) to DayStatus.Scheduled,
+            ),
+            viewModel().uiState.value.days,
+        )
+    }
+
+    @Test
+    fun `history lists newest first with the snapshot drills`() = runTest {
+        trained(vivian.id, today.minusDays(5), 15)
+        trained(vivian.id, today.minusDays(1), 20)
+
+        val history = viewModel().uiState.value.history
+
+        assertEquals(listOf(today.minusDays(1), today.minusDays(5)), history.map { it.date })
+        assertEquals(listOf(20), history.first().drills.map { it.durationMin })
+    }
+
+    @Test
+    fun `changing month keeps the stats and today returns to the current month`() = runTest {
+        trained(vivian.id, today.minusDays(1), 15)
+        val vm = viewModel()
+
+        vm.showPreviousMonth()
+        vm.showPreviousMonth()
+        assertEquals(YearMonth.of(2026, 9), vm.uiState.value.month)
+        assertEquals(1, vm.uiState.value.sessionsThisMonth)
+
+        vm.showNextMonth()
+        assertEquals(YearMonth.of(2026, 10), vm.uiState.value.month)
+
+        vm.showToday()
+        assertEquals(YearMonth.of(2026, 11), vm.uiState.value.month)
+    }
+
+    @Test
+    fun `changing the avatar saves it and keeps the other fields`() = runTest {
+        val vm = viewModel()
+
+        vm.setAvatar("snorlax")
+
+        val saved = trainees.trainees.value.first { it.id == vivian.id }
+        assertEquals(vivian.copy(avatarKey = "snorlax"), saved)
+        assertEquals("snorlax", vm.uiState.value.trainee?.avatarKey)
+    }
+
+    @Test
+    fun `deleting the trainee closes the profile`() = runTest {
+        val vm = viewModel()
+        assertFalse(vm.uiState.value.isGone)
+
+        trainees.delete(vivian.id)
+
+        assertTrue(vm.uiState.value.isGone)
+    }
+}

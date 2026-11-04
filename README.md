@@ -58,7 +58,7 @@ app/src/main/java/com/vyvyan/badminton/
   ui/VyvyanApp.kt            app shell: bottom nav + screens
   ui/theme/                  colours (from the calendar art), Nunito type, theme
   ui/components/             StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState, Stickers
-  ui/calendar|drills|trainees/  one folder per screen
+  ui/calendar|day|drills|trainees|profile/  one folder per screen
 ```
 
 ## Working with Claude Code

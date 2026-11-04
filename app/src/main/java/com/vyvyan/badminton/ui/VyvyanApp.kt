@@ -28,6 +28,8 @@ import com.vyvyan.badminton.ui.day.DayViewModel
 import com.vyvyan.badminton.ui.drills.DrillEditorRoute
 import com.vyvyan.badminton.ui.drills.DrillEditorViewModel
 import com.vyvyan.badminton.ui.drills.DrillsRoute
+import com.vyvyan.badminton.ui.profile.ProfileRoute
+import com.vyvyan.badminton.ui.profile.ProfileViewModel
 import com.vyvyan.badminton.ui.trainees.TraineeEditorRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorViewModel
 import com.vyvyan.badminton.ui.trainees.TraineesRoute
@@ -101,8 +103,16 @@ fun VyvyanApp() {
             composable(TopLevelDestination.Trainees.route) {
                 TraineesRoute(
                     onAddTrainee = { navController.navigate(traineeEditorRoute(traineeId = 0)) },
-                    // Opens the editor until the trainee profile arrives in part 7.
-                    onOpenTrainee = { navController.navigate(traineeEditorRoute(it)) },
+                    onOpenTrainee = { navController.navigate(profileRoute(it)) },
+                )
+            }
+            composable(
+                route = PROFILE_ROUTE,
+                arguments = listOf(navArgument(ProfileViewModel.TRAINEE_ID_ARG) { type = NavType.LongType }),
+            ) {
+                ProfileRoute(
+                    onBack = { navController.popBackStackFrom(PROFILE_ROUTE) },
+                    onEdit = { navController.navigate(traineeEditorRoute(it)) },
                 )
             }
             composable(
@@ -123,7 +133,11 @@ private const val DRILL_EDITOR_ROUTE = "drills/edit?${DrillEditorViewModel.DRILL
 
 private fun drillEditorRoute(drillId: Long) = "drills/edit?${DrillEditorViewModel.DRILL_ID_ARG}=$drillId"
 
-private const val TRAINEE_EDITOR_ROUTE = "trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}={${TraineeEditorViewModel.TRAINEE_ID_ARG}}"
+private const val PROFILE_ROUTE = "trainee/{${ProfileViewModel.TRAINEE_ID_ARG}}"
+
+private fun profileRoute(traineeId: Long) = "trainee/$traineeId"
+
+private const val TRAINEE_EDITOR_ROUTE ="trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}={${TraineeEditorViewModel.TRAINEE_ID_ARG}}"
 
 private fun traineeEditorRoute(traineeId: Long) = "trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}=$traineeId"
 

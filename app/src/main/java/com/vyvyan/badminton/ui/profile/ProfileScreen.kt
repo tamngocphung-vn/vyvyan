@@ -1,0 +1,440 @@
+package com.vyvyan.badminton.ui.profile
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.vyvyan.badminton.R
+import com.vyvyan.badminton.domain.DayStatus
+import com.vyvyan.badminton.domain.Streaks
+import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.Hand
+import com.vyvyan.badminton.domain.model.Level
+import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.Trainee
+import com.vyvyan.badminton.domain.model.TrainingRecord
+import com.vyvyan.badminton.ui.components.AvatarPickerSheet
+import com.vyvyan.badminton.ui.components.DayNumber
+import com.vyvyan.badminton.ui.components.MonthBar
+import com.vyvyan.badminton.ui.components.MonthGrid
+import com.vyvyan.badminton.ui.components.StickerAvatar
+import com.vyvyan.badminton.ui.components.Stickers
+import com.vyvyan.badminton.ui.components.SwipeableMonth
+import com.vyvyan.badminton.ui.components.VyvyanTopBar
+import com.vyvyan.badminton.ui.components.currentLocale
+import com.vyvyan.badminton.ui.theme.VyvyanTheme
+import com.vyvyan.badminton.ui.trainees.labelRes
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+
+// Fits six weeks of day cells. Fixed, so the page doesn't jump when the month changes.
+private val StreakCalendarHeight = 320.dp
+
+@Composable
+fun ProfileRoute(
+    onBack: () -> Unit,
+    onEdit: (traineeId: Long) -> Unit,
+    viewModel: ProfileViewModel = hiltViewModel(),
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    LaunchedEffect(uiState.isGone) { if (uiState.isGone) onBack() }
+    ProfileScreen(
+        uiState = uiState,
+        actions = ProfileActions(
+            onBack = onBack,
+            onEdit = onEdit,
+            onSetAvatar = viewModel::setAvatar,
+            onPreviousMonth = viewModel::showPreviousMonth,
+            onNextMonth = viewModel::showNextMonth,
+            onToday = viewModel::showToday,
+        ),
+    )
+}
+
+/** Grouped so the screen signature stays readable. */
+data class ProfileActions(
+    val onBack: () -> Unit = {},
+    val onEdit: (traineeId: Long) -> Unit = {},
+    val onSetAvatar: (String) -> Unit = {},
+    val onPreviousMonth: () -> Unit = {},
+    val onNextMonth: () -> Unit = {},
+    val onToday: () -> Unit = {},
+)
+
+/**
+ * The trainee's own progress view, so the content stays free of trainer-only tools. The edit button in
+ * the top bar is the one exception, and it's easy to hide when the trainee role arrives.
+ */
+@Composable
+fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Modifier = Modifier) {
+    var pickingAvatar by rememberSaveable { mutableStateOf(false) }
+    val trainee = uiState.trainee
+
+    Scaffold(
+        modifier = modifier,
+        contentWindowInsets = WindowInsets(0),
+        topBar = {
+            VyvyanTopBar(
+                title = stringResource(R.string.profile_title),
+                navigationIcon = {
+                    IconButton(onClick = actions.onBack) {
+                        Icon(painterResource(R.drawable.ic_back), contentDescription = stringResource(R.string.action_back))
+                    }
+                },
+                actions = {
+                    if (trainee != null) {
+                        IconButton(onClick = { actions.onEdit(trainee.id) }) {
+                            Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.profile_edit, trainee.name))
+                        }
+                    }
+                },
+            )
+        },
+    ) { innerPadding ->
+        if (trainee == null) return@Scaffold
+        LazyColumn(
+            modifier = Modifier.padding(innerPadding).fillMaxSize().navigationBarsPadding(),
+            contentPadding = PaddingValues(bottom = 24.dp),
+        ) {
+            item(key = "card") { TraineeCard(trainee, uiState) { pickingAvatar = true } }
+
+            item(key = "calendar") { StreakCalendar(trainee.avatarKey, uiState, actions) }
+
+            item(key = "history-header") { SectionTitle(stringResource(R.string.profile_section_history)) }
+            if (uiState.history.isEmpty()) {
+                item(key = "history-empty") {
+                    Text(
+                        text = stringResource(R.string.profile_no_history),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            items(uiState.history, key = { "record-${it.date}" }) { HistoryRow(it) }
+        }
+    }
+
+    if (pickingAvatar && trainee != null) {
+        AvatarPickerSheet(
+            title = stringResource(R.string.trainee_avatar_picker_title),
+            selectedKey = trainee.avatarKey,
+            onPick = {
+                actions.onSetAvatar(it)
+                pickingAvatar = false
+            },
+            onDismiss = { pickingAvatar = false },
+        )
+    }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp).semantics { heading() },
+    )
+}
+
+/** Sticker and details on top, stats below. */
+@Composable
+private fun TraineeCard(trainee: Trainee, uiState: ProfileUiState, onChangeAvatar: () -> Unit) {
+    OutlinedCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                ChangeableAvatar(trainee, onChangeAvatar)
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(trainee.name, style = MaterialTheme.typography.headlineSmall)
+                    trainee.nickname?.let {
+                        Text("“$it”", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    Surface(shape = RoundedCornerShape(8.dp), color = MaterialTheme.colorScheme.secondaryContainer) {
+                        Text(
+                            text = stringResource(trainee.level.labelRes),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                    Text(
+                        text = listOfNotNull(
+                            stringResource(if (trainee.dominantHand == Hand.Left) R.string.profile_left_handed else R.string.profile_right_handed),
+                            trainee.birthYear?.let { stringResource(R.string.trainee_born, it) },
+                        ).joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile(uiState.streaks.current, R.string.profile_stat_current_streak, Modifier.weight(1f), isStreak = true)
+                StatTile(uiState.streaks.best, R.string.profile_stat_best_streak, Modifier.weight(1f))
+            }
+            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                StatTile(uiState.sessionsThisMonth, R.string.profile_stat_this_month, Modifier.weight(1f))
+                StatTile(uiState.totalSessions, R.string.profile_stat_total_sessions, Modifier.weight(1f))
+                StatTile(uiState.totalMinutes, R.string.profile_stat_total_minutes, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+/** Tapping the sticker changes it. The small pencil hints that it can be tapped. */
+@Composable
+private fun ChangeableAvatar(trainee: Trainee, onClick: () -> Unit) {
+    Box {
+        StickerAvatar(
+            sticker = Stickers.fromKey(trainee.avatarKey),
+            size = 96.dp,
+            modifier = Modifier
+                .clip(CircleShape)
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.trainee_change_avatar), onClick = onClick),
+        )
+        Surface(
+            shape = CircleShape,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.align(Alignment.BottomEnd).size(28.dp),
+        ) {
+            Icon(
+                painter = painterResource(R.drawable.ic_edit),
+                contentDescription = null,
+                modifier = Modifier.wrapContentSize(Alignment.Center).size(16.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatTile(value: Int, @StringRes labelRes: Int, modifier: Modifier = Modifier, isStreak: Boolean = false) {
+    val colors = MaterialTheme.colorScheme
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = if (isStreak) colors.tertiaryContainer else colors.surfaceContainerLow,
+        contentColor = if (isStreak) colors.onTertiaryContainer else colors.onSurface,
+        modifier = modifier.fillMaxHeight().semantics(mergeDescendants = true) {},
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (isStreak) Icon(painterResource(R.drawable.ic_streak), contentDescription = null, modifier = Modifier.size(24.dp))
+                Text(value.toString(), style = MaterialTheme.typography.titleLarge)
+            }
+            Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+        }
+    }
+}
+
+@Composable
+private fun StreakCalendar(avatarKey: String, uiState: ProfileUiState, actions: ProfileActions) {
+    Column {
+        SectionTitle(stringResource(R.string.profile_section_calendar))
+        MonthBar(
+            month = uiState.month,
+            isCurrentMonth = uiState.month == YearMonth.from(uiState.today),
+            onPreviousMonth = actions.onPreviousMonth,
+            onNextMonth = actions.onNextMonth,
+            onToday = actions.onToday,
+        )
+        SwipeableMonth(
+            month = uiState.month,
+            onPreviousMonth = actions.onPreviousMonth,
+            onNextMonth = actions.onNextMonth,
+            modifier = Modifier.height(StreakCalendarHeight),
+        ) { month ->
+            MonthGrid(month = month, firstDayOfWeek = uiState.firstDayOfWeek, modifier = Modifier.fillMaxSize()) { date ->
+                StreakDayCell(date, uiState.days[date], avatarKey, inMonth = YearMonth.from(date) == month, today = uiState.today)
+            }
+        }
+        Legend(avatarKey)
+    }
+}
+
+@Composable
+private fun StreakDayCell(date: LocalDate, status: DayStatus?, avatarKey: String, inMonth: Boolean, today: LocalDate) {
+    val isToday = date == today
+    // Screen readers visit only the days that say something: this month's marked days and today.
+    val description = if (inMonth && (status != null || isToday)) dayDescription(date, isToday, status) else null
+    Box(
+        Modifier
+            .fillMaxSize()
+            .clipToBounds()
+            // A light gold wash: the day number must stay readable on it in both themes.
+            .background(if (status == DayStatus.Trained) MaterialTheme.colorScheme.tertiary.copy(alpha = 0.2f) else Color.Transparent)
+            .clearAndSetSemantics { description?.let { contentDescription = it } }
+            .alpha(if (inMonth) 1f else 0.4f)
+            .padding(3.dp),
+    ) {
+        DayNumber(date.dayOfMonth, isToday)
+        status?.let { DayMark(it, avatarKey, Modifier.align(Alignment.BottomEnd), stickerSize = 32.dp) }
+    }
+}
+
+/** Each status has its own shape, so colour is never the only difference. Missed stays small and quiet. */
+@Composable
+private fun DayMark(status: DayStatus, avatarKey: String, modifier: Modifier = Modifier, stickerSize: Dp = 20.dp) {
+    val colors = MaterialTheme.colorScheme
+    when (status) {
+        DayStatus.Trained -> StickerAvatar(Stickers.fromKey(avatarKey), modifier.rotate(-8f), size = stickerSize, decorative = true)
+        DayStatus.Scheduled -> Box(modifier.padding(2.dp).size(16.dp).border(2.dp, colors.secondary, CircleShape))
+        DayStatus.Missed -> Box(modifier.padding(6.dp).size(8.dp).background(colors.outline, CircleShape))
+        DayStatus.Excused -> Box(modifier.padding(horizontal = 3.dp, vertical = 8.dp).size(width = 14.dp, height = 4.dp).background(colors.outline, RoundedCornerShape(2.dp)))
+    }
+}
+
+/** Decorative for screen readers: each day already says its status. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Legend(avatarKey: String) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).clearAndSetSemantics {},
+    ) {
+        DayStatus.entries.forEach { status ->
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                DayMark(status, avatarKey)
+                Text(
+                    text = stringResource(status.labelRes),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}
+
+@get:StringRes
+private val DayStatus.labelRes: Int
+    get() = when (this) {
+        DayStatus.Trained -> R.string.attendance_trained
+        DayStatus.Excused -> R.string.attendance_excused
+        DayStatus.Missed -> R.string.profile_status_missed
+        DayStatus.Scheduled -> R.string.profile_status_scheduled
+    }
+
+/** "Today, Tuesday, November 10, 2026. Trained" */
+@Composable
+private fun dayDescription(date: LocalDate, isToday: Boolean, status: DayStatus?): String {
+    val dateText = date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(currentLocale()))
+    return listOfNotNull(
+        if (isToday) "${stringResource(R.string.calendar_today)}, $dateText" else dateText,
+        status?.let { stringResource(it.labelRes) },
+    ).joinToString(". ")
+}
+
+/** Shows the drills as they were when the session was ticked, never the current plan. */
+@Composable
+private fun HistoryRow(record: TrainingRecord) {
+    val drills = record.drills.joinToString(" · ") { it.drillName }
+    ListItem(
+        headlineContent = {
+            Text(record.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(currentLocale())))
+        },
+        supportingContent = { Text(drills.ifEmpty { stringResource(R.string.profile_no_drills_recorded) }) },
+        trailingContent = if (record.totalMinutes > 0) {
+            { Text(stringResource(R.string.drill_minutes, record.totalMinutes), style = MaterialTheme.typography.labelLarge) }
+        } else {
+            null
+        },
+    )
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+@PreviewLightDark
+@Composable
+private fun ProfileScreenPreview() {
+    val today = LocalDate.of(2026, 11, 10)
+    val snapshot = listOf(RecordDrill("Clear", DrillCategory.Clear, 15), RecordDrill("Smash", DrillCategory.Smash, 10, 20))
+    VyvyanTheme {
+        ProfileScreen(
+            uiState = ProfileUiState(
+                month = YearMonth.from(today),
+                today = today,
+                firstDayOfWeek = DayOfWeek.SUNDAY,
+                isLoading = false,
+                trainee = Trainee(1, "Vivian", "Vi", 2017, Level.Beginner, avatarKey = "eevee", createdAt = Instant.EPOCH),
+                streaks = Streaks(current = 2, best = 5),
+                sessionsThisMonth = 2,
+                totalSessions = 12,
+                totalMinutes = 240,
+                days = mapOf(
+                    today.minusDays(8) to DayStatus.Missed,
+                    today.minusDays(6) to DayStatus.Excused,
+                    today.minusDays(4) to DayStatus.Trained,
+                    today.minusDays(1) to DayStatus.Trained,
+                    today.plusDays(2) to DayStatus.Scheduled,
+                ),
+                history = listOf(
+                    TrainingRecord(1, 1, today.minusDays(1), Instant.EPOCH, snapshot),
+                    TrainingRecord(2, 1, today.minusDays(4), Instant.EPOCH, emptyList()),
+                ),
+            ),
+            actions = ProfileActions(),
+        )
+    }
+}

@@ -127,7 +127,9 @@ Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 
 ### 2. Day Detail (where drills are entered for a day)
 Built in part 6: `DayScreen` + `DayViewModel` + `DaySheets.kt` (`AddDrillSheet`, `AssignSheet`,
-`EditPlannedDrillSheet`). Drill rows show a number, name, category · dosage · notes, and ↑/↓ buttons.
+`EditPlannedDrillSheet`). Drill rows show a number, name, category · dosage · notes, and a drag handle.
+`DrillDragState` handles the drag: no library, the order is written once on drop, and the list scrolls when
+the row is held near an edge. Screen readers get "move up/down" actions on the row (`DayViewModel.moveDrill`).
 Tapping a row edits minutes, reps and notes, or removes it. Assigned trainees get **Trained** (gold) and
 **Excused** chips. Tapping the selected chip again un-marks it. Unchecking a marked trainee in the assign
 sheet asks for confirmation first.
@@ -329,7 +331,7 @@ Asset rules:
   6. ✅ Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. ✅ Trainee Profile: stats, streak calendar, history.
   8. ✅ Coach's note on each trainee: free text on what to improve or what's going well.
-  9. Drag-and-drop drill reordering on Day Detail.
+  9. ✅ Drag-and-drop drill reordering on Day Detail.
   10. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.
   11. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.

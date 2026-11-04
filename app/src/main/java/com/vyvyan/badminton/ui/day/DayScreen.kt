@@ -1,7 +1,9 @@
 package com.vyvyan.badminton.ui.day
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -14,6 +16,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -27,19 +30,28 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
@@ -72,6 +84,7 @@ fun DayRoute(onBack: () -> Unit, viewModel: DayViewModel = hiltViewModel()) {
             onUpdateDrill = viewModel::updateDrill,
             onRemoveDrill = viewModel::removeDrill,
             onMoveDrill = viewModel::moveDrill,
+            onReorderDrills = viewModel::reorderDrills,
             onSetAssigned = viewModel::setAssigned,
             onSetAttendance = viewModel::setAttendance,
         ),
@@ -85,6 +98,7 @@ data class DayActions(
     val onUpdateDrill: (plannedDrillId: Long, minutes: Int?, reps: Int?, notes: String?) -> Unit = { _, _, _, _ -> },
     val onRemoveDrill: (plannedDrillId: Long) -> Unit = {},
     val onMoveDrill: (plannedDrillId: Long, up: Boolean) -> Unit = { _, _ -> },
+    val onReorderDrills: (orderedIds: List<Long>) -> Unit = {},
     val onSetAssigned: (traineeId: Long, assigned: Boolean) -> Unit = { _, _ -> },
     val onSetAttendance: (traineeId: Long, attendance: Attendance) -> Unit = { _, _ -> },
 )
@@ -94,6 +108,17 @@ fun DayScreen(uiState: DayUiState, actions: DayActions, modifier: Modifier = Mod
     var addingDrill by rememberSaveable { mutableStateOf(false) }
     var assigning by rememberSaveable { mutableStateOf(false) }
     var editingDrillId by rememberSaveable { mutableStateOf<Long?>(null) }
+
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val drag = remember { DrillDragState(uiState.drills, listState, scope, actions.onReorderDrills) }
+    LaunchedEffect(uiState.drills) { drag.sync(uiState.drills) }
+    LaunchedEffect(drag.isDragging) {
+        while (drag.isDragging) {
+            withFrameNanos {}
+            drag.autoScrollStep()
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -113,6 +138,7 @@ fun DayScreen(uiState: DayUiState, actions: DayActions, modifier: Modifier = Mod
     ) { innerPadding ->
         if (uiState.isLoading) return@Scaffold
         LazyColumn(
+            state = listState,
             modifier = Modifier.padding(innerPadding).fillMaxSize().navigationBarsPadding(),
             contentPadding = PaddingValues(bottom = 24.dp),
         ) {
@@ -123,14 +149,20 @@ fun DayScreen(uiState: DayUiState, actions: DayActions, modifier: Modifier = Mod
             }
             if (uiState.drills.isEmpty()) item(key = "drills-empty") { Hint(stringResource(R.string.day_no_drills)) }
             // Keys are prefixed: drill and trainee ids can be equal, and duplicate keys crash a LazyColumn.
-            itemsIndexed(uiState.drills, key = { _, drill -> "drill-${drill.id}" }) { index, drill ->
+            itemsIndexed(drag.drills, key = { _, drill -> drillKey(drill.id) }) { index, drill ->
                 PlannedDrillRow(
                     number = index + 1,
                     drill = drill,
+                    drag = drag,
                     canMoveUp = index > 0,
-                    canMoveDown = index < uiState.drills.lastIndex,
+                    canMoveDown = index < drag.drills.lastIndex,
                     onClick = { editingDrillId = drill.id },
                     onMove = { up -> actions.onMoveDrill(drill.id, up) },
+                    modifier = if (drag.draggedId == drill.id) {
+                        Modifier.zIndex(1f).graphicsLayer { translationY = drag.draggedOffset }
+                    } else {
+                        Modifier.animateItem()
+                    },
                 )
             }
 
@@ -208,46 +240,70 @@ private fun Hint(text: String) {
     )
 }
 
+/** Drag the handle to reorder. Screen readers, which can't drag, get "move up/down" actions on the row instead. */
 @Composable
 private fun PlannedDrillRow(
     number: Int,
     drill: PlannedDrill,
+    drag: DrillDragState,
     canMoveUp: Boolean,
     canMoveDown: Boolean,
     onClick: () -> Unit,
     onMove: (up: Boolean) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
+    val moveUp = stringResource(R.string.day_move_up, drill.drillName)
+    val moveDown = stringResource(R.string.day_move_down, drill.drillName)
     val details = listOfNotNull(
         categoryLabelUnlessSameAs(drill.category, drill.drillName),
         drillDosage(drill.durationMin, drill.reps),
         drill.notes,
     ).joinToString(" · ")
-    ListItem(
-        modifier = Modifier.clickable(onClick = onClick),
-        leadingContent = {
-            Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(32.dp)) {
-                Text(
-                    text = number.toString(),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.wrapContentSize(Alignment.Center),
+    Column(modifier) {
+        ListItem(
+            modifier = Modifier
+                .clickable(onClick = onClick)
+                .semantics {
+                    customActions = listOfNotNull(
+                        CustomAccessibilityAction(moveUp) { onMove(true); true }.takeIf { canMoveUp },
+                        CustomAccessibilityAction(moveDown) { onMove(false); true }.takeIf { canMoveDown },
+                    )
+                },
+            leadingContent = {
+                Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(32.dp)) {
+                    Text(
+                        text = number.toString(),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier.wrapContentSize(Alignment.Center),
+                    )
+                }
+            },
+            headlineContent = { Text(drill.drillName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingContent = details.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
+            trailingContent = {
+                Icon(
+                    painter = painterResource(R.drawable.ic_drag_indicator),
+                    contentDescription = stringResource(R.string.day_drag_handle, drill.drillName),
+                    modifier = Modifier
+                        .pointerInput(drill.id) {
+                            detectDragGestures(
+                                onDragStart = { drag.onDragStart(drill.id) },
+                                onDragEnd = drag::onDragEnd,
+                                onDragCancel = drag::onDragEnd,
+                            ) { change, amount ->
+                                change.consume()
+                                drag.onDrag(amount.y)
+                            }
+                        }
+                        .size(48.dp)
+                        .wrapContentSize(Alignment.Center),
                 )
-            }
-        },
-        headlineContent = { Text(drill.drillName, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = details.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) } },
-        trailingContent = {
-            Row {
-                IconButton(onClick = { onMove(true) }, enabled = canMoveUp) {
-                    Icon(painterResource(R.drawable.ic_move_up), contentDescription = stringResource(R.string.day_move_up, drill.drillName))
-                }
-                IconButton(onClick = { onMove(false) }, enabled = canMoveDown) {
-                    Icon(painterResource(R.drawable.ic_move_down), contentDescription = stringResource(R.string.day_move_down, drill.drillName))
-                }
-            }
-        },
-    )
-    HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+            },
+            shadowElevation = if (drag.draggedId == drill.id) 8.dp else 0.dp,
+        )
+        HorizontalDivider(Modifier.padding(start = 64.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    }
 }
 
 /** Sticker, name, and Trained/Excused chips. Tapping the selected chip again sets it back to unmarked. */

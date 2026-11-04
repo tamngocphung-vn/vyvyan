@@ -199,3 +199,11 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   looked as if tapping outside lost the note, which would have been a real bug, but the test was wrong.
 - **Rule:** Read a field's bounds from a fresh dump before tapping. If a result looks like a bug, check the
   screenshot taken just before it to see whether the test did what it meant to do.
+
+### 2026-11-04: Drag-to-reorder needs a swap rule that can't undo itself
+- **What happened:** The usual sample swaps a dragged row with whichever row is under its middle. With rows
+  of different heights, the row is still over the same neighbour after the swap, so it swaps back and flickers.
+  Reviewing the first draft also caught auto-scroll counting distance twice. Both were found before building.
+- **Rule:** Swap when the row's leading edge passes the neighbour's middle, and wait for a new layout before
+  the next swap. Test reordering with rows of mixed heights and a list long enough to scroll.
+  `input motionevent DOWN/MOVE/UP` can hold a drag at the screen's edge, which `input swipe` can't.

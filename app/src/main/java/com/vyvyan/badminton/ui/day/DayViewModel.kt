@@ -92,7 +92,7 @@ class DayViewModel @Inject constructor(
 
     fun removeDrill(plannedDrillId: Long) = viewModelScope.launch { planRepository.removeDrill(plannedDrillId) }
 
-    /** Swaps the drill with its neighbour. Moving the first up or the last down does nothing. */
+    /** For screen readers, which can't drag. Moving the first up or the last down does nothing. */
     fun moveDrill(plannedDrillId: Long, up: Boolean) {
         val ids = uiState.value.drills.map { it.id }.toMutableList()
         val from = ids.indexOf(plannedDrillId)
@@ -100,6 +100,12 @@ class DayViewModel @Inject constructor(
         if (from < 0 || to !in ids.indices) return
         ids[from] = ids[to].also { ids[to] = ids[from] }
         viewModelScope.launch { planRepository.reorderDrills(date, ids) }
+    }
+
+    /** The drop of a drag. Dropping a drill back where it started writes nothing. */
+    fun reorderDrills(orderedIds: List<Long>) {
+        if (orderedIds == uiState.value.drills.map { it.id }) return
+        viewModelScope.launch { planRepository.reorderDrills(date, orderedIds) }
     }
 
     fun setAssigned(traineeId: Long, assigned: Boolean) = viewModelScope.launch {

@@ -86,6 +86,28 @@ class DayViewModelTest {
     }
 
     @Test
+    fun `dropping a dragged drill saves the new order`() = runTest {
+        val vm = viewModel()
+        listOf(clear, smash, drive).forEach { vm.addDrill(it) }
+        val ids = vm.uiState.value.drills.map { it.id }
+
+        vm.reorderDrills(ids.moved(from = 0, to = 2))
+
+        val drills = vm.uiState.value.drills
+        assertEquals(listOf("Smash", "Drive", "Clear"), drills.map { it.drillName })
+        assertEquals(listOf(0, 1, 2), drills.map { it.position })
+    }
+
+    @Test
+    fun `moved shifts the elements in between`() {
+        val list = listOf("a", "b", "c", "d")
+
+        assertEquals(listOf("b", "c", "a", "d"), list.moved(from = 0, to = 2))
+        assertEquals(listOf("d", "a", "b", "c"), list.moved(from = 3, to = 0))
+        assertEquals(list, list.moved(from = 1, to = 1))
+    }
+
+    @Test
     fun `editing and removing a planned drill`() = runTest {
         val vm = viewModel()
         vm.addDrill(clear)

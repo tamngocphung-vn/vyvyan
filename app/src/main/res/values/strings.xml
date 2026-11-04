@@ -144,6 +144,7 @@
     <string name="day_unassign_title">Unassign %1$s?</string>
     <string name="day_unassign_body">Their Trained or Excused mark for this day will be removed.</string>
     <string name="action_unassign">Unassign</string>
+    <string name="day_drag_handle">Drag to reorder %1$s</string>
     <string name="day_move_up">Move %1$s up</string>
     <string name="day_move_down">Move %1$s down</string>
     <string name="day_notes_label">Notes (optional)</string>

@@ -60,7 +60,7 @@ interface PlanDao {
     @Query(
         """
         SELECT pd.id, pd.date, pd.drillId, d.name AS drillName, d.category, pd.position,
-               pd.durationMin, pd.reps, pd.notes
+               pd.durationMin, pd.reps, pd.notes, d.otherSkills
         FROM planned_drill pd JOIN drill d ON d.id = pd.drillId
         WHERE pd.date BETWEEN :from AND :to
         ORDER BY pd.date, pd.position

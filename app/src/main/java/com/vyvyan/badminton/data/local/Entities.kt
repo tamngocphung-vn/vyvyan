@@ -119,6 +119,8 @@ data class TrainingRecordDrillEntity(
     val category: DrillCategory,
     val durationMin: Int?,
     val reps: Int?,
+    /** The drill's other skills when the session was recorded. Added in DB version 5. */
+    @ColumnInfo(defaultValue = "") val otherSkills: Set<DrillCategory> = emptySet(),
 )
 
 /** Query result: one (trainee, date) pair. */
@@ -135,6 +137,7 @@ data class PlannedDrillRow(
     val durationMin: Int?,
     val reps: Int?,
     val notes: String?,
+    val otherSkills: Set<DrillCategory>,
 )
 
 data class RecordWithDrills(

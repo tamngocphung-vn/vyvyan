@@ -44,7 +44,7 @@ class SetAttendanceUseCase @Inject constructor(
                 planRepository.setExcused(traineeId, date, false)
                 if (!trainingRepository.isTrained(traineeId, date)) {
                     val snapshot = day.drills.sortedBy { it.position }.map {
-                        RecordDrill(drillName = it.drillName, category = it.category, durationMin = it.durationMin, reps = it.reps)
+                        RecordDrill(drillName = it.drillName, category = it.category, durationMin = it.durationMin, reps = it.reps, otherSkills = it.otherSkills)
                     }
                     trainingRepository.saveRecord(traineeId, date, clock.instant(), snapshot)
                 }

@@ -42,6 +42,16 @@ class SetAttendanceUseCaseTest {
     }
 
     @Test
+    fun `trained saves all of a drill's skills in the snapshot`() = runTest {
+        val drill = planned(today, 0, "Jump smash").copy(category = DrillCategory.Smash, otherSkills = setOf(DrillCategory.Footwork))
+        plans.days[today] = DayPlan(today, listOf(drill), setOf(trainee))
+
+        setAttendance(trainee, today, Attendance.Trained)
+
+        assertEquals(setOf(DrillCategory.Smash, DrillCategory.Footwork), training.records.single().drills.single().skills)
+    }
+
+    @Test
     fun `unassigned trainee is rejected`() = runTest {
         plans.days[today] = DayPlan(today, assignedTraineeIds = setOf(99))
 

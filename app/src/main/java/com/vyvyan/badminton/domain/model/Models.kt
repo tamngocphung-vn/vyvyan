@@ -58,6 +58,7 @@ data class PlannedDrill(
     val durationMin: Int? = null,
     val reps: Int? = null,
     val notes: String? = null,
+    val otherSkills: Set<DrillCategory> = emptySet(),
 )
 
 /** Everything planned for one calendar day. [excusedTraineeIds] is a subset of [assignedTraineeIds]. */
@@ -83,9 +84,13 @@ data class TrainingRecord(
     val totalMinutes: Int get() = drills.sumOf { it.durationMin ?: 0 }
 }
 
+/** [otherSkills] is empty for sessions recorded before DB version 5, which saved only the first skill. */
 data class RecordDrill(
     val drillName: String,
     val category: DrillCategory,
     val durationMin: Int? = null,
     val reps: Int? = null,
-)
+    val otherSkills: Set<DrillCategory> = emptySet(),
+) {
+    val skills: Set<DrillCategory> get() = setOf(category) + otherSkills
+}

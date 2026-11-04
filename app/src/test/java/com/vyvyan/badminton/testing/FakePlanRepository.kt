@@ -56,7 +56,7 @@ class FakePlanRepository(private val library: List<Drill> = emptyList()) : PlanR
         val id = nextPlannedId++
         update(date) { day ->
             val position = (day.drills.maxOfOrNull { it.position } ?: -1) + 1
-            day.copy(drills = day.drills + PlannedDrill(id, date, drillId, drill.name, drill.category, position, durationMin, reps, notes))
+            day.copy(drills = day.drills + PlannedDrill(id, date, drillId, drill.name, drill.category, position, durationMin, reps, notes, drill.otherSkills))
         }
         return id
     }

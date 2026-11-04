@@ -68,6 +68,20 @@ class VyvyanDatabaseTest {
         drills.upsert(Drill(name = name, category = category))
 
     @Test
+    fun aSessionSavesAllTheDrillsSkillsAndLaterTagChangesDontTouchIt() = runTest {
+        val vy = newTrainee()
+        val id = drills.upsert(Drill(name = "Smash", category = DrillCategory.Smash, otherSkills = setOf(DrillCategory.Footwork)))
+        plans.addDrill(today, id, durationMin = 10, reps = null, notes = null)
+        plans.assign(vy, today)
+
+        markTrained(vy, today)
+        drills.upsert(Drill(id = id, name = "Smash", category = DrillCategory.Smash))
+
+        val snapshot = training.observeRecords(vy).first().single().drills.single()
+        assertEquals(setOf(DrillCategory.Smash, DrillCategory.Footwork), snapshot.skills)
+    }
+
+    @Test
     fun copyingAWeekWritesDrillsAndTraineesAndKeepsMarksOnTheSourceDay() = runTest {
         val vy = newTrainee("Vy")
         val an = newTrainee("An")

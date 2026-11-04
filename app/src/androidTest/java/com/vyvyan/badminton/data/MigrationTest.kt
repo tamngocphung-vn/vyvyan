@@ -121,6 +121,33 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate4To5KeepsHistoryWithNoExtraSkills() {
+        helper.createDatabase(DB, 4).apply {
+            execSQL("INSERT INTO trainee (id, name, level, dominantHand, avatarKey, createdAt) VALUES (1, 'Vivian', 'Beginner', 'Right', 'eevee', 5)")
+            execSQL("INSERT INTO drill (id, name, category, archived, otherSkills, formats) VALUES (1, 'Smash', 'Smash', 0, 'Footwork', '')")
+            execSQL("INSERT INTO training_record (id, traineeId, date, completedAt) VALUES (1, 1, 20400, 0)")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin, reps) VALUES (1, 1, 0, 'Smash', 'Smash', 10, 20)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 5, true)
+
+        db.query("SELECT drillName, category, durationMin, reps, otherSkills FROM training_record_drill").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst()
+            assertEquals("Smash", c.getString(0))
+            assertEquals("Smash", c.getString(1))
+            assertEquals(10, c.getInt(2))
+            assertEquals(20, c.getInt(3))
+            assertEquals("", c.getString(4)) // history stays as it was recorded
+        }
+        db.query("SELECT otherSkills FROM drill").use { c ->
+            c.moveToFirst()
+            assertEquals("Footwork", c.getString(0))
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

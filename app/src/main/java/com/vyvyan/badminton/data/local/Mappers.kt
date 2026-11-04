@@ -17,12 +17,12 @@ fun Drill.toEntity() = DrillEntity(
     otherSkills = otherSkills, level = level, formats = formats,
 )
 
-fun PlannedDrillRow.toModel() = PlannedDrill(id, date, drillId, drillName, category, position, durationMin, reps, notes)
+fun PlannedDrillRow.toModel() = PlannedDrill(id, date, drillId, drillName, category, position, durationMin, reps, notes, otherSkills)
 
 fun RecordWithDrills.toModel() = TrainingRecord(
     id = record.id,
     traineeId = record.traineeId,
     date = record.date,
     completedAt = record.completedAt,
-    drills = drills.sortedBy { it.position }.map { RecordDrill(it.drillName, it.category, it.durationMin, it.reps) },
+    drills = drills.sortedBy { it.position }.map { RecordDrill(it.drillName, it.category, it.durationMin, it.reps, it.otherSkills) },
 )

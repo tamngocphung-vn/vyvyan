@@ -130,6 +130,7 @@ class RoomTrainingRepository @Inject constructor(private val dao: TrainingRecord
                     category = drill.category,
                     durationMin = drill.durationMin,
                     reps = drill.reps,
+                    otherSkills = drill.otherSkills,
                 )
             },
         )

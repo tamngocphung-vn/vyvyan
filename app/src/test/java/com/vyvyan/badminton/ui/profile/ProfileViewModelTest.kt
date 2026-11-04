@@ -109,6 +109,42 @@ class ProfileViewModelTest {
     }
 
     @Test
+    fun `no next session unless the coach assigned one`() = runTest {
+        plans.assign(an.id, today.plusDays(1)) // someone else's day
+        plans.assign(vivian.id, today.minusDays(1)) // past, not ticked: missed, not upcoming
+
+        assertNull(viewModel().uiState.value.nextSession)
+    }
+
+    @Test
+    fun `next session is the soonest assigned day`() = runTest {
+        plans.assign(vivian.id, today.plusDays(9))
+        plans.assign(vivian.id, today.plusDays(2))
+
+        assertEquals(today.plusDays(2), viewModel().uiState.value.nextSession)
+    }
+
+    @Test
+    fun `today is the next session until it's marked`() = runTest {
+        plans.assign(vivian.id, today)
+        plans.assign(vivian.id, today.plusDays(2))
+        val vm = viewModel()
+        assertEquals(today, vm.uiState.value.nextSession)
+
+        training.saveRecord(vivian.id, today, Instant.EPOCH, emptyList())
+
+        assertEquals(today.plusDays(2), vm.uiState.value.nextSession)
+    }
+
+    @Test
+    fun `an excused today isn't the next session`() = runTest {
+        plans.assign(vivian.id, today)
+        plans.setExcused(vivian.id, today, true)
+
+        assertNull(viewModel().uiState.value.nextSession)
+    }
+
+    @Test
     fun `history lists newest first with the snapshot drills`() = runTest {
         trained(vivian.id, today.minusDays(5), 15)
         trained(vivian.id, today.minusDays(1), 20)

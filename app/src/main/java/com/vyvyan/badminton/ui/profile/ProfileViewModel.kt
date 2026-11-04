@@ -43,6 +43,8 @@ data class ProfileUiState(
     val totalMinutes: Int = 0,
     /** Only days the trainee was assigned or trained; other days are blank. */
     val days: Map<LocalDate, DayStatus> = emptyMap(),
+    /** The soonest session still to come: today if it isn't marked yet, otherwise a later day. */
+    val nextSession: LocalDate? = null,
     /** Completed sessions, newest first. */
     val history: List<TrainingRecord> = emptyList(),
     /** The trainee no longer exists (deleted from the editor): the screen should close. */
@@ -71,6 +73,7 @@ class ProfileViewModel @Inject constructor(
     ) { trainee, assigned, excused, records, month ->
         val today = LocalDate.now(clock)
         val trained = records.map { it.date }
+        val days = dayStatuses(assigned, trained, excused, today)
         ProfileUiState(
             month = month,
             today = today,
@@ -81,7 +84,8 @@ class ProfileViewModel @Inject constructor(
             sessionsThisMonth = trained.count { YearMonth.from(it) == YearMonth.from(today) },
             totalSessions = records.size,
             totalMinutes = records.sumOf { it.totalMinutes },
-            days = dayStatuses(assigned, trained, excused, today),
+            days = days,
+            nextSession = days.filterValues { it == DayStatus.Scheduled }.keys.minOrNull(),
             history = records,
             isGone = trainee == null,
         )

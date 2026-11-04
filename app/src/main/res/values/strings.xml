@@ -101,6 +101,8 @@
     <string name="profile_stat_this_month">Sessions this month</string>
     <string name="profile_stat_total_sessions">Total sessions</string>
     <string name="profile_stat_total_minutes">Total minutes</string>
+    <string name="profile_next_session">Your next training session is on %1$s</string>
+    <string name="profile_next_session_today">Your next training session is today</string>
     <string name="profile_coach_note">Coach\'s note</string>
     <string name="profile_coach_note_empty">Tap to write what to improve or what\'s going well.</string>
     <string name="profile_coach_note_title">Note for %1$s</string>

@@ -170,8 +170,11 @@ runs on a fresh install, and never re-adds anything.
 - **Coach's note:** one free-text note per trainee on what to improve or what's going well (added
   2026-11-04). Tap the card to edit it in a bottom sheet. Closing the sheet in any way saves the text, and
   clearing the text removes the note. `trainee.coachNote` (DB version 3) isn't on the Add/Edit form, so
-  `TraineeEditorViewModel` carries it through a save. Whether a trainee may see it is still open: decide
-  when the trainee role arrives.
+  `TraineeEditorViewModel` carries it through a save. Trainees may read it (user, 2026-11-04), so it stays
+  on their progress page when the trainee role arrives; only editing it is trainer-only.
+- **Next session:** a card saying "Your next training session is on Friday, November 6" (or "is today"). It
+  shows the soonest day the coach assigned this trainee that's still to come, today included until it's marked
+  Trained or Excused. With nothing planned there's no card. Day and month follow the phone's language settings.
 - **Stats row:** current streak 🔥, best streak, sessions this month, total sessions, total minutes.
 - **Streak calendar:** a month view (swipeable) of this trainee only:
   - trained days get a stamp (e.g. a Pokéball or their avatar sticker),
@@ -338,6 +341,8 @@ Asset rules:
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
 - If a requirement here is ambiguous, ask instead of guessing, and update this file once it's decided.
+- If the user suggests something the app already has, or that overlaps with it, say so and discuss it before
+  recording or building it. They can't be expected to know what's already in the code.
 
 ## Draft ideas (from the user, 2026-11-04; not decided, don't build yet)
 

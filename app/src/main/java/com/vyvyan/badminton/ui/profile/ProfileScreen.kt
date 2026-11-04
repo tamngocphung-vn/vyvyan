@@ -1,5 +1,6 @@
 package com.vyvyan.badminton.ui.profile
 
+import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -171,6 +172,8 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
         ) {
             item(key = "card") { TraineeCard(trainee, uiState) { pickingAvatar = true } }
 
+            uiState.nextSession?.let { date -> item(key = "next-session") { NextSessionCard(date, uiState.today) } }
+
             item(key = "note") { CoachNoteCard(trainee.coachNote) { editingNote = true } }
 
             item(key = "calendar") { StreakCalendar(trainee.avatarKey, uiState, actions) }
@@ -208,6 +211,41 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
             editingNote = false
         }
     }
+}
+
+/** Shown only when the coach has assigned the trainee to a day that's still to come. */
+@Composable
+private fun NextSessionCard(date: LocalDate, today: LocalDate) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.padding(16.dp),
+        ) {
+            Icon(painterResource(R.drawable.ic_calendar), contentDescription = null)
+            Text(
+                text = if (date == today) {
+                    stringResource(R.string.profile_next_session_today)
+                } else {
+                    stringResource(R.string.profile_next_session, sessionDateText(date, today))
+                },
+                style = MaterialTheme.typography.titleSmall,
+            )
+        }
+    }
+}
+
+/** The weekday, day and month in the phone's own order. The year shows only when it isn't this year. */
+@Composable
+private fun sessionDateText(date: LocalDate, today: LocalDate): String {
+    val locale = currentLocale()
+    val skeleton = if (date.year == today.year) "EEEEdMMMM" else "EEEEdMMMMy"
+    return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
 }
 
 /** Dragonite "says" the note. With no note yet, the card invites the coach to write one. */
@@ -504,6 +542,7 @@ private fun ProfileScreenPreview() {
                 sessionsThisMonth = 2,
                 totalSessions = 12,
                 totalMinutes = 240,
+                nextSession = today.plusDays(2),
                 days = mapOf(
                     today.minusDays(8) to DayStatus.Missed,
                     today.minusDays(6) to DayStatus.Excused,

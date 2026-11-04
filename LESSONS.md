@@ -207,3 +207,11 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** Swap when the row's leading edge passes the neighbour's middle, and wait for a new layout before
   the next swap. Test reordering with rows of mixed heights and a list long enough to scroll.
   `input motionevent DOWN/MOVE/UP` can hold a drag at the screen's edge, which `input swipe` can't.
+
+### 2026-11-04: Tell the user when their idea overlaps with what exists
+- **What happened:** The user suggested drill grouping that overlaps with the existing drill categories. I wrote
+  it down as a draft with a line about the overlap and moved on. They hadn't known categories existed, and
+  asked to be told first next time.
+- **Rule:** When a suggestion matches or overlaps something already built or planned, stop and ask, showing
+  what exists today, before recording or building it. Now in CLAUDE.md's working agreement.
+

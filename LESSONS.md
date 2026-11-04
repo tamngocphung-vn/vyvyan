@@ -229,3 +229,11 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   and keep the result in `VyvyanTheme.extraColors`. A neutral "Other" fails chroma on purpose; judge it on
   separation and contrast.
 
+### 2026-11-04: The emulator can overload the Mac and crash its own system
+- **What happened:** After hours of use the emulator's Android system crashed ("Can't find service: window"), and
+  after an `adb reboot` it still used about 9 CPU cores. The user saw everything as frozen, and adb commands hung
+  past their timeouts.
+- **Rule:** If adb hangs or services are missing, check `ps -Ao pcpu,comm | sort -rn | head`. Don't keep sending
+  input. Run `adb emu kill` and start it again with `emulator -avd Medium_Phone_API_37.0 -no-snapshot-load`, which
+  keeps app data. Check `adb devices` before a device test run. Keep adb steps short, so a stall shows up early.
+

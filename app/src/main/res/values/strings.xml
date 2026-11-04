@@ -106,7 +106,35 @@
     <string name="profile_stat_best_streak">Best streak</string>
     <string name="profile_stat_this_month">Sessions this month</string>
     <string name="profile_stat_total_sessions">Total sessions</string>
-    <string name="profile_stat_total_minutes">Total minutes</string>
+    <plurals name="profile_streak_sessions">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <string name="profile_section_progress">Progress</string>
+    <string name="profile_total_time">Total time</string>
+    <string name="profile_hours">%1$d h</string>
+    <string name="profile_hours_minutes">%1$d h %2$d min</string>
+    <string name="profile_hours_decimal">%1$s h</string>
+    <string name="profile_other_skills">Other skills</string>
+    <string name="profile_no_progress">Time shows up here once trained drills have minutes.</string>
+    <string name="profile_section_skills">Time on each skill</string>
+    <string name="profile_untrained">No time yet: %1$s</string>
+    <string name="profile_multi_skill_note">A drill with several skills counts fully for each, so these can add up to more than the total.</string>
+    <plurals name="profile_no_minutes">
+        <item quantity="one">%1$d trained drill had no minutes, so it isn\'t counted.</item>
+        <item quantity="other">%1$d trained drills had no minutes, so they aren\'t counted.</item>
+    </plurals>
+    <string name="profile_skill_expanded">Drills shown</string>
+    <string name="profile_skill_collapsed">Tap to show drills</string>
+    <string name="profile_section_year">Training days</string>
+    <plurals name="profile_year_sessions">
+        <item quantity="one">%1$d session in %2$d</item>
+        <item quantity="other">%1$d sessions in %2$d</item>
+    </plurals>
+    <string name="profile_previous_year">Previous year</string>
+    <string name="profile_next_year">Next year</string>
+    <string name="profile_less">Shorter</string>
+    <string name="profile_more">Longer</string>
     <string name="profile_next_session">Your next training session is on %1$s</string>
     <string name="profile_next_session_today">Your next training session is today</string>
     <string name="profile_coach_note">Coach\'s note</string>

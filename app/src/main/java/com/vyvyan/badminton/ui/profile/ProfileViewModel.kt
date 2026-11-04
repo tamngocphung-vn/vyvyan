@@ -6,8 +6,10 @@ import androidx.lifecycle.viewModelScope
 import com.vyvyan.badminton.domain.DayStatus
 import com.vyvyan.badminton.domain.StreakCalculator
 import com.vyvyan.badminton.domain.Streaks
+import com.vyvyan.badminton.domain.TrainingProgress
 import com.vyvyan.badminton.domain.dayStatuses
 import com.vyvyan.badminton.domain.model.Trainee
+import com.vyvyan.badminton.domain.trainingProgress
 import com.vyvyan.badminton.domain.model.TrainingRecord
 import com.vyvyan.badminton.domain.repository.PlanRepository
 import com.vyvyan.badminton.domain.repository.TraineeRepository
@@ -40,7 +42,9 @@ data class ProfileUiState(
     /** Sessions in the current calendar month. */
     val sessionsThisMonth: Int = 0,
     val totalSessions: Int = 0,
-    val totalMinutes: Int = 0,
+    val progress: TrainingProgress = TrainingProgress(),
+    /** Each trained day's minutes, for the year grid. */
+    val trainedMinutes: Map<LocalDate, Int> = emptyMap(),
     /** Only days the trainee was assigned or trained; other days are blank. */
     val days: Map<LocalDate, DayStatus> = emptyMap(),
     /** The soonest session still to come: today if it isn't marked yet, otherwise a later day. */
@@ -83,7 +87,8 @@ class ProfileViewModel @Inject constructor(
             streaks = StreakCalculator.calculate(assigned, trained, today, excused),
             sessionsThisMonth = trained.count { YearMonth.from(it) == YearMonth.from(today) },
             totalSessions = records.size,
-            totalMinutes = records.sumOf { it.totalMinutes },
+            progress = trainingProgress(records),
+            trainedMinutes = records.associate { it.date to it.totalMinutes },
             days = days,
             nextSession = days.filterValues { it == DayStatus.Scheduled }.keys.minOrNull(),
             history = records,

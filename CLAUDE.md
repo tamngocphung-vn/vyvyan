@@ -190,7 +190,21 @@ runs on a fresh install, and never re-adds anything.
 - **Next session:** a card saying "Your next training session is on Friday, November 6" (or "is today"). It
   shows the soonest day the coach assigned this trainee that's still to come, today included until it's marked
   Trained or Excused. With nothing planned there's no card. Day and month follow the phone's language settings.
-- **Stats row:** current streak 🔥, best streak, sessions this month, total sessions, total minutes.
+- **Stats:** current streak 🔥 and best streak 🏆 (counted in sessions, not days), sessions this month, total
+  sessions.
+- **Progress** (user, 2026-11-04; layout inspired by their NeetCode screenshots, in Vyvyan's colours and
+  light/dark, with no ranking, hearts or countdown): an open ring with total time in the middle, split into the
+  3 most-trained skills plus "Other skills", then **Time on each skill**: bars, biggest first, on one scale, and
+  tapping a skill lists the time on each of its drills. Below them: "No time yet: ..." for skills without
+  time. `domain/TrainingProgress.kt` works from the session snapshots.
+  A drill's full minutes count for each of its skills, once for the total. Sessions before DB version 5 saved
+  only the first skill and stay counted under it. Drills without minutes add no time, and a line says how many.
+  Ring and bar colours mean rank (most, second, third), not a fixed skill: there are too many skills to tell
+  apart by colour, and each one is named next to its colour. Chart colours are in `VyvyanTheme.extraColors`,
+  checked for colour blindness and contrast, because the M3 roles fail that check for filled shapes.
+- **Training days:** a year grid like a contribution chart, below the streak calendar. A gold square for each
+  trained day, darker for longer sessions (steps of 30 min), an outline on today. It scrolls sideways and opens
+  on the current week. Arrows change the year when older sessions exist. No new dependency: `Canvas` only.
 - **Streak calendar:** a month view (swipeable) of this trainee only:
   - trained days get a stamp (e.g. a Pokéball or their avatar sticker),
   - past assigned days that weren't ticked are shown as missed (subtle, not shaming),
@@ -212,7 +226,7 @@ Drill(id, name, category, defaultDurationMin?, defaultReps?, description?, archi
 PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?)
 Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
-TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?)  // snapshot
+TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?, otherSkills)  // snapshot (DB version 5 added otherSkills)
 ```
 
 Where it lives (built in part 2):
@@ -290,7 +304,7 @@ Layout structure (built in part 1, keep it consistent):
 - A screen that needs a FAB or snackbar uses its own `Scaffold(contentWindowInsets = WindowInsets(0))`, so
   insets aren't applied twice.
 - Colours come from `MaterialTheme.colorScheme` roles. The only extras are `VyvyanTheme.extraColors`
-  (header band). Never hard-code hex values in screens.
+  (header band, charts). Never hard-code hex values in screens.
 - Spacing scale: 4, 8, 12, 16, 24, 32 dp. Screen edge padding 16dp. Empty states use `EmptyState`.
 
 Asset rules:
@@ -354,7 +368,7 @@ Asset rules:
   10. ✅ Next session card on the profile, and drill tags (the tags replace the planned "difficulty level").
   11. ✅ Copy a week's plan. (The per-session coach note was dropped by the user on 2026-11-04: the note on
       each trainee is enough.)
-  12. Progress on the trainee card: hours per skill, year activity grid (user, 2026-11-04).
+  12. ✅ Progress on the trainee card: hours per skill, year activity grid.
   13. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
@@ -370,4 +384,4 @@ Asset rules:
 ## Out of scope for now (future ideas; don't build yet)
 
 Multiple trainers/accounts, cloud sync, multiple sessions per day, notifications/reminders, XP & badges
-("Pokédex" of mastered drills), video clips per drill, statistics charts, other languages, iOS.
+("Pokédex" of mastered drills), video clips per drill, other languages, iOS.

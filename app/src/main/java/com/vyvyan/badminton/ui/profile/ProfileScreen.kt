@@ -1,6 +1,7 @@
 package com.vyvyan.badminton.ui.profile
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -56,6 +57,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -78,6 +80,7 @@ import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
+import com.vyvyan.badminton.domain.trainingProgress
 import com.vyvyan.badminton.ui.components.AvatarPickerSheet
 import com.vyvyan.badminton.ui.components.DayNumber
 import com.vyvyan.badminton.ui.components.MonthBar
@@ -176,7 +179,17 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
 
             item(key = "note") { CoachNoteCard(trainee.coachNote) { editingNote = true } }
 
+            item(key = "progress-header") { SectionTitle(stringResource(R.string.profile_section_progress)) }
+            item(key = "progress-hours") { HoursCard(uiState.progress) }
+            if (uiState.progress.skills.isNotEmpty()) {
+                item(key = "progress-skills-header") { SectionTitle(stringResource(R.string.profile_section_skills)) }
+                item(key = "progress-skills") { SkillHoursCard(uiState.progress) }
+            }
+
             item(key = "calendar") { StreakCalendar(trainee.avatarKey, uiState, actions) }
+
+            item(key = "year-header") { SectionTitle(stringResource(R.string.profile_section_year)) }
+            item(key = "year") { YearActivityCard(uiState.trainedMinutes, uiState.today, uiState.firstDayOfWeek) }
 
             item(key = "history-header") { SectionTitle(stringResource(R.string.profile_section_history)) }
             if (uiState.history.isEmpty()) {
@@ -306,7 +319,7 @@ private fun CoachNoteSheet(trainee: Trainee, onClose: (String) -> Unit) {
 }
 
 @Composable
-private fun SectionTitle(text: String) {
+internal fun SectionTitle(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleMedium,
@@ -318,6 +331,7 @@ private fun SectionTitle(text: String) {
 /** Sticker and details on top, stats below. */
 @Composable
 private fun TraineeCard(trainee: Trainee, uiState: ProfileUiState, onChangeAvatar: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
     OutlinedCard(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp)) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -347,13 +361,12 @@ private fun TraineeCard(trainee: Trainee, uiState: ProfileUiState, onChangeAvata
             }
 
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile(uiState.streaks.current, R.string.profile_stat_current_streak, Modifier.weight(1f), isStreak = true)
-                StatTile(uiState.streaks.best, R.string.profile_stat_best_streak, Modifier.weight(1f))
+                StreakTile(uiState.streaks.current, R.string.profile_stat_current_streak, R.drawable.ic_streak, colors.primary, Modifier.weight(1f))
+                StreakTile(uiState.streaks.best, R.string.profile_stat_best_streak, R.drawable.ic_trophy, colors.tertiary, Modifier.weight(1f))
             }
             Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(uiState.sessionsThisMonth, R.string.profile_stat_this_month, Modifier.weight(1f))
                 StatTile(uiState.totalSessions, R.string.profile_stat_total_sessions, Modifier.weight(1f))
-                StatTile(uiState.totalMinutes, R.string.profile_stat_total_minutes, Modifier.weight(1f))
             }
         }
     }
@@ -384,23 +397,40 @@ private fun ChangeableAvatar(trainee: Trainee, onClick: () -> Unit) {
     }
 }
 
+/** A streak counts assigned sessions, so days without a session don't break it. */
 @Composable
-private fun StatTile(value: Int, @StringRes labelRes: Int, modifier: Modifier = Modifier, isStreak: Boolean = false) {
-    val colors = MaterialTheme.colorScheme
+private fun StreakTile(value: Int, @StringRes labelRes: Int, @DrawableRes iconRes: Int, iconTint: Color, modifier: Modifier = Modifier) {
     Surface(
         shape = RoundedCornerShape(12.dp),
-        color = if (isStreak) colors.tertiaryContainer else colors.surfaceContainerLow,
-        contentColor = if (isStreak) colors.onTertiaryContainer else colors.onSurface,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier.fillMaxHeight().semantics(mergeDescendants = true) {},
+    ) {
+        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = stringResource(labelRes),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Icon(painterResource(iconRes), contentDescription = null, tint = iconTint, modifier = Modifier.size(24.dp))
+                Text(pluralStringResource(R.plurals.profile_streak_sessions, value, value), style = MaterialTheme.typography.titleMedium)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatTile(value: Int, @StringRes labelRes: Int, modifier: Modifier = Modifier) {
+    Surface(
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier.fillMaxHeight().semantics(mergeDescendants = true) {},
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isStreak) Icon(painterResource(R.drawable.ic_streak), contentDescription = null, modifier = Modifier.size(24.dp))
-                Text(value.toString(), style = MaterialTheme.typography.titleLarge)
-            }
+            Text(value.toString(), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         }
     }
@@ -541,7 +571,13 @@ private fun ProfileScreenPreview() {
                 streaks = Streaks(current = 2, best = 5),
                 sessionsThisMonth = 2,
                 totalSessions = 12,
-                totalMinutes = 240,
+                progress = trainingProgress(
+                    listOf(
+                        TrainingRecord(1, 1, today.minusDays(1), Instant.EPOCH, snapshot),
+                        TrainingRecord(2, 1, today.minusDays(4), Instant.EPOCH, listOf(RecordDrill("Ladder", DrillCategory.Footwork, 40, otherSkills = setOf(DrillCategory.Fitness)))),
+                    ),
+                ),
+                trainedMinutes = mapOf(today.minusDays(1) to 25, today.minusDays(4) to 40),
                 nextSession = today.plusDays(2),
                 days = mapOf(
                     today.minusDays(8) to DayStatus.Missed,

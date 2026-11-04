@@ -81,3 +81,12 @@ val darkSurfaceContainerHighest = Color(0xFF3B3331)
 // Brand colours used outside the M3 roles: the near-black header band from calendar.jpg.
 val Ink = Color(0xFF141213)
 val Teal = Color(0xFF6CC0CC)
+
+// Chart colours, adjusted from coral, teal and gold until each set passed a colour-blindness and contrast check
+// against its theme's surface. The M3 roles fail it: they're tuned for text, not for filled shapes.
+val lightChartSeries = listOf(Color(0xFFD85430), Color(0xFF008EA8), Color(0xFFB87F00))
+val lightChartOther = Color(0xFF7F8791)
+val lightActivityLevels = listOf(Color(0xFFCDA94E), Color(0xFFB98D28), Color(0xFF9E7300), Color(0xFF7A5A00))
+val darkChartSeries = listOf(Color(0xFFE8623E), Color(0xFF00A0BA), Color(0xFFBD8A10))
+val darkChartOther = Color(0xFF868C96)
+val darkActivityLevels = listOf(Color(0xFF6E5520), Color(0xFF957227), Color(0xFFBC8F2B), Color(0xFFE8B13A))

@@ -222,3 +222,10 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** Clear a one-shot UI state after `showSnackbar` returns, and check messages on the device. Burst
   screenshots catch short-lived UI that a slow `uiautomator dump` misses.
 
+### 2026-11-04: A theme's colours can fail as chart colours
+- **What happened:** I planned to use the M3 primary, secondary and tertiary roles for the progress ring. The
+  palette validator failed them on chroma and on telling grey from gold: those roles are tuned for text.
+- **Rule:** Run the palette validator in the `dataviz` skill for every chart colour, against each theme's surface,
+  and keep the result in `VyvyanTheme.extraColors`. A neutral "Other" fails chroma on purpose; judge it on
+  separation and contrast.
+

@@ -71,7 +71,21 @@ class ProfileViewModelTest {
 
         assertEquals(3, state.totalSessions)
         assertEquals(2, state.sessionsThisMonth) // the October session isn't this month
-        assertEquals(45, state.totalMinutes)
+        assertEquals(45, state.progress.totalMinutes)
+    }
+
+    @Test
+    fun `progress and training days use only this trainee's sessions`() = runTest {
+        val date = today.minusDays(5)
+        trained(vivian.id, date, 15, 10)
+        trained(vivian.id, today.minusDays(1))
+        trained(an.id, today.minusDays(2), 60)
+
+        val state = viewModel().uiState.value
+
+        assertEquals(listOf(DrillCategory.Clear), state.progress.skills.map { it.skill })
+        assertEquals(25, state.progress.skills.single().minutes)
+        assertEquals(mapOf(date to 25, today.minusDays(1) to 0), state.trainedMinutes)
     }
 
     @Test

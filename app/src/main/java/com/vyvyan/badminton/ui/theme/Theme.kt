@@ -86,24 +86,36 @@ private val DarkColors = darkColorScheme(
     surfaceContainerHighest = darkSurfaceContainerHighest,
 )
 
-/** Brand colours with no Material 3 role: the dark header band from calendar.jpg. */
+/** Colours with no Material 3 role: the dark header band from calendar.jpg, and the progress charts. */
 @Immutable
 data class VyvyanExtraColors(
     val header: Color,
     val onHeader: Color,
     val headerAccent: Color,
+    /** The trainee's most-trained skills, in order. */
+    val chartSeries: List<Color>,
+    /** All other skills. */
+    val chartOther: Color,
+    /** Trained days on the year grid, from a short session to a long one. */
+    val activityLevels: List<Color>,
 )
 
 private val LightExtraColors = VyvyanExtraColors(
     header = Ink,
     onHeader = Color.White,
     headerAccent = Teal,
+    chartSeries = lightChartSeries,
+    chartOther = lightChartOther,
+    activityLevels = lightActivityLevels,
 )
 
 private val DarkExtraColors = VyvyanExtraColors(
     header = darkSurfaceContainer,
     onHeader = darkOnSurface,
     headerAccent = darkSecondary,
+    chartSeries = darkChartSeries,
+    chartOther = darkChartOther,
+    activityLevels = darkActivityLevels,
 )
 
 private val LocalExtraColors = staticCompositionLocalOf { LightExtraColors }

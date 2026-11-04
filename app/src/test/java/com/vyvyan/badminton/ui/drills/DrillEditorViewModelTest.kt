@@ -3,6 +3,8 @@ package com.vyvyan.badminton.ui.drills
 import androidx.lifecycle.SavedStateHandle
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.DrillFormat
+import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.testing.FakeDrillRepository
 import com.vyvyan.badminton.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
@@ -66,7 +68,7 @@ class DrillEditorViewModelTest {
         val vm = viewModel(repository, drillId = 0)
 
         vm.onNameChange("  Shadow footwork ")
-        vm.onCategoryChange(DrillCategory.Footwork)
+        vm.onSkillToggle(DrillCategory.Footwork)
         vm.onMinutesChange("15")
         vm.onRepsChange("0")
         vm.onDescriptionChange("  ")
@@ -79,6 +81,87 @@ class DrillEditorViewModelTest {
         assertNull(saved.defaultReps) // 0 means "not set"
         assertNull(saved.description)
         assertTrue(vm.uiState.value.isDone)
+    }
+
+    @Test
+    fun `a drill needs at least one skill`() {
+        val repository = FakeDrillRepository()
+        val vm = viewModel(repository, drillId = 0)
+
+        vm.onNameChange("Shadow footwork")
+        vm.save()
+        assertTrue(vm.uiState.value.showSkillsError)
+        assertFalse(vm.uiState.value.showNameError)
+        assertTrue(repository.drills.value.isEmpty())
+
+        vm.onSkillToggle(DrillCategory.Footwork)
+        assertFalse(vm.uiState.value.showSkillsError)
+        vm.onSkillToggle(DrillCategory.Footwork) // unticking the only skill
+        vm.save()
+        assertTrue(vm.uiState.value.showSkillsError)
+        assertTrue(repository.drills.value.isEmpty())
+    }
+
+    @Test
+    fun `saving stores every tag, with the first skill as the category`() {
+        val repository = FakeDrillRepository()
+        val vm = viewModel(repository, drillId = 0)
+
+        vm.onNameChange("Jump smash")
+        vm.onSkillToggle(DrillCategory.Smash)
+        vm.onSkillToggle(DrillCategory.Footwork)
+        vm.onLevelToggle(Level.Intermediate)
+        vm.onFormatToggle(DrillFormat.Solo)
+        vm.onFormatToggle(DrillFormat.Doubles)
+        vm.save()
+
+        val saved = repository.drills.value.single()
+        assertEquals(DrillCategory.Smash, saved.category)
+        assertEquals(setOf(DrillCategory.Footwork), saved.otherSkills)
+        assertEquals(Level.Intermediate, saved.level)
+        assertEquals(setOf(DrillFormat.Solo, DrillFormat.Doubles), saved.formats)
+    }
+
+    @Test
+    fun `tapping the selected level clears it and another replaces it`() {
+        val vm = viewModel(FakeDrillRepository(), drillId = 0)
+
+        vm.onLevelToggle(Level.Beginner)
+        vm.onLevelToggle(Level.Advanced)
+        assertEquals(Level.Advanced, vm.uiState.value.level)
+
+        vm.onLevelToggle(Level.Advanced)
+        assertNull(vm.uiState.value.level)
+    }
+
+    @Test
+    fun `editing keeps the tags, and the main skill while it stays ticked`() {
+        val drill = smash.copy(otherSkills = setOf(DrillCategory.Footwork), level = Level.Advanced, formats = setOf(DrillFormat.Doubles))
+        val repository = FakeDrillRepository(listOf(drill))
+        val vm = viewModel(repository, drillId = drill.id)
+
+        vm.onSkillToggle(DrillCategory.Clear)
+        vm.save()
+
+        val saved = repository.drills.value.single()
+        assertEquals(DrillCategory.Smash, saved.category)
+        assertEquals(setOf(DrillCategory.Footwork, DrillCategory.Clear), saved.otherSkills)
+        assertEquals(Level.Advanced, saved.level)
+        assertEquals(setOf(DrillFormat.Doubles), saved.formats)
+    }
+
+    @Test
+    fun `unticking the main skill makes the next one the category`() {
+        val drill = smash.copy(otherSkills = setOf(DrillCategory.Footwork))
+        val repository = FakeDrillRepository(listOf(drill))
+        val vm = viewModel(repository, drillId = drill.id)
+
+        vm.onSkillToggle(DrillCategory.Smash)
+        vm.save()
+
+        val saved = repository.drills.value.single()
+        assertEquals(DrillCategory.Footwork, saved.category)
+        assertTrue(saved.otherSkills.isEmpty())
     }
 
     @Test

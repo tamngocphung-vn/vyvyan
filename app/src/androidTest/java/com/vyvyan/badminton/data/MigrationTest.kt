@@ -78,6 +78,49 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate3To4KeepsDrillsAndHistoryWithNoNewTags() {
+        helper.createDatabase(DB, 3).apply {
+            execSQL("INSERT INTO trainee (id, name, level, dominantHand, avatarKey, createdAt, coachNote) VALUES (1, 'Vivian', 'Beginner', 'Right', 'eevee', 5, 'Great footwork')")
+            execSQL("INSERT INTO drill (id, name, category, defaultDurationMin, defaultReps, description, archived) VALUES (1, 'Smash', 'Smash', 10, 20, 'Steep', 0)")
+            execSQL("INSERT INTO drill (id, name, category, archived) VALUES (2, 'Old drill', 'Clear', 1)")
+            execSQL("INSERT INTO planned_drill (id, date, drillId, position) VALUES (1, 20400, 1, 0)")
+            execSQL("INSERT INTO training_record (id, traineeId, date, completedAt) VALUES (1, 1, 20400, 0)")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin) VALUES (1, 1, 0, 'Smash', 'Smash', 10)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 4, true)
+
+        db.query("SELECT name, category, defaultDurationMin, defaultReps, description, archived, otherSkills, level, formats FROM drill ORDER BY id").use { c ->
+            assertEquals(2, c.count)
+            c.moveToFirst()
+            assertEquals("Smash", c.getString(0))
+            assertEquals("Smash", c.getString(1))
+            assertEquals(10, c.getInt(2))
+            assertEquals(20, c.getInt(3))
+            assertEquals("Steep", c.getString(4))
+            assertEquals(0, c.getInt(5))
+            assertEquals("", c.getString(6))
+            assertTrue(c.isNull(7))
+            assertEquals("", c.getString(8))
+            c.moveToNext()
+            assertEquals(1, c.getInt(5)) // deleted drills stay deleted
+        }
+        db.query("SELECT coachNote FROM trainee").use { c ->
+            c.moveToFirst()
+            assertEquals("Great footwork", c.getString(0))
+        }
+        db.query("SELECT drillName FROM training_record_drill").use { c ->
+            c.moveToFirst()
+            assertEquals("Smash", c.getString(0))
+        }
+        db.query("SELECT COUNT(*) FROM planned_drill").use { c ->
+            c.moveToFirst()
+            assertEquals(1, c.getInt(0))
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

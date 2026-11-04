@@ -13,6 +13,9 @@ enum class Hand { Right, Left }
  */
 enum class DrillCategory { Serve, Clear, Drive, Drop, Smash, Net, Defense, Footwork, Fitness, GamePlay }
 
+/** Stored by name in the database: renaming an entry needs a migration. */
+enum class DrillFormat { Solo, Doubles }
+
 data class Trainee(
     val id: Long = 0,
     val name: String,
@@ -26,6 +29,10 @@ data class Trainee(
     val coachNote: String? = null,
 )
 
+/**
+ * A drill has at least one skill tag: [category] is the first, shown on planned days and in history,
+ * and [otherSkills] holds the rest. [level] and [formats] are optional tags.
+ */
 data class Drill(
     val id: Long = 0,
     val name: String,
@@ -33,7 +40,12 @@ data class Drill(
     val defaultDurationMin: Int? = null,
     val defaultReps: Int? = null,
     val description: String? = null,
-)
+    val otherSkills: Set<DrillCategory> = emptySet(),
+    val level: Level? = null,
+    val formats: Set<DrillFormat> = emptySet(),
+) {
+    val skills: Set<DrillCategory> get() = setOf(category) + otherSkills
+}
 
 /** A drill placed on a calendar day. [position] orders drills within the day. */
 data class PlannedDrill(

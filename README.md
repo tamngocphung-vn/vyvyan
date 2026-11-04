@@ -3,10 +3,11 @@
 A badminton training planner for Android with a cute Pokémon-sticker look, built with Material Design 3.
 
 - 📅 **Calendar:** a big month view showing the drills planned for each day
-- 📝 **Day planner:** add, order and edit the drills for any day, and assign trainees
+- 🏷️ **Drills:** a library with tags for skill, level and format, grouped by level
+- 📝 **Day planner:** add, drag to order and edit the drills for any day, and assign trainees
 - ✅ **Attendance:** after a session, the trainer ticks each trainee who trained
 - 👤 **Trainees:** a profile for each player, with a sticker avatar they pick themselves
-- 🔥 **Progress:** each trainee's streak calendar, stats and training history
+- 🔥 **Progress:** each trainee's next session, coach's note, streak calendar, stats and training history
 
 > Status: early development (MVP). See [CLAUDE.md](CLAUDE.md) for the full spec and conventions.
 

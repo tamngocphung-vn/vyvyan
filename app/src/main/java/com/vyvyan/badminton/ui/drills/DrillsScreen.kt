@@ -1,6 +1,7 @@
 package com.vyvyan.badminton.ui.drills
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -32,10 +33,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.DrillFormat
+import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.ui.components.EmptyState
 import com.vyvyan.badminton.ui.components.TrainerAvatar
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
+import com.vyvyan.badminton.ui.trainees.labelRes
 
 @Composable
 fun DrillsRoute(
@@ -105,9 +109,9 @@ private fun DrillList(groups: List<DrillGroup>, onOpenDrill: (Long) -> Unit, mod
         contentPadding = PaddingValues(bottom = 96.dp),
     ) {
         groups.forEach { group ->
-            item(key = "header-${group.category}") {
+            item(key = "header-${group.level}") {
                 Text(
-                    text = stringResource(group.category.labelRes),
+                    text = stringResource(group.level?.labelRes ?: R.string.drills_no_level),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier
@@ -128,8 +132,16 @@ private fun DrillRow(drill: Drill, onClick: () -> Unit) {
     ListItem(
         modifier = Modifier.clickable(onClick = onClick),
         headlineContent = { Text(drill.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        supportingContent = drill.description?.let {
-            { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        supportingContent = {
+            Column {
+                // The section already names the level.
+                Text(
+                    text = drillTagLabels(drill, includeLevel = false).joinToString(" · "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                drill.description?.let { Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            }
         },
         trailingContent = drillDosage(drill.defaultDurationMin, drill.defaultReps)?.let {
             { Text(it, style = MaterialTheme.typography.labelMedium) }
@@ -150,7 +162,7 @@ fun drillDosage(minutes: Int?, reps: Int?): String? {
 private val previewDrills = listOf(
     Drill(1, "Clear", DrillCategory.Clear, 10, null, "High, deep shots that push the opponent to the back line."),
     Drill(2, "Smash", DrillCategory.Smash, 10, 20, "Steep, powerful attacking shots from above the head."),
-    Drill(3, "Jump smash", DrillCategory.Smash, null, 15, null),
+    Drill(3, "Jump smash", DrillCategory.Smash, null, 15, null, setOf(DrillCategory.Footwork), Level.Intermediate, setOf(DrillFormat.Solo)),
     Drill(4, "Net kill", DrillCategory.Net, 10, null, "Quick, sharp shots that push a loose net reply down."),
 )
 
@@ -158,7 +170,7 @@ private val previewDrills = listOf(
 @Composable
 private fun DrillsScreenPreview() {
     VyvyanTheme {
-        DrillsScreen(DrillsUiState.Ready(groupByCategory(previewDrills)), onAddDrill = {}, onOpenDrill = {})
+        DrillsScreen(DrillsUiState.Ready(groupByLevel(previewDrills)), onAddDrill = {}, onOpenDrill = {})
     }
 }
 

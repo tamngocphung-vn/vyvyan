@@ -8,6 +8,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.DrillFormat
 import com.vyvyan.badminton.domain.model.Hand
 import com.vyvyan.badminton.domain.model.Level
 import java.time.Instant
@@ -37,6 +38,10 @@ data class DrillEntity(
     val defaultReps: Int?,
     val description: String?,
     @ColumnInfo(defaultValue = "0") val archived: Boolean = false,
+    /** Tags, added in DB version 4. [category] stays the first skill tag. */
+    @ColumnInfo(defaultValue = "") val otherSkills: Set<DrillCategory> = emptySet(),
+    val level: Level? = null,
+    @ColumnInfo(defaultValue = "") val formats: Set<DrillFormat> = emptySet(),
 )
 
 @Entity(

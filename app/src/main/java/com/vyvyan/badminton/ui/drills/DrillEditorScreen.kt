@@ -1,5 +1,6 @@
 package com.vyvyan.badminton.ui.drills
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -43,9 +44,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.DrillFormat
+import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.ui.components.NumberField
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
+import com.vyvyan.badminton.ui.trainees.labelRes
 
 @Composable
 fun DrillEditorRoute(
@@ -60,7 +64,9 @@ fun DrillEditorRoute(
         onSave = viewModel::save,
         onDelete = viewModel::delete,
         onNameChange = viewModel::onNameChange,
-        onCategoryChange = viewModel::onCategoryChange,
+        onSkillToggle = viewModel::onSkillToggle,
+        onLevelToggle = viewModel::onLevelToggle,
+        onFormatToggle = viewModel::onFormatToggle,
         onMinutesChange = viewModel::onMinutesChange,
         onRepsChange = viewModel::onRepsChange,
         onDescriptionChange = viewModel::onDescriptionChange,
@@ -75,7 +81,9 @@ fun DrillEditorScreen(
     onSave: () -> Unit,
     onDelete: () -> Unit,
     onNameChange: (String) -> Unit,
-    onCategoryChange: (DrillCategory) -> Unit,
+    onSkillToggle: (DrillCategory) -> Unit,
+    onLevelToggle: (Level) -> Unit,
+    onFormatToggle: (DrillFormat) -> Unit,
     onMinutesChange: (String) -> Unit,
     onRepsChange: (String) -> Unit,
     onDescriptionChange: (String) -> Unit,
@@ -129,18 +137,31 @@ fun DrillEditorScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Text(
-                text = stringResource(R.string.drill_category_label),
-                style = MaterialTheme.typography.titleSmall,
-                modifier = Modifier.semantics { heading() },
-            )
+            TagLabel(stringResource(R.string.drill_skill_label))
+            if (uiState.showSkillsError) {
+                Text(
+                    text = stringResource(R.string.drill_skill_error),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DrillCategory.entries.forEach { category ->
-                    FilterChip(
-                        selected = category == uiState.category,
-                        onClick = { onCategoryChange(category) },
-                        label = { Text(stringResource(category.labelRes)) },
-                    )
+                DrillCategory.entries.forEach { skill ->
+                    TagChip(skill.labelRes, skill in uiState.skills) { onSkillToggle(skill) }
+                }
+            }
+
+            TagLabel(stringResource(R.string.drill_level_label))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Level.entries.forEach { level ->
+                    TagChip(level.labelRes, level == uiState.level) { onLevelToggle(level) }
+                }
+            }
+
+            TagLabel(stringResource(R.string.drill_format_label))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                DrillFormat.entries.forEach { format ->
+                    TagChip(format.labelRes, format in uiState.formats) { onFormatToggle(format) }
                 }
             }
 
@@ -192,6 +213,16 @@ fun DrillEditorScreen(
     }
 }
 
+@Composable
+private fun TagLabel(text: String) {
+    Text(text = text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
+}
+
+@Composable
+private fun TagChip(@StringRes labelRes: Int, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(selected = selected, onClick = onClick, label = { Text(stringResource(labelRes)) })
+}
+
 @PreviewLightDark
 @Composable
 private fun DrillEditorPreview() {
@@ -201,11 +232,12 @@ private fun DrillEditorPreview() {
                 isNew = false,
                 isLoading = false,
                 name = "Smash",
-                category = DrillCategory.Smash,
+                skills = setOf(DrillCategory.Smash),
+                level = Level.Intermediate,
                 minutes = "10",
                 description = "Steep, powerful attacking shots from above the head.",
             ),
-            onClose = {}, onSave = {}, onDelete = {}, onNameChange = {}, onCategoryChange = {},
+            onClose = {}, onSave = {}, onDelete = {}, onNameChange = {}, onSkillToggle = {}, onLevelToggle = {}, onFormatToggle = {},
             onMinutesChange = {}, onRepsChange = {}, onDescriptionChange = {},
         )
     }

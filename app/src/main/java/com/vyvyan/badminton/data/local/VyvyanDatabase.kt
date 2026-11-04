@@ -14,11 +14,12 @@ import androidx.room.TypeConverters
         TrainingRecordEntity::class,
         TrainingRecordDrillEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // adds assignment.excused (default 0)
         AutoMigration(from = 2, to = 3), // adds trainee.coachNote (null)
+        AutoMigration(from = 3, to = 4), // adds drill.otherSkills and formats (empty), level (null)
     ],
 )
 @TypeConverters(Converters::class)

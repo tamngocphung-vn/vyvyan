@@ -13,6 +13,8 @@ import com.vyvyan.badminton.domain.SetAttendanceUseCase
 import com.vyvyan.badminton.domain.model.Attendance
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.DrillFormat
+import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.domain.model.Trainee
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -192,5 +194,29 @@ class VyvyanDatabaseTest {
         setAttendance(vy, today, Attendance.Trained)
         assertTrue(plans.getDay(today).excusedTraineeIds.isEmpty())
         assertTrue(training.isTrained(vy, today))
+    }
+
+    @Test
+    fun drillTagsSurviveSavingAndLoading() = runTest {
+        val id = drills.upsert(
+            Drill(
+                name = "Jump smash",
+                category = DrillCategory.Smash,
+                otherSkills = setOf(DrillCategory.Footwork, DrillCategory.Defense),
+                level = Level.Intermediate,
+                formats = setOf(DrillFormat.Solo, DrillFormat.Doubles),
+            ),
+        )
+        val plain = drills.upsert(Drill(name = "Clear", category = DrillCategory.Clear))
+
+        val saved = drills.observe(id).first()
+        assertEquals(setOf(DrillCategory.Smash, DrillCategory.Footwork, DrillCategory.Defense), saved?.skills)
+        assertEquals(Level.Intermediate, saved?.level)
+        assertEquals(setOf(DrillFormat.Solo, DrillFormat.Doubles), saved?.formats)
+
+        val untagged = drills.observe(plain).first()
+        assertEquals(setOf(DrillCategory.Clear), untagged?.skills)
+        assertNull(untagged?.level)
+        assertTrue(untagged?.formats.orEmpty().isEmpty())
     }
 }

@@ -142,10 +142,15 @@ sheet asks for confirmation first.
   - Disabled for future dates, with a short hint ("Can be ticked on or after the session day").
 
 ### 3. Drills library (tab)
-- A list of reusable drills: name, category, default duration/reps, description.
-- Create, edit, delete. Categories, in display order: Serve, Clear, Drive, Drop shot, Smash, Net play,
-  Defense, Footwork, Fitness, Game play.
-- Built in part 3: list grouped by category (`DrillsScreen`), with a full-screen editor
+- A list of reusable drills: name, tags, default duration/reps, description.
+- Create, edit, delete. **Tags (fixed list, decided by the user on 2026-11-04):**
+  - Skill, one or more, required: Serve, Clear, Drive, Drop shot, Smash, Net play, Defense, Footwork, Fitness,
+    Game play. In code this is `DrillCategory`: `Drill.category` is the first ticked (shown on planned days and
+    in history) and `otherSkills` holds the rest.
+  - Level, at most one, optional: Beginner, Intermediate, Advanced. Same `Level` enum as trainees.
+  - Format, any, optional: Solo, Doubles.
+- The list has sections by level, then "No level yet" for drills without one. Rows show their tags.
+- Built in part 3: list (`DrillsScreen`), with a full-screen editor
   (`DrillEditorScreen`, route `drills/edit?drillId=`, where 0 means new). The bottom bar hides on the editor.
   Delete asks for confirmation and explains that past days and history keep the drill.
 
@@ -193,7 +198,7 @@ runs on a fresh install, and never re-adds anything.
 
 ```
 Trainee(id, name, nickname?, birthYear?, level, dominantHand, avatarKey, createdAt, coachNote?)
-Drill(id, name, category, defaultDurationMin?, defaultReps?, description?, archived)
+Drill(id, name, category, defaultDurationMin?, defaultReps?, description?, archived, otherSkills, level?, formats)
 PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?)
 Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
@@ -335,8 +340,9 @@ Asset rules:
   7. ✅ Trainee Profile: stats, streak calendar, history.
   8. ✅ Coach's note on each trainee: free text on what to improve or what's going well.
   9. ✅ Drag-and-drop drill reordering on Day Detail.
-  10. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.
-  11. Backup: export/import JSON file (when others start using the app, or before a phone change).
+  10. ✅ Next session card on the profile, and drill tags (the tags replace the planned "difficulty level").
+  11. Polish (user approved): "Copy last week's plan", coach note per trainee per session.
+  12. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
@@ -346,9 +352,6 @@ Asset rules:
 
 ## Draft ideas (from the user, 2026-11-04; not decided, don't build yet)
 
-- **Drill tags:** group drills by format (Solo / Double), by focus (Footwork / Defensive) or by level
-  (Beginner / Intermediate / Advanced). This overlaps with today's category and the planned drill
-  difficulty level, so settle how they fit together before building either.
 - **Reference page:** a collection of videos from YouTube, Facebook, TikTok etc. to watch later.
 
 ## Out of scope for now (future ideas; don't build yet)

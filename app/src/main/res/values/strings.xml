@@ -40,6 +40,7 @@
     <!-- Drills library -->
     <string name="drills_add">New drill</string>
     <string name="drills_empty_action">Add your first drill</string>
+    <string name="drills_no_level">No level yet</string>
     <string name="drill_minutes">%1$d min</string>
     <plurals name="drill_reps">
         <item quantity="one">%1$d rep</item>
@@ -51,7 +52,12 @@
     <string name="drill_editor_edit_title">Edit drill</string>
     <string name="drill_name_label">Name</string>
     <string name="drill_name_error">Give the drill a name</string>
-    <string name="drill_category_label">Category</string>
+    <string name="drill_skill_label">Skill</string>
+    <string name="drill_skill_error">Pick at least one skill</string>
+    <string name="drill_level_label">Level (optional)</string>
+    <string name="drill_format_label">Format (optional)</string>
+    <string name="drill_format_solo">Solo</string>
+    <string name="drill_format_doubles">Doubles</string>
     <string name="drill_minutes_label">Minutes</string>
     <string name="drill_reps_label">Reps</string>
     <string name="drill_optional">Optional</string>

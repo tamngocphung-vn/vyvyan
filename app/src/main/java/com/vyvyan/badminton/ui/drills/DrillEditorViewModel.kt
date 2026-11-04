@@ -5,6 +5,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.DrillFormat
+import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.domain.repository.DrillRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,11 +23,15 @@ data class DrillEditorUiState(
     val isNew: Boolean,
     val isLoading: Boolean = !isNew,
     val name: String = "",
-    val category: DrillCategory = DrillCategory.Clear,
+    /** In the order ticked. The first becomes the drill's main category. */
+    val skills: Set<DrillCategory> = emptySet(),
+    val level: Level? = null,
+    val formats: Set<DrillFormat> = emptySet(),
     val minutes: String = "",
     val reps: String = "",
     val description: String = "",
     val showNameError: Boolean = false,
+    val showSkillsError: Boolean = false,
     /** Saved, deleted or not found: the screen should close. */
     val isDone: Boolean = false,
 )
@@ -53,7 +59,9 @@ class DrillEditorViewModel @Inject constructor(
                         it.copy(
                             isLoading = false,
                             name = drill.name,
-                            category = drill.category,
+                            skills = drill.skills,
+                            level = drill.level,
+                            formats = drill.formats,
                             minutes = drill.defaultDurationMin?.toString().orEmpty(),
                             reps = drill.defaultReps?.toString().orEmpty(),
                             description = drill.description.orEmpty(),
@@ -65,7 +73,12 @@ class DrillEditorViewModel @Inject constructor(
     }
 
     fun onNameChange(name: String) = _uiState.update { it.copy(name = name, showNameError = false) }
-    fun onCategoryChange(category: DrillCategory) = _uiState.update { it.copy(category = category) }
+    fun onSkillToggle(skill: DrillCategory) =
+        _uiState.update { it.copy(skills = it.skills.toggled(skill), showSkillsError = false) }
+
+    /** Tapping the selected level again clears it. */
+    fun onLevelToggle(level: Level) = _uiState.update { it.copy(level = level.takeUnless { _ -> level == it.level }) }
+    fun onFormatToggle(format: DrillFormat) = _uiState.update { it.copy(formats = it.formats.toggled(format)) }
     fun onMinutesChange(text: String) = _uiState.update { it.copy(minutes = text.digitsOnly()) }
     fun onRepsChange(text: String) = _uiState.update { it.copy(reps = text.digitsOnly()) }
     fun onDescriptionChange(text: String) = _uiState.update { it.copy(description = text) }
@@ -73,14 +86,18 @@ class DrillEditorViewModel @Inject constructor(
     fun save() {
         val state = _uiState.value
         val name = state.name.trim()
-        if (name.isEmpty()) {
-            _uiState.update { it.copy(showNameError = true) }
+        val mainSkill = state.skills.firstOrNull()
+        if (name.isEmpty() || mainSkill == null) {
+            _uiState.update { it.copy(showNameError = name.isEmpty(), showSkillsError = mainSkill == null) }
             return
         }
         val drill = Drill(
             id = drillId,
             name = name,
-            category = state.category,
+            category = mainSkill,
+            otherSkills = state.skills - mainSkill,
+            level = state.level,
+            formats = state.formats,
             defaultDurationMin = state.minutes.toPositiveIntOrNull(),
             defaultReps = state.reps.toPositiveIntOrNull(),
             description = state.description.trim().ifEmpty { null },
@@ -103,6 +120,8 @@ class DrillEditorViewModel @Inject constructor(
         const val DRILL_ID_ARG = "drillId"
     }
 }
+
+private fun <T> Set<T>.toggled(item: T) = if (item in this) this - item else this + item
 
 private fun String.digitsOnly() = filter(Char::isDigit).take(3)
 

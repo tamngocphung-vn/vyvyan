@@ -46,7 +46,7 @@ import com.vyvyan.badminton.ui.components.NumberField
 import com.vyvyan.badminton.ui.components.StickerAvatar
 import com.vyvyan.badminton.ui.components.Stickers
 import com.vyvyan.badminton.ui.drills.drillDosage
-import com.vyvyan.badminton.ui.drills.categoryLabelUnlessSameAs
+import com.vyvyan.badminton.ui.drills.drillTagLabels
 
 @Composable
 private fun SheetTitle(text: String) {
@@ -79,7 +79,9 @@ fun AddDrillSheet(library: List<Drill>, onAdd: (Drill) -> Unit, onDismiss: () ->
         }
         LazyColumn(Modifier.padding(bottom = 16.dp)) {
             items(library, key = { it.id }) { drill ->
-                val details = listOfNotNull(categoryLabelUnlessSameAs(drill.category, drill.name), drillDosage(drill.defaultDurationMin, drill.defaultReps))
+                // Leaves out a tag that just repeats the drill's name (e.g. "Smash" · Smash).
+                val details = drillTagLabels(drill).filterNot { it.equals(drill.name.trim(), ignoreCase = true) } +
+                    listOfNotNull(drillDosage(drill.defaultDurationMin, drill.defaultReps))
                 ListItem(
                     headlineContent = { Text(drill.name) },
                     supportingContent = details.takeIf { it.isNotEmpty() }?.let { { Text(it.joinToString(" · ")) } },

@@ -10,9 +10,12 @@ fun TraineeEntity.toModel() = Trainee(id, name, nickname, birthYear, level, domi
 
 fun Trainee.toEntity() = TraineeEntity(id, name, nickname, birthYear, level, dominantHand, avatarKey, createdAt, coachNote)
 
-fun DrillEntity.toModel() = Drill(id, name, category, defaultDurationMin, defaultReps, description)
+fun DrillEntity.toModel() = Drill(id, name, category, defaultDurationMin, defaultReps, description, otherSkills, level, formats)
 
-fun Drill.toEntity() = DrillEntity(id, name, category, defaultDurationMin, defaultReps, description)
+fun Drill.toEntity() = DrillEntity(
+    id, name, category, defaultDurationMin, defaultReps, description,
+    otherSkills = otherSkills, level = level, formats = formats,
+)
 
 fun PlannedDrillRow.toModel() = PlannedDrill(id, date, drillId, drillName, category, position, durationMin, reps, notes)
 

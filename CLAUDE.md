@@ -93,6 +93,10 @@ $A shell run-as $P sh -c "'cat /data/local/tmp/vyvyan.db > databases/vyvyan.db; 
   Copy it to `~/Documents/Vyvyan-releases/vyvyan-<versionName>.apk`.
 - Bump `versionCode` (+1) and `versionName` for every release given to the user; Android won't install
   an APK with a lower or equal versionCode over an existing one.
+- Before handing over a release that changes the database, test the real upgrade on the emulator: install the
+  previous APK from `~/Documents/Vyvyan-releases/`, create data by tapping through the app (release builds
+  block `run-as`, so sample data can't be injected), run `adb install -r` with the new APK, and check the
+  data. Run device tests before this, because they uninstall the app.
 - R8 shrinking is off (`isMinifyEnabled = false`). Turning it on needs a full on-device test of the release build.
 - Debug and release builds share the package name, so they can't be installed side by side. Switching
   between them on a device means uninstalling first, which clears that device's data.
@@ -248,6 +252,7 @@ Streaks (compute in `domain/`; don't store them):
   self-contained, without trainer-only actions mixed into its main content.
 - **Trainee form** has all three optional fields: birth year, level, dominant hand.
 - **Release builds**: first release 0.6.0 made on 2026-11-03 at the user's request (see "Release builds").
+  0.7.0 made on 2026-11-04 (database version 4), with the upgrade from 0.6.0 tested on the emulator.
 
 ## Theme & assets
 

@@ -179,3 +179,23 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **What happened:** It was unclear which Gradle and AGP versions were current (knowledge cutoff).
 - **Rule:** Look up the latest stable versions from `services.gradle.org` and the Google Maven
   `maven-metadata.xml` before writing `libs.versions.toml`.
+
+### 2026-11-04: Device tests uninstall the app
+- **What happened:** `connectedDebugAndroidTest` removed the app when it finished, so the sample data on the
+  emulator was gone, and the `installDebug` after it was a fresh install, not an upgrade.
+- **Rule:** Run device tests first, then install and load sample data. To test a real upgrade, install
+  the old APK, add data, then install the new one over it, with no device tests in between.
+
+### 2026-11-04: A timed-out adb command keeps running in the background
+- **What happened:** A flow passed the Bash timeout and was moved to the background. The next command started
+  tapping too, and the two runs interfered, which looked like a broken screen.
+- **Rule:** After a timeout, wait for the completion notice before sending more input, or stop the task first.
+  Check `dumpsys window | grep mCurrentFocus` too: after a cold boot, system "isn't responding" dialogs
+  can block every tap.
+
+### 2026-11-04: A bottom sheet moves when the keyboard closes
+- **What happened:** A test tapped where the note field had been with the keyboard open. The keyboard was
+  closed, so the sheet sat lower, the tap landed outside and closed it, and the typed text went nowhere. It
+  looked as if tapping outside lost the note, which would have been a real bug, but the test was wrong.
+- **Rule:** Read a field's bounds from a fresh dump before tapping. If a result looks like a bug, check the
+  screenshot taken just before it to see whether the test did what it meant to do.

@@ -22,6 +22,8 @@ data class Trainee(
     val dominantHand: Hand = Hand.Right,
     val avatarKey: String,
     val createdAt: Instant,
+    /** The coach's free text on what to improve or what's going well. */
+    val coachNote: String? = null,
 )
 
 data class Drill(

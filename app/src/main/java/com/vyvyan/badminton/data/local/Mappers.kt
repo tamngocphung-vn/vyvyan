@@ -6,9 +6,9 @@ import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
 
-fun TraineeEntity.toModel() = Trainee(id, name, nickname, birthYear, level, dominantHand, avatarKey, createdAt)
+fun TraineeEntity.toModel() = Trainee(id, name, nickname, birthYear, level, dominantHand, avatarKey, createdAt, coachNote)
 
-fun Trainee.toEntity() = TraineeEntity(id, name, nickname, birthYear, level, dominantHand, avatarKey, createdAt)
+fun Trainee.toEntity() = TraineeEntity(id, name, nickname, birthYear, level, dominantHand, avatarKey, createdAt, coachNote)
 
 fun DrillEntity.toModel() = Drill(id, name, category, defaultDurationMin, defaultReps, description)
 

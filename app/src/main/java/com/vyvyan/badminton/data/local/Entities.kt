@@ -23,6 +23,8 @@ data class TraineeEntity(
     val dominantHand: Hand,
     val avatarKey: String,
     val createdAt: Instant,
+    /** Added in DB version 3. */
+    val coachNote: String? = null,
 )
 
 /** Deleting a drill only sets [archived], so past days keep showing it. */

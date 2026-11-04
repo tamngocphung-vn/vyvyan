@@ -47,6 +47,9 @@ class TraineeEditorViewModel @Inject constructor(
     private val traineeId: Long = savedStateHandle[TRAINEE_ID_ARG] ?: 0L
     private var createdAt: Instant? = null
 
+    // Not on this form (it's edited on the profile), but saving the form must keep it.
+    private var coachNote: String? = null
+
     private val _uiState = MutableStateFlow(
         TraineeEditorUiState(
             isNew = traineeId == 0L,
@@ -70,6 +73,7 @@ class TraineeEditorViewModel @Inject constructor(
                     return@launch
                 }
                 createdAt = trainee.createdAt
+                coachNote = trainee.coachNote
                 _uiState.update {
                     it.copy(
                         isLoading = false,
@@ -113,6 +117,7 @@ class TraineeEditorViewModel @Inject constructor(
             dominantHand = state.hand,
             avatarKey = state.avatarKey,
             createdAt = createdAt ?: clock.instant(),
+            coachNote = coachNote,
         )
         viewModelScope.launch {
             traineeRepository.upsert(trainee)

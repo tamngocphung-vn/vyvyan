@@ -23,6 +23,7 @@
     <string name="action_delete">Delete</string>
     <string name="action_cancel">Cancel</string>
     <string name="action_back">Back</string>
+    <string name="action_done">Done</string>
 
     <!-- Drill categories -->
     <string name="drill_category_serve">Serve</string>
@@ -100,6 +101,10 @@
     <string name="profile_stat_this_month">Sessions this month</string>
     <string name="profile_stat_total_sessions">Total sessions</string>
     <string name="profile_stat_total_minutes">Total minutes</string>
+    <string name="profile_coach_note">Coach\'s note</string>
+    <string name="profile_coach_note_empty">Tap to write what to improve or what\'s going well.</string>
+    <string name="profile_coach_note_title">Note for %1$s</string>
+    <string name="profile_coach_note_hint">What to improve, what\'s going well</string>
     <string name="profile_section_calendar">Streak calendar</string>
     <string name="profile_section_history">Training history</string>
     <string name="profile_status_missed">Missed</string>

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,15 +26,21 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,6 +61,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
@@ -76,6 +84,7 @@ import com.vyvyan.badminton.ui.components.MonthGrid
 import com.vyvyan.badminton.ui.components.StickerAvatar
 import com.vyvyan.badminton.ui.components.Stickers
 import com.vyvyan.badminton.ui.components.SwipeableMonth
+import com.vyvyan.badminton.ui.components.TrainerAvatar
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.components.currentLocale
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
@@ -104,6 +113,7 @@ fun ProfileRoute(
             onBack = onBack,
             onEdit = onEdit,
             onSetAvatar = viewModel::setAvatar,
+            onSetCoachNote = viewModel::setCoachNote,
             onPreviousMonth = viewModel::showPreviousMonth,
             onNextMonth = viewModel::showNextMonth,
             onToday = viewModel::showToday,
@@ -116,6 +126,7 @@ data class ProfileActions(
     val onBack: () -> Unit = {},
     val onEdit: (traineeId: Long) -> Unit = {},
     val onSetAvatar: (String) -> Unit = {},
+    val onSetCoachNote: (String) -> Unit = {},
     val onPreviousMonth: () -> Unit = {},
     val onNextMonth: () -> Unit = {},
     val onToday: () -> Unit = {},
@@ -123,11 +134,13 @@ data class ProfileActions(
 
 /**
  * The trainee's own progress view, so the content stays free of trainer-only tools. The edit button in
- * the top bar is the one exception, and it's easy to hide when the trainee role arrives.
+ * the top bar and editing the coach's note are the exceptions, and both are easy to hide when the
+ * trainee role arrives.
  */
 @Composable
 fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Modifier = Modifier) {
     var pickingAvatar by rememberSaveable { mutableStateOf(false) }
+    var editingNote by rememberSaveable { mutableStateOf(false) }
     val trainee = uiState.trainee
 
     Scaffold(
@@ -158,6 +171,8 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
         ) {
             item(key = "card") { TraineeCard(trainee, uiState) { pickingAvatar = true } }
 
+            item(key = "note") { CoachNoteCard(trainee.coachNote) { editingNote = true } }
+
             item(key = "calendar") { StreakCalendar(trainee.avatarKey, uiState, actions) }
 
             item(key = "history-header") { SectionTitle(stringResource(R.string.profile_section_history)) }
@@ -185,6 +200,70 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
             },
             onDismiss = { pickingAvatar = false },
         )
+    }
+
+    if (editingNote && trainee != null) {
+        CoachNoteSheet(trainee) {
+            actions.onSetCoachNote(it)
+            editingNote = false
+        }
+    }
+}
+
+/** Dragonite "says" the note. With no note yet, the card invites the coach to write one. */
+@Composable
+private fun CoachNoteCard(note: String?, onClick: () -> Unit) {
+    OutlinedCard(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+    ) {
+        Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            TrainerAvatar(size = 40.dp, decorative = true)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(stringResource(R.string.profile_coach_note), style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = note ?: stringResource(R.string.profile_coach_note_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = if (note == null) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Closing the sheet in any way saves the text, so tapping outside by accident can't lose a long note.
+ * To remove a note, clear the text.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CoachNoteSheet(trainee: Trainee, onClose: (String) -> Unit) {
+    var text by rememberSaveable { mutableStateOf(trainee.coachNote.orEmpty()) }
+    ModalBottomSheet(
+        onDismissRequest = { onClose(text) },
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.padding(horizontal = 24.dp).padding(bottom = 24.dp).imePadding(),
+        ) {
+            Text(
+                text = stringResource(R.string.profile_coach_note_title, trainee.name),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.semantics { heading() },
+            )
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                label = { Text(stringResource(R.string.profile_coach_note_hint)) },
+                minLines = 5,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Button(onClick = { onClose(text) }, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.action_done))
+            }
+        }
     }
 }
 
@@ -417,7 +496,10 @@ private fun ProfileScreenPreview() {
                 today = today,
                 firstDayOfWeek = DayOfWeek.SUNDAY,
                 isLoading = false,
-                trainee = Trainee(1, "Vivian", "Vi", 2017, Level.Beginner, avatarKey = "eevee", createdAt = Instant.EPOCH),
+                trainee = Trainee(
+                    1, "Vivian", "Vi", 2017, Level.Beginner, avatarKey = "eevee", createdAt = Instant.EPOCH,
+                    coachNote = "Great footwork lately. Keep working on the backhand clear.",
+                ),
                 streaks = Streaks(current = 2, best = 5),
                 sessionsThisMonth = 2,
                 totalSessions = 12,

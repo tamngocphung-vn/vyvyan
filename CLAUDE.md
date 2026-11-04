@@ -61,6 +61,8 @@ All Gradle build/test/lint/install runs go through the **`android-test-runner`**
 (`.claude/agents/android-test-runner.md`, Haiku), so long Gradle logs stay out of the main conversation.
 - A PreToolUse hook (`.claude/hooks/gradle-guard.sh`) denies those Gradle tasks in the main session.
   Subagent calls are allowed.
+- `connectedDebugAndroidTest` uninstalls the app when it finishes, which wipes the emulator's app data.
+  Load sample data after it, not before.
 - Tell the subagent which tasks to run. For on-device checks, give it a screenshot path in the
   session scratchpad.
 - Non-build Gradle commands (e.g. `./gradlew --version`, `wrapper`) may run directly.
@@ -163,6 +165,11 @@ runs on a fresh install, and never re-adds anything.
 
 ### 5. Trainee Profile (also the trainee's own progress view)
 - Header: large avatar sticker (tap to change), name, level.
+- **Coach's note:** one free-text note per trainee on what to improve or what's going well (added
+  2026-11-04). Tap the card to edit it in a bottom sheet. Closing the sheet in any way saves the text, and
+  clearing the text removes the note. `trainee.coachNote` (DB version 3) isn't on the Add/Edit form, so
+  `TraineeEditorViewModel` carries it through a save. Whether a trainee may see it is still open: decide
+  when the trainee role arrives.
 - **Stats row:** current streak 🔥, best streak, sessions this month, total sessions, total minutes.
 - **Streak calendar:** a month view (swipeable) of this trainee only:
   - trained days get a stamp (e.g. a Pokéball or their avatar sticker),
@@ -180,7 +187,7 @@ runs on a fresh install, and never re-adds anything.
 ## Data model (Room)
 
 ```
-Trainee(id, name, nickname?, birthYear?, level, dominantHand, avatarKey, createdAt)
+Trainee(id, name, nickname?, birthYear?, level, dominantHand, avatarKey, createdAt, coachNote?)
 Drill(id, name, category, defaultDurationMin?, defaultReps?, description?, archived)
 PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?)
 Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
@@ -321,7 +328,7 @@ Asset rules:
   5. ✅ Calendar month grid.
   6. ✅ Day Detail (drills, assignments, Trained/Excused ticks; DB v2 migration for `excused`).
   7. ✅ Trainee Profile: stats, streak calendar, history.
-  8. Coach's note on each trainee: free text on what to improve or what's going well.
+  8. ✅ Coach's note on each trainee: free text on what to improve or what's going well.
   9. Drag-and-drop drill reordering on Day Detail.
   10. Polish (user approved): "Copy last week's plan", drill difficulty level, coach note per trainee per session.
   11. Backup: export/import JSON file (when others start using the app, or before a phone change).

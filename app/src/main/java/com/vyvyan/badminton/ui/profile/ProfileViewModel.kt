@@ -100,6 +100,14 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch { traineeRepository.upsert(trainee.copy(avatarKey = key)) }
     }
 
+    /** A blank note is stored as no note. Does nothing if the text didn't change. */
+    fun setCoachNote(text: String) {
+        val trainee = uiState.value.trainee ?: return
+        val note = text.trim().ifEmpty { null }
+        if (note == trainee.coachNote) return
+        viewModelScope.launch { traineeRepository.upsert(trainee.copy(coachNote = note)) }
+    }
+
     companion object {
         const val TRAINEE_ID_ARG = "traineeId"
     }

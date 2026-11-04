@@ -120,6 +120,19 @@ class TraineeEditorViewModelTest {
     }
 
     @Test
+    fun `editing keeps the coach's note, which isn't on the form`() {
+        val repository = FakeTraineeRepository(listOf(vivian.copy(coachNote = "Great footwork")))
+        val vm = viewModel(repository, traineeId = vivian.id)
+
+        vm.onNameChange("Vivi")
+        vm.save()
+
+        val saved = repository.trainees.value.single()
+        assertEquals("Vivi", saved.name)
+        assertEquals("Great footwork", saved.coachNote)
+    }
+
+    @Test
     fun `delete removes the trainee and closes`() {
         val repository = FakeTraineeRepository(listOf(vivian))
         val vm = viewModel(repository, traineeId = vivian.id)

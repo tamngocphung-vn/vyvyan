@@ -17,6 +17,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -144,6 +145,28 @@ class ProfileViewModelTest {
         val saved = trainees.trainees.value.first { it.id == vivian.id }
         assertEquals(vivian.copy(avatarKey = "snorlax"), saved)
         assertEquals("snorlax", vm.uiState.value.trainee?.avatarKey)
+    }
+
+    @Test
+    fun `the coach's note is trimmed, and clearing it removes it`() = runTest {
+        val vm = viewModel()
+
+        vm.setCoachNote("  Keep working on the backhand clear\n")
+        assertEquals("Keep working on the backhand clear", vm.uiState.value.trainee?.coachNote)
+        assertEquals(vivian.name, vm.uiState.value.trainee?.name)
+
+        vm.setCoachNote("   ")
+        assertNull(vm.uiState.value.trainee?.coachNote)
+    }
+
+    @Test
+    fun `changing the avatar keeps the coach's note`() = runTest {
+        val vm = viewModel()
+        vm.setCoachNote("Great footwork")
+
+        vm.setAvatar("snorlax")
+
+        assertEquals("Great footwork", vm.uiState.value.trainee?.coachNote)
     }
 
     @Test

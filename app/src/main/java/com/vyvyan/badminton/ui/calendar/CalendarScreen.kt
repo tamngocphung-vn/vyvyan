@@ -74,6 +74,7 @@ private const val MAX_AVATARS = 3
 @Composable
 fun CalendarRoute(
     onDayClick: ((LocalDate) -> Unit)?,
+    onOpenSettings: () -> Unit,
     viewModel: CalendarViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -83,6 +84,7 @@ fun CalendarRoute(
         onNextMonth = viewModel::showNextMonth,
         onToday = viewModel::showToday,
         onDayClick = onDayClick,
+        onOpenSettings = onOpenSettings,
         copyWeek = CopyWeekActions(
             onStart = viewModel::startCopyWeek,
             onChoose = viewModel::chooseCopyWeek,
@@ -110,6 +112,7 @@ fun CalendarScreen(
     onToday: () -> Unit,
     onDayClick: ((LocalDate) -> Unit)?,
     modifier: Modifier = Modifier,
+    onOpenSettings: () -> Unit = {},
     copyWeek: CopyWeekActions = CopyWeekActions(),
 ) {
     val snackbarHostState = remember { SnackbarHostState() }
@@ -134,6 +137,9 @@ fun CalendarScreen(
                 actions = {
                     IconButton(onClick = copyWeek.onStart) {
                         Icon(painterResource(R.drawable.ic_copy), contentDescription = stringResource(R.string.copy_week_title))
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(painterResource(R.drawable.ic_settings), contentDescription = stringResource(R.string.settings_title))
                     }
                     TrainerAvatar(Modifier.padding(end = 12.dp))
                 },

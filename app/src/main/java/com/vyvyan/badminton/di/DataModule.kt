@@ -8,8 +8,10 @@ import com.vyvyan.badminton.data.repository.RoomDrillRepository
 import com.vyvyan.badminton.data.repository.RoomPlanRepository
 import com.vyvyan.badminton.data.repository.RoomTraineeRepository
 import com.vyvyan.badminton.data.repository.RoomTrainingRepository
+import com.vyvyan.badminton.data.settings.SharedPrefsSettingsRepository
 import com.vyvyan.badminton.domain.repository.DrillRepository
 import com.vyvyan.badminton.domain.repository.PlanRepository
+import com.vyvyan.badminton.domain.repository.SettingsRepository
 import com.vyvyan.badminton.domain.repository.TraineeRepository
 import com.vyvyan.badminton.domain.repository.TrainingRepository
 import dagger.Binds
@@ -47,4 +49,5 @@ abstract class RepositoryModule {
     @Binds abstract fun drillRepository(impl: RoomDrillRepository): DrillRepository
     @Binds abstract fun planRepository(impl: RoomPlanRepository): PlanRepository
     @Binds abstract fun trainingRepository(impl: RoomTrainingRepository): TrainingRepository
+    @Binds abstract fun settingsRepository(impl: SharedPrefsSettingsRepository): SettingsRepository
 }

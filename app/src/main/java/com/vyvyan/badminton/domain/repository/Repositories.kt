@@ -1,13 +1,24 @@
 package com.vyvyan.badminton.domain.repository
 
+import com.vyvyan.badminton.domain.model.AppLanguage
+import com.vyvyan.badminton.domain.model.AppSettings
+import com.vyvyan.badminton.domain.model.AppTheme
 import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import java.time.Instant
 import java.time.LocalDate
+
+/** This device's preferences. Not part of the training data. */
+interface SettingsRepository {
+    val settings: StateFlow<AppSettings>
+    fun setTheme(theme: AppTheme)
+    fun setLanguage(language: AppLanguage)
+}
 
 interface TraineeRepository {
     fun observeAll(): Flow<List<Trainee>>

@@ -30,6 +30,7 @@ import com.vyvyan.badminton.ui.drills.DrillEditorViewModel
 import com.vyvyan.badminton.ui.drills.DrillsRoute
 import com.vyvyan.badminton.ui.profile.ProfileRoute
 import com.vyvyan.badminton.ui.profile.ProfileViewModel
+import com.vyvyan.badminton.ui.settings.SettingsRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorViewModel
 import com.vyvyan.badminton.ui.trainees.TraineesRoute
@@ -80,7 +81,13 @@ fun VyvyanApp() {
             modifier = Modifier.padding(innerPadding),
         ) {
             composable(TopLevelDestination.Calendar.route) {
-                CalendarRoute(onDayClick = { navController.navigate(dayRoute(it)) })
+                CalendarRoute(
+                    onDayClick = { navController.navigate(dayRoute(it)) },
+                    onOpenSettings = { navController.navigate(SETTINGS_ROUTE) },
+                )
+            }
+            composable(SETTINGS_ROUTE) {
+                SettingsRoute(onBack = { navController.popBackStackFrom(SETTINGS_ROUTE) })
             }
             composable(
                 route = DAY_ROUTE,
@@ -124,6 +131,8 @@ fun VyvyanApp() {
         }
     }
 }
+
+private const val SETTINGS_ROUTE = "settings"
 
 private const val DAY_ROUTE = "day/{${DayViewModel.EPOCH_DAY_ARG}}"
 

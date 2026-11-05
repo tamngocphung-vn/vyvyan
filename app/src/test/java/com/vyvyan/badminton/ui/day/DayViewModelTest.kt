@@ -134,6 +134,7 @@ class DayViewModelTest {
         val state = vm.uiState.value
         assertTrue(state.canMarkAttendance)
         assertTrue(state.isToday)
+        assertTrue(state.isThisYear)
         assertEquals(
             listOf("An" to Attendance.Excused, "Vivian" to Attendance.Trained), // trainee list order (by name)
             state.assigned.map { it.trainee.name to it.attendance },

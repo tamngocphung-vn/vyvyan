@@ -1,6 +1,5 @@
 package com.vyvyan.badminton.ui.profile
 
-import android.text.format.DateFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -91,6 +90,7 @@ import com.vyvyan.badminton.ui.components.SwipeableMonth
 import com.vyvyan.badminton.ui.components.TrainerAvatar
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.components.currentLocale
+import com.vyvyan.badminton.ui.components.weekdayDateText
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
 import com.vyvyan.badminton.ui.trainees.labelRes
 import java.time.DayOfWeek
@@ -245,20 +245,12 @@ private fun NextSessionCard(date: LocalDate, today: LocalDate) {
                 text = if (date == today) {
                     stringResource(R.string.profile_next_session_today)
                 } else {
-                    stringResource(R.string.profile_next_session, sessionDateText(date, today))
+                    stringResource(R.string.profile_next_session, weekdayDateText(date, showYear = date.year != today.year))
                 },
                 style = MaterialTheme.typography.titleSmall,
             )
         }
     }
-}
-
-/** The weekday, day and month in the phone's own order. The year shows only when it isn't this year. */
-@Composable
-private fun sessionDateText(date: LocalDate, today: LocalDate): String {
-    val locale = currentLocale()
-    val skeleton = if (date.year == today.year) "EEEEdMMMM" else "EEEEdMMMMy"
-    return date.format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale))
 }
 
 /** Dragonite "says" the note. With no note yet, the card invites the coach to write one. */

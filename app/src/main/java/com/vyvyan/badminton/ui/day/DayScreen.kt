@@ -64,14 +64,12 @@ import com.vyvyan.badminton.ui.components.StickerAvatar
 import com.vyvyan.badminton.ui.components.Stickers
 import com.vyvyan.badminton.ui.components.TrainerAvatar
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
-import com.vyvyan.badminton.ui.components.currentLocale
+import com.vyvyan.badminton.ui.components.weekdayDateText
 import com.vyvyan.badminton.ui.drills.drillDosage
 import com.vyvyan.badminton.ui.drills.categoryLabelUnlessSameAs
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
 import java.time.Instant
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.time.format.FormatStyle
 
 @Composable
 fun DayRoute(onBack: () -> Unit, viewModel: DayViewModel = hiltViewModel()) {
@@ -125,7 +123,7 @@ fun DayScreen(uiState: DayUiState, actions: DayActions, modifier: Modifier = Mod
         contentWindowInsets = WindowInsets(0),
         topBar = {
             VyvyanTopBar(
-                title = uiState.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(currentLocale())),
+                title = weekdayDateText(uiState.date, showYear = !uiState.isThisYear),
                 overline = if (uiState.isToday) stringResource(R.string.calendar_today) else null,
                 navigationIcon = {
                     IconButton(onClick = actions.onBack) {

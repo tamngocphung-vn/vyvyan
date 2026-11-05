@@ -27,6 +27,8 @@ data class AssignedTrainee(val trainee: Trainee, val attendance: Attendance)
 data class DayUiState(
     val date: LocalDate,
     val isToday: Boolean,
+    /** The title leaves the year out for this year's dates, so it fits on one line. */
+    val isThisYear: Boolean = true,
     /** Trained/Excused can be set only today or on past days. */
     val canMarkAttendance: Boolean,
     val isLoading: Boolean = true,
@@ -61,6 +63,7 @@ class DayViewModel @Inject constructor(
         DayUiState(
             date = date,
             isToday = date == today,
+            isThisYear = date.year == today.year,
             canMarkAttendance = !date.isAfter(today),
             isLoading = false,
             drills = day.drills.sortedBy { it.position },
@@ -78,7 +81,7 @@ class DayViewModel @Inject constructor(
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
-        DayUiState(date, isToday = date == today, canMarkAttendance = !date.isAfter(today)),
+        DayUiState(date, isToday = date == today, isThisYear = date.year == today.year, canMarkAttendance = !date.isAfter(today)),
     )
 
     /** Appends [drill] to the day with the library's default minutes and reps. */

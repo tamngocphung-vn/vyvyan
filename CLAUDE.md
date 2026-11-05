@@ -117,6 +117,13 @@ A change isn't done until `assembleDebug` and `testDebugUnitTest` pass.
 
 Bottom navigation with three tabs: **Calendar**, **Drills**, **Trainees**.
 
+**Settings** (gear icon on the Calendar; added 2026-11-05): Appearance and Language, each with Follow phone as the
+default. `SettingsScreen` + `SettingsViewModel`, route `settings`. The two choices are this device's preferences
+in `SharedPreferences` (`SharedPrefsSettingsRepository`), not Room: `MainActivity.attachBaseContext` needs the
+language before the first screen and before Hilt. No AppCompat. `withAppLanguage()` applies the language and
+keeps the phone's region, so the week still starts on the phone's day. Changing the language reopens the app in a
+new task on the Calendar, because ViewModels outlive `recreate()` and keep the old first day of the week.
+
 ### 1. Calendar (home tab)
 - A large month grid filling most of the screen. Swipe or use arrows to change month, plus a "Today" button.
 - Each day cell shows the day number, up to 2 drill names as compact chips, and `+N` if there are more.
@@ -266,7 +273,11 @@ Streaks (compute in `domain/`; don't store them):
 - **Backup** (later, moved back on 2026-11-04 because only the coach uses the app for now): export
   everything to a single JSON file through the Android share/save sheet, plus import from such a file.
   No accounts and no server. Android auto-backup stays on as a safety net.
-- **Language: English only.** All text still goes in `strings.xml`, so adding a language later stays easy.
+- **Languages: English and Vietnamese** (user, 2026-11-05; replaces "English only"). All text goes in
+  `values/strings.xml` and `values-vi/strings.xml`; lint fails the build if a translation is missing. The app name,
+  sticker names and each language's own name are `translatable="false"`. Drill and trainee names and descriptions
+  are the coach's own data and aren't translated, seeded drills included. The badminton terms were my first
+  draft and are the user's to review. Vietnamese has one plural form, so its plurals only need `other`.
 - **Trainer-only for now.** No PIN or kid mode. Later there will be a **trainee role that can only see
   their own progress page** (profile, streak calendar, history). So keep the Trainee Profile
   self-contained, without trainer-only actions mixed into its main content.
@@ -349,6 +360,7 @@ Asset rules:
 - Touch targets ≥ 48dp. Text must stay readable over sticker decoration.
 - LazyColumn keys must be unique across all item types: prefix them (`"drill-$id"`, `"trainee-$id"`).
 - Dates and weekday names in composables use `currentLocale()` (lint flags `Locale.getDefault()` there).
+  `weekdayDateText()` gives "Friday, November 6". Check new text in Vietnamese too, with long dates.
 - No `!!`. No blocking calls on the main thread. Use Room's suspend/Flow APIs.
 - Unit-test ViewModels and use cases with a fixed `Clock`, especially "past days only", snapshots and streaks.
 - Attendance changes go through `SetAttendanceUseCase` (Unmarked / Trained / Excused). Never write
@@ -370,7 +382,8 @@ Asset rules:
   11. ✅ Copy a week's plan. (The per-session coach note was dropped by the user on 2026-11-04: the note on
       each trainee is enough.)
   12. ✅ Progress on the trainee card: hours per skill, year activity grid.
-  13. Backup: export/import JSON file (when others start using the app, or before a phone change).
+  13. ✅ Settings: Vietnamese, language switch, and a light/dark switch.
+  14. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
@@ -385,4 +398,4 @@ Asset rules:
 ## Out of scope for now (future ideas; don't build yet)
 
 Multiple trainers/accounts, cloud sync, multiple sessions per day, notifications/reminders, XP & badges
-("Pokédex" of mastered drills), video clips per drill, other languages, iOS.
+("Pokédex" of mastered drills), video clips per drill, more languages, iOS.

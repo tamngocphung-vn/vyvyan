@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Navigation -->
+    <string name="nav_calendar">Lịch</string>
+    <string name="nav_drills">Bài tập</string>
+    <string name="nav_trainees">Học viên</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_follow_phone">Theo điện thoại</string>
+    <string name="settings_theme_light">Sáng</string>
+    <string name="settings_theme_dark">Tối</string>
+    <string name="settings_language_restart_hint">Khi đổi ngôn ngữ, ứng dụng sẽ mở lại ở trang Lịch.</string>
+
+    <!-- Trainer -->
+    <string name="trainer_greeting">Chào HLV!</string>
+    <string name="trainer_avatar_description">HLV Dragonite (bạn)</string>
+
+    <!-- Empty states -->
+    <string name="drills_empty_title">Chưa có bài tập</string>
+    <string name="drills_empty_body">Tạo thư viện bài tập của bạn: di chuyển, phông cầu, đập cầu, đánh lưới và nhiều hơn nữa.</string>
+    <string name="trainees_empty_title">Chưa có học viên</string>
+    <string name="trainees_empty_body">Thêm học viên và để mỗi bạn chọn một sticker yêu thích.</string>
+
+    <!-- Common actions -->
+    <string name="action_save">Lưu</string>
+    <string name="action_close">Đóng</string>
+    <string name="action_delete">Xóa</string>
+    <string name="action_cancel">Hủy</string>
+    <string name="action_back">Quay lại</string>
+    <string name="action_done">Xong</string>
+
+    <!-- Drill categories -->
+    <string name="drill_category_serve">Giao cầu</string>
+    <string name="drill_category_clear">Phông cầu</string>
+    <string name="drill_category_drive">Tạt cầu</string>
+    <string name="drill_category_drop">Bỏ nhỏ</string>
+    <string name="drill_category_smash">Đập cầu</string>
+    <string name="drill_category_net">Đánh lưới</string>
+    <string name="drill_category_defense">Phòng thủ</string>
+    <string name="drill_category_footwork">Di chuyển</string>
+    <string name="drill_category_fitness">Thể lực</string>
+    <string name="drill_category_game_play">Đấu tập</string>
+
+    <!-- Drills library -->
+    <string name="drills_add">Bài tập mới</string>
+    <string name="drills_empty_action">Thêm bài tập đầu tiên</string>
+    <string name="drills_no_level">Chưa có cấp độ</string>
+    <string name="drill_minutes">%1$d phút</string>
+    <plurals name="drill_reps">
+        <item quantity="other">%1$d lần</item>
+    </plurals>
+
+    <!-- Drill editor -->
+    <string name="drill_editor_new_title">Bài tập mới</string>
+    <string name="drill_editor_edit_title">Sửa bài tập</string>
+    <string name="drill_name_label">Tên</string>
+    <string name="drill_name_error">Hãy đặt tên cho bài tập</string>
+    <string name="drill_skill_label">Kỹ năng</string>
+    <string name="drill_skill_error">Chọn ít nhất một kỹ năng</string>
+    <string name="drill_level_label">Cấp độ (không bắt buộc)</string>
+    <string name="drill_format_label">Hình thức (không bắt buộc)</string>
+    <string name="drill_format_solo">Cá nhân</string>
+    <string name="drill_format_doubles">Đôi</string>
+    <string name="drill_minutes_label">Số phút</string>
+    <string name="drill_reps_label">Số lần</string>
+    <string name="drill_optional">Không bắt buộc</string>
+    <string name="drill_description_label">Mô tả (không bắt buộc)</string>
+    <string name="drill_delete">Xóa bài tập</string>
+    <string name="drill_delete_title">Xóa bài tập này?</string>
+    <string name="drill_delete_body">Bài tập sẽ bị xóa khỏi danh sách và các ngày sắp tới. Các ngày đã qua và lịch sử tập vẫn giữ lại.</string>
+
+    <!-- Trainees -->
+    <string name="trainees_add">Thêm học viên</string>
+    <string name="trainees_empty_action">Thêm học viên đầu tiên</string>
+    <string name="trainee_born">Sinh năm %1$d</string>
+    <plurals name="trainee_streak_description">
+        <item quantity="other">Chuỗi %1$d buổi</item>
+    </plurals>
+    <string name="level_beginner">Cơ bản</string>
+    <string name="level_intermediate">Trung cấp</string>
+    <string name="level_advanced">Nâng cao</string>
+    <string name="hand_right">Phải</string>
+    <string name="hand_left">Trái</string>
+
+    <!-- Trainee editor -->
+    <string name="trainee_editor_new_title">Học viên mới</string>
+    <string name="trainee_editor_edit_title">Sửa học viên</string>
+    <string name="trainee_name_label">Tên</string>
+    <string name="trainee_name_error">Nhập tên học viên</string>
+    <string name="trainee_nickname_label">Biệt danh (không bắt buộc)</string>
+    <string name="trainee_birth_year_label">Năm sinh (không bắt buộc)</string>
+    <!-- A year range, not a count, so no plural. -->
+    <string name="trainee_birth_year_error" tools:ignore="PluralsCandidate">Nhập năm từ %1$d đến %2$d</string>
+    <string name="trainee_level_label">Cấp độ</string>
+    <string name="trainee_hand_label">Tay thuận</string>
+    <string name="trainee_change_avatar">Đổi sticker</string>
+    <string name="trainee_avatar_picker_title">Chọn một sticker</string>
+    <string name="trainee_delete">Xóa học viên</string>
+    <string name="trainee_delete_title">Xóa %1$s?</string>
+    <string name="trainee_delete_body">Lịch được phân công và toàn bộ lịch sử tập của học viên cũng sẽ bị xóa. Không thể hoàn tác.</string>
+
+    <!-- Trainee profile -->
+    <string name="profile_title">Thẻ học viên</string>
+    <string name="profile_edit">Sửa %1$s</string>
+    <string name="profile_right_handed">Thuận tay phải</string>
+    <string name="profile_left_handed">Thuận tay trái</string>
+    <string name="profile_stat_current_streak">Chuỗi hiện tại</string>
+    <string name="profile_stat_best_streak">Chuỗi dài nhất</string>
+    <string name="profile_stat_this_month">Số buổi tháng này</string>
+    <string name="profile_stat_total_sessions">Tổng số buổi</string>
+    <plurals name="profile_streak_sessions">
+        <item quantity="other">%1$d buổi</item>
+    </plurals>
+    <string name="profile_section_progress">Tiến bộ</string>
+    <string name="profile_total_time">Tổng thời gian</string>
+    <string name="profile_hours">%1$d giờ</string>
+    <string name="profile_hours_minutes">%1$d giờ %2$d phút</string>
+    <string name="profile_hours_decimal">%1$s giờ</string>
+    <string name="profile_other_skills">Kỹ năng khác</string>
+    <string name="profile_no_progress">Thời gian sẽ hiện ở đây khi các bài đã tập có số phút.</string>
+    <string name="profile_section_skills">Thời gian cho từng kỹ năng</string>
+    <string name="profile_untrained">Chưa tập: %1$s</string>
+    <string name="profile_multi_skill_note">Bài tập có nhiều kỹ năng được tính đủ cho mỗi kỹ năng, nên tổng các kỹ năng có thể nhiều hơn tổng thời gian.</string>
+    <plurals name="profile_no_minutes">
+        <item quantity="other">%1$d bài đã tập không có số phút nên không được tính.</item>
+    </plurals>
+    <string name="profile_skill_expanded">Đang hiện các bài tập</string>
+    <string name="profile_skill_collapsed">Chạm để xem các bài tập</string>
+    <string name="profile_section_year">Những ngày đã tập</string>
+    <plurals name="profile_year_sessions">
+        <item quantity="other">%1$d buổi trong năm %2$d</item>
+    </plurals>
+    <string name="profile_previous_year">Năm trước</string>
+    <string name="profile_next_year">Năm sau</string>
+    <string name="profile_less">Ngắn hơn</string>
+    <string name="profile_more">Dài hơn</string>
+    <string name="profile_next_session">Buổi tập tiếp theo của bạn vào %1$s</string>
+    <string name="profile_next_session_today">Buổi tập tiếp theo của bạn là hôm nay</string>
+    <string name="profile_coach_note">Ghi chú của HLV</string>
+    <string name="profile_coach_note_empty">Chạm để ghi điều cần cải thiện hoặc điều đang làm tốt.</string>
+    <string name="profile_coach_note_title">Ghi chú cho %1$s</string>
+    <string name="profile_coach_note_hint">Điều cần cải thiện, điều đang làm tốt</string>
+    <string name="profile_section_calendar">Lịch chuỗi tập</string>
+    <string name="profile_section_history">Lịch sử tập</string>
+    <string name="profile_status_missed">Vắng</string>
+    <string name="profile_status_scheduled">Đã lên lịch</string>
+    <string name="profile_no_history">Chưa có buổi tập. Các ngày được đánh dấu Đã tập sẽ hiện ở đây.</string>
+    <string name="profile_no_drills_recorded">Ngày này không có bài tập nào</string>
+
+    <!-- Calendar -->
+    <string name="calendar_previous_month">Tháng trước</string>
+    <string name="calendar_next_month">Tháng sau</string>
+    <string name="calendar_today">Hôm nay</string>
+    <string name="calendar_more">+%1$d</string>
+    <string name="calendar_day_nothing">Chưa có kế hoạch</string>
+    <plurals name="calendar_day_drills">
+        <item quantity="other">%1$d bài tập: %2$s</item>
+    </plurals>
+    <plurals name="calendar_day_trainees">
+        <item quantity="other">%1$d học viên</item>
+    </plurals>
+
+    <!-- Copy a week's plan -->
+    <string name="copy_week_title">Sao chép kế hoạch tuần</string>
+    <string name="copy_week_hint">Sao chép bài tập và học viên. Dấu Đã tập và Có phép không được sao chép.</string>
+    <string name="copy_week_last_to_this">Tuần trước → tuần này</string>
+    <string name="copy_week_this_to_next">Tuần này → tuần sau</string>
+    <string name="copy_week_range">%1$s – %2$s</string>
+    <string name="copy_week_from_today">%1$s, chỉ từ hôm nay trở đi</string>
+    <string name="copy_week_nothing">Không có gì để sao chép</string>
+    <string name="copy_week_replace_title">Một số ngày đã có kế hoạch</string>
+    <plurals name="copy_week_replace_or_keep">
+        <item quantity="other">%1$d ngày đã có kế hoạch. Thay thế, hay giữ nguyên và chỉ điền vào các ngày trống?</item>
+    </plurals>
+    <plurals name="copy_week_replace">
+        <item quantity="other">%1$d ngày đã có kế hoạch. Thay thế?</item>
+    </plurals>
+    <string name="copy_week_replace_action">Thay thế</string>
+    <string name="copy_week_keep_action">Giữ nguyên</string>
+    <plurals name="copy_week_done">
+        <item quantity="other">Đã sao chép %1$d ngày sang %2$s</item>
+    </plurals>
+
+    <!-- Day detail -->
+    <string name="day_section_drills">Bài tập</string>
+    <string name="day_add_drill">Thêm bài tập</string>
+    <string name="day_no_drills">Chưa có bài tập nào.</string>
+    <string name="day_section_trainees">Học viên</string>
+    <string name="day_assign">Phân công</string>
+    <string name="day_no_trainees">Chưa phân công ai.</string>
+    <string name="day_future_hint">Có thể đánh dấu Đã tập và Có phép từ ngày này trở đi.</string>
+    <string name="attendance_trained">Đã tập</string>
+    <string name="attendance_excused">Có phép</string>
+    <string name="day_add_drill_title">Thêm một bài tập</string>
+    <string name="day_library_empty">Thư viện bài tập đang trống. Hãy thêm bài ở trang Bài tập.</string>
+    <string name="day_assign_title">Phân công học viên</string>
+    <string name="day_no_trainees_yet">Chưa có học viên. Hãy thêm ở trang Học viên.</string>
+    <string name="day_unassign_title">Bỏ phân công %1$s?</string>
+    <string name="day_unassign_body">Dấu Đã tập hoặc Có phép của ngày này sẽ bị xóa.</string>
+    <string name="action_unassign">Bỏ phân công</string>
+    <string name="day_drag_handle">Kéo để đổi thứ tự %1$s</string>
+    <string name="day_move_up">Chuyển %1$s lên</string>
+    <string name="day_move_down">Chuyển %1$s xuống</string>
+    <string name="day_notes_label">Ghi chú (không bắt buộc)</string>
+    <string name="day_remove_drill">Gỡ bỏ</string>
+</resources>

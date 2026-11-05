@@ -7,6 +7,7 @@ A badminton training planner for Android with a cute Pokémon-sticker look, buil
 - 📝 **Day planner:** add, drag to order and edit the drills for any day, and assign trainees
 - ✅ **Attendance:** after a session, the trainer ticks each trainee who trained
 - 👤 **Trainees:** a profile for each player, with a sticker avatar they pick themselves
+- ⚙️ **Settings:** English or Tiếng Việt, and light or dark, or follow the phone for both
 - 🔥 **Progress:** each trainee's next session, coach's note, time on each skill, streak calendar, a year of training days, stats and training history
 
 > Status: early development (MVP). See [CLAUDE.md](CLAUDE.md) for the full spec and conventions.

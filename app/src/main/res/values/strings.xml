@@ -1,11 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <string name="app_name">Vyvyan</string>
+    <string name="app_name" translatable="false">Vyvyan</string>
 
     <!-- Navigation -->
     <string name="nav_calendar">Calendar</string>
     <string name="nav_drills">Drills</string>
     <string name="nav_trainees">Trainees</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_follow_phone">Follow phone</string>
+    <string name="settings_theme_light">Light</string>
+    <string name="settings_theme_dark">Dark</string>
+    <string name="settings_language_restart_hint">Changing the language reopens the app on the Calendar.</string>
+    <!-- Each language is always named in its own language, so people can find theirs. -->
+    <string name="language_english" translatable="false">English</string>
+    <string name="language_vietnamese" translatable="false">Tiếng Việt</string>
 
     <!-- Trainer -->
     <string name="trainer_greeting">Hi, Coach!</string>
@@ -211,33 +223,33 @@
     <string name="day_remove_drill">Remove</string>
 
     <!-- Sticker names (see assets/STICKERS.md) -->
-    <string name="sticker_lycanroc">Lycanroc</string>
-    <string name="sticker_reuniclus">Reuniclus</string>
-    <string name="sticker_eternatus">Eternatus</string>
-    <string name="sticker_rayquaza_shiny">Shiny Rayquaza</string>
-    <string name="sticker_eevee">Eevee</string>
-    <string name="sticker_chewtle">Chewtle</string>
-    <string name="sticker_duskull">Duskull</string>
-    <string name="sticker_mimikyu">Mimikyu</string>
-    <string name="sticker_deoxys">Deoxys</string>
-    <string name="sticker_smeargle">Smeargle</string>
-    <string name="sticker_flareon">Flareon</string>
-    <string name="sticker_toxapex">Toxapex</string>
-    <string name="sticker_whirlipede">Whirlipede</string>
-    <string name="sticker_shuppet">Shuppet</string>
-    <string name="sticker_cubone">Cubone</string>
-    <string name="sticker_furret">Furret</string>
-    <string name="sticker_chesnaught">Chesnaught</string>
-    <string name="sticker_zangoose_shiny">Shiny Zangoose</string>
-    <string name="sticker_purrloin">Purrloin</string>
-    <string name="sticker_shellder">Shellder</string>
-    <string name="sticker_kangaskhan">Kangaskhan</string>
-    <string name="sticker_snorlax">Snorlax</string>
-    <string name="sticker_snorlax_shiny">Shiny Snorlax</string>
-    <string name="sticker_greavard">Greavard</string>
-    <string name="sticker_goomy">Goomy</string>
-    <string name="sticker_raichu">Raichu</string>
-    <string name="sticker_capsakid">Capsakid</string>
-    <string name="sticker_totodile">Totodile</string>
-    <string name="sticker_sprigatito">Sprigatito</string>
+    <string name="sticker_lycanroc" translatable="false">Lycanroc</string>
+    <string name="sticker_reuniclus" translatable="false">Reuniclus</string>
+    <string name="sticker_eternatus" translatable="false">Eternatus</string>
+    <string name="sticker_rayquaza_shiny" translatable="false">Shiny Rayquaza</string>
+    <string name="sticker_eevee" translatable="false">Eevee</string>
+    <string name="sticker_chewtle" translatable="false">Chewtle</string>
+    <string name="sticker_duskull" translatable="false">Duskull</string>
+    <string name="sticker_mimikyu" translatable="false">Mimikyu</string>
+    <string name="sticker_deoxys" translatable="false">Deoxys</string>
+    <string name="sticker_smeargle" translatable="false">Smeargle</string>
+    <string name="sticker_flareon" translatable="false">Flareon</string>
+    <string name="sticker_toxapex" translatable="false">Toxapex</string>
+    <string name="sticker_whirlipede" translatable="false">Whirlipede</string>
+    <string name="sticker_shuppet" translatable="false">Shuppet</string>
+    <string name="sticker_cubone" translatable="false">Cubone</string>
+    <string name="sticker_furret" translatable="false">Furret</string>
+    <string name="sticker_chesnaught" translatable="false">Chesnaught</string>
+    <string name="sticker_zangoose_shiny" translatable="false">Shiny Zangoose</string>
+    <string name="sticker_purrloin" translatable="false">Purrloin</string>
+    <string name="sticker_shellder" translatable="false">Shellder</string>
+    <string name="sticker_kangaskhan" translatable="false">Kangaskhan</string>
+    <string name="sticker_snorlax" translatable="false">Snorlax</string>
+    <string name="sticker_snorlax_shiny" translatable="false">Shiny Snorlax</string>
+    <string name="sticker_greavard" translatable="false">Greavard</string>
+    <string name="sticker_goomy" translatable="false">Goomy</string>
+    <string name="sticker_raichu" translatable="false">Raichu</string>
+    <string name="sticker_capsakid" translatable="false">Capsakid</string>
+    <string name="sticker_totodile" translatable="false">Totodile</string>
+    <string name="sticker_sprigatito" translatable="false">Sprigatito</string>
 </resources>

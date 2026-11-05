@@ -51,6 +51,11 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    bundle {
+        // The language can be changed inside the app, so every language has to ship with it.
+        language { enableSplit = false }
+    }
+
     buildFeatures {
         compose = true
     }

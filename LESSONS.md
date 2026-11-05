@@ -237,3 +237,9 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   input. Run `adb emu kill` and start it again with `emulator -avd Medium_Phone_API_37.0 -no-snapshot-load`, which
   keeps app data. Check `adb devices` before a device test run. Keep adb steps short, so a stall shows up early.
 
+### 2026-11-05: Check the longest text, not the typical one
+- **What happened:** The Day Detail title looked fine in Vietnamese on Thursday the 5th, but "Chủ Nhật, 29 tháng 11,
+  2026" wrapped onto two lines and hit the status bar. Long English dates had the same problem all along.
+- **Rule:** When adding a language or a new title, look at the longest case on the device. Top bar titles stay on
+  one line, and dates leave out the year when it's this year.
+

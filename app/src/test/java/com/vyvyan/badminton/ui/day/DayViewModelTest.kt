@@ -1,7 +1,9 @@
 package com.vyvyan.badminton.ui.day
 
 import androidx.lifecycle.SavedStateHandle
+import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.SetAttendanceUseCase
+import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Attendance
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
@@ -17,6 +19,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -56,6 +59,95 @@ class DayViewModelTest {
         // uiState is WhileSubscribed: keep a collector running.
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         return vm
+    }
+
+    private suspend fun planMinutes(date: LocalDate, minutes: Int, vararg trainees: Trainee) {
+        plans.addDrill(date, clear.id, minutes, null, null)
+        trainees.forEach { plans.assign(it.id, date) }
+    }
+
+    @Test
+    fun `a first session celebrates First Serve and a repeat tick doesn't`() = runTest {
+        planMinutes(today, 30, vivian)
+        val vm = viewModel()
+
+        vm.setAttendance(vivian.id, Attendance.Trained)
+        assertEquals(BadgeCelebration("Vivian", Badge.FirstServe), vm.uiState.value.celebration)
+
+        vm.celebrationShown()
+        assertNull(vm.uiState.value.celebration)
+
+        vm.setAttendance(vivian.id, Attendance.Trained)
+        assertNull(vm.uiState.value.celebration)
+    }
+
+    @Test
+    fun `a session that doesn't reach a badge celebrates nothing`() = runTest {
+        planMinutes(today.minusDays(1), 60, vivian)
+        planMinutes(today, 60, vivian)
+        val yesterday = viewModel(today.minusDays(1))
+        yesterday.setAttendance(vivian.id, Attendance.Trained)
+        yesterday.celebrationShown()
+
+        val vm = viewModel()
+        vm.setAttendance(vivian.id, Attendance.Trained)
+
+        assertNull(vm.uiState.value.celebration)
+    }
+
+    @Test
+    fun `a session that reaches the hours celebrates that badge`() = runTest {
+        training.saveRecord(vivian.id, today.minusDays(1), Instant.EPOCH, listOf(RecordDrill("Clear", DrillCategory.Clear, 19 * 60)))
+        planMinutes(today, 60, vivian)
+        val vm = viewModel()
+
+        vm.setAttendance(vivian.id, Attendance.Trained)
+
+        assertEquals(BadgeCelebration("Vivian", Badge.CourtExplorer), vm.uiState.value.celebration)
+    }
+
+    @Test
+    fun `badges earned together come one at a time, in order`() = runTest {
+        planMinutes(today, 20 * 60, vivian)
+        val vm = viewModel()
+
+        vm.setAttendance(vivian.id, Attendance.Trained)
+        assertEquals(Badge.FirstServe, vm.uiState.value.celebration?.badge)
+
+        vm.celebrationShown()
+        assertEquals(Badge.CourtExplorer, vm.uiState.value.celebration?.badge)
+
+        vm.celebrationShown()
+        assertNull(vm.uiState.value.celebration)
+    }
+
+    @Test
+    fun `excused, unmarked and future days celebrate nothing`() = runTest {
+        planMinutes(today, 30, vivian)
+        planMinutes(today.plusDays(1), 30, vivian)
+        val vm = viewModel()
+
+        vm.setAttendance(vivian.id, Attendance.Excused)
+        assertNull(vm.uiState.value.celebration)
+        vm.setAttendance(vivian.id, Attendance.Unmarked)
+        assertNull(vm.uiState.value.celebration)
+
+        val future = viewModel(today.plusDays(1))
+        future.setAttendance(vivian.id, Attendance.Trained)
+        assertNull(future.uiState.value.celebration)
+    }
+
+    @Test
+    fun `each trainee gets their own celebration`() = runTest {
+        planMinutes(today, 30, vivian, an)
+        val vm = viewModel()
+
+        vm.setAttendance(vivian.id, Attendance.Trained)
+        vm.setAttendance(an.id, Attendance.Trained)
+
+        assertEquals("Vivian", vm.uiState.value.celebration?.traineeName)
+        vm.celebrationShown()
+        assertEquals("An", vm.uiState.value.celebration?.traineeName)
     }
 
     @Test

@@ -152,13 +152,15 @@
     <string name="badges_title">Huy hiệu</string>
     <string name="badge_first_serve">Cú giao đầu đời</string>
     <string name="badge_court_explorer">Thánh đi lạc trên sân</string>
-    <string name="badge_shuttle_hunter">Thợ săn lông gà</string>
+    <string name="badge_shuttle_hunter">Thợ săn cầu lông</string>
     <string name="badge_rally_ranger">Kiểm lâm sân cầu</string>
     <string name="badge_court_conqueror">Địa chủ sân cầu</string>
-    <string name="badge_shuttle_demon">Quỷ vương lông gà</string>
+    <string name="badge_shuttle_demon">Quỷ vương cầu lông</string>
     <string name="badge_how_first_session">Đã tham gia buổi tập đầu tiên</string>
     <string name="badge_how_hours" tools:ignore="PluralsCandidate">Đã tập đủ %1$d giờ</string>
     <string name="badge_earned_on">Đạt được vào %1$s</string>
+    <string name="badge_celebration_title">%1$s vừa nhận huy hiệu mới!</string>
+    <string name="badge_celebration_action">Tuyệt vời!</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Tháng trước</string>

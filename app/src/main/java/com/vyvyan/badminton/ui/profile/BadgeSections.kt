@@ -1,7 +1,5 @@
 package com.vyvyan.badminton.ui.profile
 
-import androidx.annotation.DrawableRes
-import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,32 +33,13 @@ import androidx.compose.ui.unit.dp
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.EarnedBadge
+import com.vyvyan.badminton.ui.components.badgeHowText
+import com.vyvyan.badminton.ui.components.imageRes
+import com.vyvyan.badminton.ui.components.nameRes
 import com.vyvyan.badminton.ui.components.weekdayDateText
 
 private val BadgeSize = 52.dp
 private val BadgeDetailSize = 160.dp
-
-@get:StringRes
-private val Badge.nameRes: Int
-    get() = when (this) {
-        Badge.FirstServe -> R.string.badge_first_serve
-        Badge.CourtExplorer -> R.string.badge_court_explorer
-        Badge.ShuttleHunter -> R.string.badge_shuttle_hunter
-        Badge.RallyRanger -> R.string.badge_rally_ranger
-        Badge.CourtConqueror -> R.string.badge_court_conqueror
-        Badge.ShuttleDemon -> R.string.badge_shuttle_demon
-    }
-
-@get:DrawableRes
-private val Badge.imageRes: Int
-    get() = when (this) {
-        Badge.FirstServe -> R.drawable.badge_first_serve
-        Badge.CourtExplorer -> R.drawable.badge_court_explorer
-        Badge.ShuttleHunter -> R.drawable.badge_shuttle_hunter
-        Badge.RallyRanger -> R.drawable.badge_rally_ranger
-        Badge.CourtConqueror -> R.drawable.badge_court_conqueror
-        Badge.ShuttleDemon -> R.drawable.badge_shuttle_demon
-    }
 
 /** Only earned badges show, so a new trainee's card has no empty spaces. Tapping one shows its details. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -94,7 +73,6 @@ internal fun BadgeRow(badges: List<EarnedBadge>) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun BadgeSheet(earned: EarnedBadge, onClose: () -> Unit) {
-    val hours = earned.badge.hoursNeeded
     ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -113,7 +91,7 @@ private fun BadgeSheet(earned: EarnedBadge, onClose: () -> Unit) {
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                text = if (hours == 0) stringResource(R.string.badge_how_first_session) else stringResource(R.string.badge_how_hours, hours),
+                text = badgeHowText(earned.badge),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
             )

@@ -3,7 +3,9 @@ package com.vyvyan.badminton.ui.day
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.SetAttendanceUseCase
+import com.vyvyan.badminton.domain.earnedBadges
 import com.vyvyan.badminton.domain.model.Attendance
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.PlannedDrill
@@ -15,7 +17,10 @@ import com.vyvyan.badminton.domain.repository.TrainingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -23,6 +28,9 @@ import java.time.LocalDate
 import javax.inject.Inject
 
 data class AssignedTrainee(val trainee: Trainee, val attendance: Attendance)
+
+/** [traineeName] just earned [badge] by being ticked as Trained. */
+data class BadgeCelebration(val traineeName: String, val badge: Badge)
 
 data class DayUiState(
     val date: LocalDate,
@@ -38,6 +46,8 @@ data class DayUiState(
     val allTrainees: List<Trainee> = emptyList(),
     /** The drill library, for the add-drill sheet. */
     val library: List<Drill> = emptyList(),
+    /** The badge to celebrate now. Others wait their turn. */
+    val celebration: BadgeCelebration? = null,
 )
 
 @HiltViewModel
@@ -46,20 +56,22 @@ class DayViewModel @Inject constructor(
     private val planRepository: PlanRepository,
     drillRepository: DrillRepository,
     traineeRepository: TraineeRepository,
-    trainingRepository: TrainingRepository,
+    private val trainingRepository: TrainingRepository,
     private val setAttendanceUseCase: SetAttendanceUseCase,
     clock: Clock,
 ) : ViewModel() {
 
     val date: LocalDate = LocalDate.ofEpochDay(checkNotNull(savedStateHandle.get<Long>(EPOCH_DAY_ARG)))
     private val today = LocalDate.now(clock)
+    private val celebrations = MutableStateFlow<List<BadgeCelebration>>(emptyList())
 
     val uiState: StateFlow<DayUiState> = combine(
         planRepository.observeDay(date),
         traineeRepository.observeAll(),
         trainingRepository.observeTrainedTraineeIds(date),
         drillRepository.observeAll(),
-    ) { day, trainees, trainedIds, library ->
+        celebrations,
+    ) { day, trainees, trainedIds, library, celebrations ->
         DayUiState(
             date = date,
             isToday = date == today,
@@ -77,6 +89,7 @@ class DayViewModel @Inject constructor(
             },
             allTrainees = trainees,
             library = library,
+            celebration = celebrations.firstOrNull(),
         )
     }.stateIn(
         viewModelScope,
@@ -116,8 +129,18 @@ class DayViewModel @Inject constructor(
     }
 
     fun setAttendance(traineeId: Long, attendance: Attendance) = viewModelScope.launch {
+        val before = earnedBadgesOf(traineeId)
         setAttendanceUseCase(traineeId, date, attendance)
+        val newBadges = earnedBadgesOf(traineeId) - before
+        val name = uiState.value.allTrainees.firstOrNull { it.id == traineeId }?.name ?: return@launch
+        celebrations.update { queue -> queue + newBadges.map { BadgeCelebration(name, it) } }
     }
+
+    private suspend fun earnedBadgesOf(traineeId: Long): Set<Badge> =
+        earnedBadges(trainingRepository.observeRecords(traineeId).first()).map { it.badge }.toSet()
+
+    /** Closes the current celebration and moves on to the next, if any. */
+    fun celebrationShown() = celebrations.update { it.drop(1) }
 
     companion object {
         const val EPOCH_DAY_ARG = "epochDay"

@@ -170,6 +170,8 @@
     <!-- Milestones are never 1 hour, so no plural. -->
     <string name="badge_how_hours" tools:ignore="PluralsCandidate">Trained for %1$d hours</string>
     <string name="badge_earned_on">Earned on %1$s</string>
+    <string name="badge_celebration_title">%1$s earned a new badge!</string>
+    <string name="badge_celebration_action">Awesome!</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Previous month</string>

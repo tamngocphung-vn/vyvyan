@@ -204,14 +204,17 @@ runs on a fresh install, and never re-adds anything.
   opens its details: name, how it was earned and the date. `domain/Badges.kt` works them out from the session
   snapshots and nothing is stored, so unticking a session can take a badge back. Time counts once per drill,
   the same as total time. Vietnamese names are silly on purpose.
+  Ticking Trained on Day Detail celebrates any badge it earns: a dialog with the badge bouncing in, naming the
+  trainee (`BadgeCelebrationDialog`). Several badges from one tick come one at a time. Unticking takes the badge
+  back without a message, and earning it again celebrates again.
   | Badge | Needs | Vietnamese | Art from `assets/badges/split/` |
   |---|---|---|---|
   | First Serve | 1 session (0 h) | Cú giao đầu đời | `set3_01` |
   | Court Explorer | 20 h | Thánh đi lạc trên sân | `set3_04` |
-  | Shuttle Hunter | 50 h | Thợ săn lông gà | `set3_02` |
+  | Shuttle Hunter | 50 h | Thợ săn cầu lông | `set3_02` |
   | Rally Ranger | 100 h | Kiểm lâm sân cầu | `set3_07` |
   | Court Conqueror | 200 h | Địa chủ sân cầu | `set3_05` |
-  | Shuttle Demon | 300 h | Quỷ vương lông gà | `set3_12` |
+  | Shuttle Demon | 300 h | Quỷ vương cầu lông | `set3_12` |
   The art looks like official Pokémon gym badges, fine for now because the app is personal use only (user,
   2026-11-06). Replace it, along with the stickers, before any public release.
 - **Progress** (user, 2026-11-04; layout inspired by their NeetCode screenshots, in Vyvyan's colours and
@@ -410,8 +413,11 @@ Asset rules:
 ## Draft ideas (from the user, 2026-11-04; not decided, don't build yet)
 
 - **Reference page:** a collection of videos from YouTube, Facebook, TikTok etc. to watch later.
-- **Skill badges** (2026-11-06): badges for enough hours on one skill, such as Clear, Drop shot or Smash. Time per
-  skill already exists in `domain/TrainingProgress.kt`.
+- **Skill badges** (2026-11-06; for later): badges for enough hours on one skill, such as Clear, Drop shot or Smash.
+  Time per skill already exists in `domain/TrainingProgress.kt`. `set3` has 6 unused badges.
+- **Attendance badges** (2026-11-06; for later): for showing up, such as 10 sessions in a row, using the existing
+  streaks. Good for kids who can't train as many hours.
+- An "All-rounder" badge for time on every skill was suggested on 2026-11-06. The user said not for now.
 
 ## Out of scope for now (future ideas; don't build yet)
 

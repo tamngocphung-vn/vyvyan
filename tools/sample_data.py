@@ -50,6 +50,13 @@ for off, name, mins in [(off, "An", 60) for off in range(-320, -1)] + [(-3, "Chi
     c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids[name], day(off)))
     c.execute("INSERT INTO training_record (traineeId, date, completedAt) VALUES (?, ?, ?)", (tids[name], day(off), now))
     c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, 0, 'Clear', 'Clear', ?, NULL, '')", (c.lastrowid, mins))
+# Celebration testing: Dung's next hour reaches Court Explorer, and ticking Bao two days ago earns two badges at once.
+for off in range(-40, -21):
+    c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids["Dung"], day(off)))
+    c.execute("INSERT INTO training_record (traineeId, date, completedAt) VALUES (?, ?, ?)", (tids["Dung"], day(off), now))
+    c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, 0, 'Clear', 'Clear', 63, NULL, '')", (c.lastrowid,))
+c.execute("INSERT INTO planned_drill (date, drillId, position, durationMin, reps, notes) VALUES (?, ?, 0, 1200, NULL, NULL)", (day(-2), ids["Clear"]))
+c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids["Bao"], day(-2)))
 db.commit()
 db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 db.execute("PRAGMA journal_mode=DELETE")

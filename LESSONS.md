@@ -243,3 +243,8 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** When adding a language or a new title, look at the longest case on the device. Top bar titles stay on
   one line, and dates leave out the year when it's this year.
 
+### 2026-11-06: Search for every use before removing a field
+- **What happened:** Removing `sessionsThisMonth` left it in a screen preview and in a test, which took two failed
+  builds to find. A search after the first failure would have shown both.
+- **Rule:** Before removing a field, string or function, search all of `app/src`, tests and previews included.
+

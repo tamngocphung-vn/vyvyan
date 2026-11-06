@@ -85,6 +85,7 @@ fun DayRoute(onBack: () -> Unit, viewModel: DayViewModel = hiltViewModel()) {
             onReorderDrills = viewModel::reorderDrills,
             onSetAssigned = viewModel::setAssigned,
             onSetAttendance = viewModel::setAttendance,
+            onCelebrationShown = viewModel::celebrationShown,
         ),
     )
 }
@@ -99,6 +100,7 @@ data class DayActions(
     val onReorderDrills: (orderedIds: List<Long>) -> Unit = {},
     val onSetAssigned: (traineeId: Long, assigned: Boolean) -> Unit = { _, _ -> },
     val onSetAttendance: (traineeId: Long, attendance: Attendance) -> Unit = { _, _ -> },
+    val onCelebrationShown: () -> Unit = {},
 )
 
 @Composable
@@ -178,6 +180,8 @@ fun DayScreen(uiState: DayUiState, actions: DayActions, modifier: Modifier = Mod
             }
         }
     }
+
+    uiState.celebration?.let { BadgeCelebrationDialog(it, actions.onCelebrationShown) }
 
     if (addingDrill) {
         AddDrillSheet(

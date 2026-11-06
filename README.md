@@ -8,6 +8,7 @@ A badminton training planner for Android with a cute Pokémon-sticker look, buil
 - ✅ **Attendance:** after a session, the trainer ticks each trainee who trained
 - 👤 **Trainees:** a profile for each player, with a sticker avatar they pick themselves
 - ⚙️ **Settings:** English or Tiếng Việt, and light or dark, or follow the phone for both
+- 🏅 **Badges:** earned by total training time, from First Serve to Shuttle Demon at 300 hours
 - 🔥 **Progress:** each trainee's next session, coach's note, time on each skill, streak calendar, a year of training days, stats and training history
 
 > Status: early development (MVP). See [CLAUDE.md](CLAUDE.md) for the full spec and conventions.

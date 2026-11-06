@@ -45,6 +45,11 @@ for off, outcome in history.items():
         for pos, name in enumerate(plan[off]):
             other = "Footwork" if name == "Smash" else ""
             c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, ?, ?, ?, ?, NULL, ?)", (record, pos, name, categories[name], minutes[name], other))
+# Badge testing: An reaches every badge, and Chi has one session with no minutes (First Serve only).
+for off, name, mins in [(off, "An", 60) for off in range(-320, -1)] + [(-3, "Chi", None)]:
+    c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids[name], day(off)))
+    c.execute("INSERT INTO training_record (traineeId, date, completedAt) VALUES (?, ?, ?)", (tids[name], day(off), now))
+    c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, 0, 'Clear', 'Clear', ?, NULL, '')", (c.lastrowid, mins))
 db.commit()
 db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
 db.execute("PRAGMA journal_mode=DELETE")

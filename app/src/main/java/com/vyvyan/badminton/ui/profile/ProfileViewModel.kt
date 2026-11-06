@@ -4,10 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.vyvyan.badminton.domain.DayStatus
+import com.vyvyan.badminton.domain.EarnedBadge
 import com.vyvyan.badminton.domain.StreakCalculator
 import com.vyvyan.badminton.domain.Streaks
 import com.vyvyan.badminton.domain.TrainingProgress
 import com.vyvyan.badminton.domain.dayStatuses
+import com.vyvyan.badminton.domain.earnedBadges
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.trainingProgress
 import com.vyvyan.badminton.domain.model.TrainingRecord
@@ -39,9 +41,8 @@ data class ProfileUiState(
     val isLoading: Boolean = true,
     val trainee: Trainee? = null,
     val streaks: Streaks = Streaks(current = 0, best = 0),
-    /** Sessions in the current calendar month. */
-    val sessionsThisMonth: Int = 0,
     val totalSessions: Int = 0,
+    val badges: List<EarnedBadge> = emptyList(),
     val progress: TrainingProgress = TrainingProgress(),
     /** Each trained day's minutes, for the year grid. */
     val trainedMinutes: Map<LocalDate, Int> = emptyMap(),
@@ -85,8 +86,8 @@ class ProfileViewModel @Inject constructor(
             isLoading = false,
             trainee = trainee,
             streaks = StreakCalculator.calculate(assigned, trained, today, excused),
-            sessionsThisMonth = trained.count { YearMonth.from(it) == YearMonth.from(today) },
             totalSessions = records.size,
+            badges = earnedBadges(records),
             progress = trainingProgress(records),
             trainedMinutes = records.associate { it.date to it.totalMinutes },
             days = days,

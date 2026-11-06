@@ -197,8 +197,23 @@ runs on a fresh install, and never re-adds anything.
 - **Next session:** a card saying "Your next training session is on Friday, November 6" (or "is today"). It
   shows the soonest day the coach assigned this trainee that's still to come, today included until it's marked
   Trained or Excused. With nothing planned there's no card. Day and month follow the phone's language settings.
-- **Stats:** current streak 🔥 and best streak 🏆 (counted in sessions, not days), sessions this month, total
-  sessions.
+- **Stats:** current streak 🔥 and best streak 🏆 (counted in sessions, not days). All-time sessions sit small under
+  the total time in the Progress ring.
+- **Badges** (user, 2026-11-06): earned by total training time, shown on the trainee card. Only earned badges
+  show, with no greyed-out ones and no "next milestone", because other kinds of badges are planned. Tapping one
+  opens its details: name, how it was earned and the date. `domain/Badges.kt` works them out from the session
+  snapshots and nothing is stored, so unticking a session can take a badge back. Time counts once per drill,
+  the same as total time. Vietnamese names are silly on purpose.
+  | Badge | Needs | Vietnamese | Art from `assets/badges/split/` |
+  |---|---|---|---|
+  | First Serve | 1 session (0 h) | Cú giao đầu đời | `set3_01` |
+  | Court Explorer | 20 h | Thánh đi lạc trên sân | `set3_04` |
+  | Shuttle Hunter | 50 h | Thợ săn lông gà | `set3_02` |
+  | Rally Ranger | 100 h | Kiểm lâm sân cầu | `set3_07` |
+  | Court Conqueror | 200 h | Địa chủ sân cầu | `set3_05` |
+  | Shuttle Demon | 300 h | Quỷ vương lông gà | `set3_12` |
+  The art looks like official Pokémon gym badges, fine for now because the app is personal use only (user,
+  2026-11-06). Replace it, along with the stickers, before any public release.
 - **Progress** (user, 2026-11-04; layout inspired by their NeetCode screenshots, in Vyvyan's colours and
   light/dark, with no ranking, hearts or countdown): an open ring with total time in the middle, split into the
   3 most-trained skills plus "Other skills", then **Time on each skill**: bars, biggest first, on one scale, and
@@ -383,7 +398,8 @@ Asset rules:
       each trainee is enough.)
   12. ✅ Progress on the trainee card: hours per skill, year activity grid.
   13. ✅ Settings: Vietnamese, language switch, and a light/dark switch.
-  14. Backup: export/import JSON file (when others start using the app, or before a phone change).
+  14. ✅ Badges for total training time.
+  15. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
@@ -394,8 +410,10 @@ Asset rules:
 ## Draft ideas (from the user, 2026-11-04; not decided, don't build yet)
 
 - **Reference page:** a collection of videos from YouTube, Facebook, TikTok etc. to watch later.
+- **Skill badges** (2026-11-06): badges for enough hours on one skill, such as Clear, Drop shot or Smash. Time per
+  skill already exists in `domain/TrainingProgress.kt`.
 
 ## Out of scope for now (future ideas; don't build yet)
 
-Multiple trainers/accounts, cloud sync, multiple sessions per day, notifications/reminders, XP & badges
-("Pokédex" of mastered drills), video clips per drill, more languages, iOS.
+Multiple trainers/accounts, cloud sync, multiple sessions per day, notifications/reminders, XP and a
+"Pokédex" of mastered drills, video clips per drill, more languages, iOS.

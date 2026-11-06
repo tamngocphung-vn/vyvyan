@@ -60,6 +60,7 @@ import com.vyvyan.badminton.domain.yearWeeks
 import com.vyvyan.badminton.ui.components.currentLocale
 import com.vyvyan.badminton.ui.drills.labelRes
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
+import java.text.NumberFormat
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.Month
@@ -94,12 +95,12 @@ private fun durationText(minutes: Int): String {
     }
 }
 
-/** "45 min", or hours with one decimal ("12.5 h") so the number stays big enough for the ring's middle. */
+/** "45 min", or hours with at most one decimal ("12.5 h", "319 h"), short enough for the ring's middle. */
 @Composable
 private fun shortDurationText(minutes: Int): String {
     if (minutes < MINUTES_PER_HOUR) return stringResource(R.string.drill_minutes, minutes)
-    val text = String.format(currentLocale(), "%.1f", minutes.toFloat() / MINUTES_PER_HOUR)
-    return stringResource(R.string.profile_hours_decimal, text)
+    val format = NumberFormat.getNumberInstance(currentLocale()).apply { maximumFractionDigits = 1 }
+    return stringResource(R.string.profile_hours_decimal, format.format(minutes.toDouble() / MINUTES_PER_HOUR))
 }
 
 /**
@@ -115,7 +116,7 @@ private fun rankColor(rank: Int): Color {
 
 /** Total time in the ring, with the top skills beside it. */
 @Composable
-internal fun HoursCard(progress: TrainingProgress) {
+internal fun HoursCard(progress: TrainingProgress, totalSessions: Int) {
     val colors = VyvyanTheme.extraColors
     val top = progress.skills.take(colors.chartSeries.size)
     val otherMinutes = progress.skills.drop(top.size).sumOf { it.minutes }
@@ -148,6 +149,11 @@ internal fun HoursCard(progress: TrainingProgress) {
                     Text(shortDurationText(progress.totalMinutes), style = MaterialTheme.typography.headlineSmall)
                     Text(
                         text = stringResource(R.string.profile_total_time),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = pluralStringResource(R.plurals.profile_streak_sessions, totalSessions, totalSessions),
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

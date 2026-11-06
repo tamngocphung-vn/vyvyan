@@ -116,8 +116,6 @@
     <string name="profile_left_handed">Left-handed</string>
     <string name="profile_stat_current_streak">Current streak</string>
     <string name="profile_stat_best_streak">Best streak</string>
-    <string name="profile_stat_this_month">Sessions this month</string>
-    <string name="profile_stat_total_sessions">Total sessions</string>
     <plurals name="profile_streak_sessions">
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
@@ -159,6 +157,19 @@
     <string name="profile_status_scheduled">Scheduled</string>
     <string name="profile_no_history">No sessions yet. Days ticked as Trained will show up here.</string>
     <string name="profile_no_drills_recorded">No drills were planned that day</string>
+
+    <!-- Badges -->
+    <string name="badges_title">Badges</string>
+    <string name="badge_first_serve">First Serve</string>
+    <string name="badge_court_explorer">Court Explorer</string>
+    <string name="badge_shuttle_hunter">Shuttle Hunter</string>
+    <string name="badge_rally_ranger">Rally Ranger</string>
+    <string name="badge_court_conqueror">Court Conqueror</string>
+    <string name="badge_shuttle_demon">Shuttle Demon</string>
+    <string name="badge_how_first_session">Attended a first training session</string>
+    <!-- Milestones are never 1 hour, so no plural. -->
+    <string name="badge_how_hours" tools:ignore="PluralsCandidate">Trained for %1$d hours</string>
+    <string name="badge_earned_on">Earned on %1$s</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Previous month</string>

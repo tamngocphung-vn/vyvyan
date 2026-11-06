@@ -1,7 +1,9 @@
 package com.vyvyan.badminton.ui.profile
 
 import androidx.lifecycle.SavedStateHandle
+import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.DayStatus
+import com.vyvyan.badminton.domain.EarnedBadge
 import com.vyvyan.badminton.domain.Streaks
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.RecordDrill
@@ -70,8 +72,21 @@ class ProfileViewModelTest {
         val state = viewModel().uiState.value
 
         assertEquals(3, state.totalSessions)
-        assertEquals(2, state.sessionsThisMonth) // the October session isn't this month
         assertEquals(45, state.progress.totalMinutes)
+    }
+
+    @Test
+    fun `badges use only this trainee's sessions`() = runTest {
+        trained(an.id, today.minusDays(2), 20 * 60)
+
+        assertTrue(viewModel().uiState.value.badges.isEmpty())
+
+        trained(vivian.id, today.minusDays(1), 20 * 60)
+
+        assertEquals(
+            listOf(EarnedBadge(Badge.FirstServe, today.minusDays(1)), EarnedBadge(Badge.CourtExplorer, today.minusDays(1))),
+            viewModel().uiState.value.badges,
+        )
     }
 
     @Test
@@ -177,7 +192,7 @@ class ProfileViewModelTest {
         vm.showPreviousMonth()
         vm.showPreviousMonth()
         assertEquals(YearMonth.of(2026, 9), vm.uiState.value.month)
-        assertEquals(1, vm.uiState.value.sessionsThisMonth)
+        assertEquals(1, vm.uiState.value.totalSessions)
 
         vm.showNextMonth()
         assertEquals(YearMonth.of(2026, 10), vm.uiState.value.month)

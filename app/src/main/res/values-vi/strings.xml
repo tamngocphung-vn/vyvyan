@@ -109,8 +109,6 @@
     <string name="profile_left_handed">Thuận tay trái</string>
     <string name="profile_stat_current_streak">Chuỗi hiện tại</string>
     <string name="profile_stat_best_streak">Chuỗi dài nhất</string>
-    <string name="profile_stat_this_month">Số buổi tháng này</string>
-    <string name="profile_stat_total_sessions">Tổng số buổi</string>
     <plurals name="profile_streak_sessions">
         <item quantity="other">%1$d buổi</item>
     </plurals>
@@ -149,6 +147,18 @@
     <string name="profile_status_scheduled">Đã lên lịch</string>
     <string name="profile_no_history">Chưa có buổi tập. Các ngày được đánh dấu Đã tập sẽ hiện ở đây.</string>
     <string name="profile_no_drills_recorded">Ngày này không có bài tập nào</string>
+
+    <!-- Badges: the names are silly on purpose (user, 2026-11-06). -->
+    <string name="badges_title">Huy hiệu</string>
+    <string name="badge_first_serve">Cú giao đầu đời</string>
+    <string name="badge_court_explorer">Thánh đi lạc trên sân</string>
+    <string name="badge_shuttle_hunter">Thợ săn lông gà</string>
+    <string name="badge_rally_ranger">Kiểm lâm sân cầu</string>
+    <string name="badge_court_conqueror">Địa chủ sân cầu</string>
+    <string name="badge_shuttle_demon">Quỷ vương lông gà</string>
+    <string name="badge_how_first_session">Đã tham gia buổi tập đầu tiên</string>
+    <string name="badge_how_hours" tools:ignore="PluralsCandidate">Đã tập đủ %1$d giờ</string>
+    <string name="badge_earned_on">Đạt được vào %1$s</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Tháng trước</string>

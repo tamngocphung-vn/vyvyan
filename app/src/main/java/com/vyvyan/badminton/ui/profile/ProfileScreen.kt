@@ -64,14 +64,15 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
+import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.DayStatus
+import com.vyvyan.badminton.domain.EarnedBadge
 import com.vyvyan.badminton.domain.Streaks
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.Hand
@@ -180,7 +181,7 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
             item(key = "note") { CoachNoteCard(trainee.coachNote) { editingNote = true } }
 
             item(key = "progress-header") { SectionTitle(stringResource(R.string.profile_section_progress)) }
-            item(key = "progress-hours") { HoursCard(uiState.progress) }
+            item(key = "progress-hours") { HoursCard(uiState.progress, uiState.totalSessions) }
             if (uiState.progress.skills.isNotEmpty()) {
                 item(key = "progress-skills-header") { SectionTitle(stringResource(R.string.profile_section_skills)) }
                 item(key = "progress-skills") { SkillHoursCard(uiState.progress) }
@@ -356,10 +357,7 @@ private fun TraineeCard(trainee: Trainee, uiState: ProfileUiState, onChangeAvata
                 StreakTile(uiState.streaks.current, R.string.profile_stat_current_streak, R.drawable.ic_streak, colors.primary, Modifier.weight(1f))
                 StreakTile(uiState.streaks.best, R.string.profile_stat_best_streak, R.drawable.ic_trophy, colors.tertiary, Modifier.weight(1f))
             }
-            Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatTile(uiState.sessionsThisMonth, R.string.profile_stat_this_month, Modifier.weight(1f))
-                StatTile(uiState.totalSessions, R.string.profile_stat_total_sessions, Modifier.weight(1f))
-            }
+            BadgeRow(uiState.badges)
         }
     }
 }
@@ -407,23 +405,6 @@ private fun StreakTile(value: Int, @StringRes labelRes: Int, @DrawableRes iconRe
                 Icon(painterResource(iconRes), contentDescription = null, tint = iconTint, modifier = Modifier.size(24.dp))
                 Text(pluralStringResource(R.plurals.profile_streak_sessions, value, value), style = MaterialTheme.typography.titleMedium)
             }
-        }
-    }
-}
-
-@Composable
-private fun StatTile(value: Int, @StringRes labelRes: Int, modifier: Modifier = Modifier) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        modifier = modifier.fillMaxHeight().semantics(mergeDescendants = true) {},
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
-        ) {
-            Text(value.toString(), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(labelRes), style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
         }
     }
 }
@@ -561,8 +542,8 @@ private fun ProfileScreenPreview() {
                     coachNote = "Great footwork lately. Keep working on the backhand clear.",
                 ),
                 streaks = Streaks(current = 2, best = 5),
-                sessionsThisMonth = 2,
                 totalSessions = 12,
+                badges = listOf(EarnedBadge(Badge.FirstServe, today.minusDays(90)), EarnedBadge(Badge.CourtExplorer, today.minusDays(4))),
                 progress = trainingProgress(
                     listOf(
                         TrainingRecord(1, 1, today.minusDays(1), Instant.EPOCH, snapshot),

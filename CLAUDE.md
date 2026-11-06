@@ -406,7 +406,10 @@ Asset rules:
   15. Backup: export/import JSON file (when others start using the app, or before a phone change).
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
-  so the history shows clear progress (the user's preference). Don't push. Ask before adding dependencies.
+  so the history shows clear progress (the user's preference). Push only when asked. Ask before adding dependencies.
+- GitHub: `origin` is github.com/tamngocphung-vn/vyvyan, **private** since 2026-11-06, shared with friends as
+  collaborators. Keep it private while the repo holds the fan art and badge art (see "Asset rules"). Making it
+  public needs replacement art and a decision about the email in the commits.
 - If a requirement here is ambiguous, ask instead of guessing, and update this file once it's decided.
 - If the user suggests something the app already has, or that overlaps with it, say so and discuss it before
   recording or building it. They can't be expected to know what's already in the code.

@@ -303,6 +303,7 @@ Streaks (compute in `domain/`; don't store them):
 - **Release builds**: first release 0.6.0 made on 2026-11-03 at the user's request (see "Release builds").
   0.7.0 made on 2026-11-04 (database version 4), with the upgrade from 0.6.0 tested on the emulator.
   0.8.0 made on 2026-11-04 (database version 5), with the upgrade from 0.7.0 tested on the emulator.
+  0.9.0 made on 2026-11-06 (database version still 5), with the upgrade from 0.8.0 tested on the emulator.
 
 ## Theme & assets
 

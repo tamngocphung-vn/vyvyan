@@ -17,8 +17,8 @@ android {
         applicationId = "com.vyvyan.badminton"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.9.0"
+        versionCode = 5
+        versionName = "0.10.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -93,6 +93,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+
+    implementation(libs.androidx.media3.exoplayer)
+    implementation(libs.androidx.media3.ui.compose)
 
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)

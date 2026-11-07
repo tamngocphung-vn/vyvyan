@@ -14,6 +14,9 @@ class FakeClipRepository(initial: List<Clip> = emptyList()) : ClipRepository {
     var addSucceeds = true
     private var nextId = (initial.maxOfOrNull { it.id } ?: 0) + 1
 
+    override fun observeAll(): Flow<List<Clip>> =
+        clips.map { list -> list.sortedWith(compareByDescending<Clip> { it.recordedOn }.thenByDescending { it.id }) }
+
     override fun observeForTrainee(traineeId: Long): Flow<List<Clip>> =
         clips.map { list -> list.filter { it.traineeId == traineeId }.sortedWith(compareByDescending<Clip> { it.recordedOn }.thenByDescending { it.id }) }
 

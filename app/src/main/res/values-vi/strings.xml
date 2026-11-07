@@ -4,6 +4,7 @@
     <string name="nav_calendar">Lịch</string>
     <string name="nav_drills">Bài tập</string>
     <string name="nav_trainees">Học viên</string>
+    <string name="nav_technique">Kỹ thuật</string>
 
     <!-- Settings -->
     <string name="settings_title">Cài đặt</string>
@@ -163,9 +164,15 @@
     <string name="badge_celebration_action">Tuyệt vời!</string>
 
     <!-- Clips -->
-    <string name="clips_title">Video</string>
+    <string name="technique_empty_title">Chưa có video</string>
+    <string name="technique_empty_body">Thêm video của học viên để xem từng khung hình, đánh dấu điểm chạm và so sánh với các video sau. Video chỉ lưu trên điện thoại này.</string>
+    <string name="technique_all_trainees">Tất cả học viên</string>
+    <string name="technique_all_shots">Tất cả cú đánh</string>
+    <string name="technique_no_match">Không có video phù hợp với bộ lọc.</string>
+    <string name="technique_clip_title">%1$s · %2$s</string>
+    <string name="clips_trainee_label">Học viên</string>
+    <string name="clips_no_trainees">Hãy thêm học viên trước, ở trang Học viên.</string>
     <string name="clips_add">Thêm video</string>
-    <string name="clips_empty">Thêm video để so sánh kỹ thuật theo thời gian. Video chỉ lưu trên điện thoại này.</string>
     <plurals name="clips_summary">
         <item quantity="other">%1$d video, %2$s, chỉ lưu trên điện thoại này</item>
     </plurals>

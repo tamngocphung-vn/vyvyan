@@ -5,11 +5,9 @@ import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.DayStatus
 import com.vyvyan.badminton.domain.EarnedBadge
 import com.vyvyan.badminton.domain.Streaks
-import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
-import com.vyvyan.badminton.testing.FakeClipRepository
 import com.vyvyan.badminton.testing.FakePlanRepository
 import com.vyvyan.badminton.testing.FakeTraineeRepository
 import com.vyvyan.badminton.testing.FakeTrainingRepository
@@ -44,14 +42,12 @@ class ProfileViewModelTest {
 
     private val trainees = FakeTraineeRepository(listOf(vivian, an))
     private val plans = FakePlanRepository()
-    private val clips = FakeClipRepository()
     private val training = FakeTrainingRepository()
 
     private fun TestScope.viewModel(traineeId: Long = vivian.id): ProfileViewModel {
         val vm = ProfileViewModel(
             SavedStateHandle(mapOf(ProfileViewModel.TRAINEE_ID_ARG to traineeId)),
             trainees,
-            clips,
             plans,
             training,
             clock,
@@ -77,56 +73,6 @@ class ProfileViewModelTest {
 
         assertEquals(3, state.totalSessions)
         assertEquals(45, state.progress.totalMinutes)
-    }
-
-    @Test
-    fun `a picked video waits for its details, then is added to this trainee`() = runTest {
-        val vm = viewModel()
-
-        vm.clipPicked("content://video")
-        assertEquals("content://video", vm.uiState.value.clipToAdd)
-        assertTrue(vm.uiState.value.clips.isEmpty())
-
-        vm.addClip(ClipShot.StickSmash, today.minusDays(2))
-
-        val clip = vm.uiState.value.clips.single()
-        assertEquals(vivian.id, clip.traineeId)
-        assertEquals(ClipShot.StickSmash, clip.shot)
-        assertEquals(today.minusDays(2), clip.recordedOn)
-        assertEquals(null, vm.uiState.value.clipToAdd)
-        assertFalse(vm.uiState.value.clipAddFailed)
-    }
-
-    @Test
-    fun `cancelling a picked video adds nothing`() = runTest {
-        val vm = viewModel()
-
-        vm.clipPicked("content://video")
-        vm.cancelAddClip()
-
-        assertEquals(null, vm.uiState.value.clipToAdd)
-        assertTrue(vm.uiState.value.clips.isEmpty())
-    }
-
-    @Test
-    fun `a video that can't be read says so, until the next one is picked`() = runTest {
-        clips.addSucceeds = false
-        val vm = viewModel()
-
-        vm.clipPicked("content://broken")
-        vm.addClip(ClipShot.Smash, today)
-        assertTrue(vm.uiState.value.clipAddFailed)
-        assertTrue(vm.uiState.value.clips.isEmpty())
-
-        vm.clipPicked("content://other")
-        assertFalse(vm.uiState.value.clipAddFailed)
-    }
-
-    @Test
-    fun `clips show only for this trainee`() = runTest {
-        clips.add(an.id, "content://theirs", ClipShot.Clear, today)
-
-        assertTrue(viewModel().uiState.value.clips.isEmpty())
     }
 
     @Test

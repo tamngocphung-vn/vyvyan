@@ -23,6 +23,9 @@ interface SettingsRepository {
 }
 
 interface ClipRepository {
+    /** Every trainee's clips, newest first. */
+    fun observeAll(): Flow<List<Clip>>
+
     /** The trainee's clips, newest first. */
     fun observeForTrainee(traineeId: Long): Flow<List<Clip>>
     fun observe(id: Long): Flow<Clip?>

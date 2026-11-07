@@ -41,6 +41,8 @@ class RoomClipRepository @Inject constructor(
 ) : ClipRepository {
     private fun ClipEntity.toModel() = Clip(id, traineeId, shot, recordedOn, durationMs, sizeBytes, hitMs, files.path(fileName))
 
+    override fun observeAll(): Flow<List<Clip>> = dao.observeAll().map { list -> list.map { it.toModel() } }
+
     override fun observeForTrainee(traineeId: Long): Flow<List<Clip>> =
         dao.observeForTrainee(traineeId).map { list -> list.map { it.toModel() } }
 

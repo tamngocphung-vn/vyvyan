@@ -31,6 +31,9 @@ interface TraineeDao {
 
 @Dao
 interface ClipDao {
+    @Query("SELECT * FROM clip ORDER BY recordedOn DESC, id DESC")
+    fun observeAll(): Flow<List<ClipEntity>>
+
     @Query("SELECT * FROM clip WHERE traineeId = :traineeId ORDER BY recordedOn DESC, id DESC")
     fun observeForTrainee(traineeId: Long): Flow<List<ClipEntity>>
 

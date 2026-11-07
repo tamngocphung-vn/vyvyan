@@ -35,6 +35,7 @@ import com.vyvyan.badminton.ui.drills.DrillsRoute
 import com.vyvyan.badminton.ui.profile.ProfileRoute
 import com.vyvyan.badminton.ui.profile.ProfileViewModel
 import com.vyvyan.badminton.ui.settings.SettingsRoute
+import com.vyvyan.badminton.ui.technique.TechniqueRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorViewModel
 import com.vyvyan.badminton.ui.trainees.TraineesRoute
@@ -124,8 +125,10 @@ fun VyvyanApp() {
                 ProfileRoute(
                     onBack = { navController.popBackStackFrom(PROFILE_ROUTE) },
                     onEdit = { navController.navigate(traineeEditorRoute(it)) },
-                    onOpenClip = { navController.navigate(clipRoute(it)) },
                 )
+            }
+            composable(TopLevelDestination.Technique.route) {
+                TechniqueRoute(onOpenClip = { navController.navigate(clipRoute(it)) })
             }
             composable(
                 route = CLIP_ROUTE,

@@ -403,7 +403,8 @@ Asset rules:
   12. ✅ Progress on the trainee card: hours per skill, year activity grid.
   13. ✅ Settings: Vietnamese, language switch, and a light/dark switch.
   14. ✅ Badges for total training time.
-  15. Backup: export/import JSON file (when others start using the app, or before a phone change).
+  15. Backup: export/import JSON file (when others start using the app, or before a phone change). Postponed by the
+      user on 2026-11-07.
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Push only when asked. Ask before adding dependencies.
@@ -417,6 +418,13 @@ Asset rules:
 ## Draft ideas (from the user, 2026-11-04; not decided, don't build yet)
 
 - **Reference page:** a collection of videos from YouTube, Facebook, TikTok etc. to watch later.
+- **Quick technique check** (2026-11-07; direction agreed, build not started): the coach reviews trainees' clips, and
+  AI drafts feedback for the coach to approve or edit before a trainee sees it. Cloud AI is acceptable. Clips come from
+  trainees, so expect low quality like 480p and 30 fps, and don't require better. A first test on four rally clips:
+  body position and follow-through were readable; timing and contact point only roughly; grip not at all. The coach
+  corrected my shot types (1 of 3 right, see `LESSONS.md`), so the coach picks the shot type, and the checks must suit
+  it: clear, full smash and stick smash differ. Tutorial source: notes on BadmintonInsight's YouTube smash video.
+  Planned order: compare clips side by side without AI, then AI drafts for one stroke, then progress over time.
 - **Skill badges** (2026-11-06; for later): badges for enough hours on one skill, such as Clear, Drop shot or Smash.
   Time per skill already exists in `domain/TrainingProgress.kt`. `set3` has 6 unused badges.
 - **Attendance badges** (2026-11-06; for later): for showing up, such as 10 sessions in a row, using the existing

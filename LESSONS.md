@@ -248,3 +248,10 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   builds to find. A search after the first failure would have shown both.
 - **Rule:** Before removing a field, string or function, search all of `app/src`, tests and previews included.
 
+### 2026-11-07: Shot type can't be judged from body position alone
+- **What happened:** In a test on rally clips I called a shot a jump smash, but the coach said it was a clear: the player
+  was forced to the rear court. Another I rated "possibly a slice or drop" was a stick smash. I then judged those
+  shots against full-smash instructions, so some comments measured them against the wrong stroke.
+- **Rule:** Ask the coach for the shot type and rally context before comparing technique. Don't give a technique
+  verdict on a guessed shot type, and say what can't be seen instead of guessing.
+

@@ -28,3 +28,6 @@ release/
 
 # Release signing secrets (keystore lives in ~/Documents/Vyvyan-release-key/)
 keystore.properties
+
+# Trainee videos stay off GitHub
+assets/vids/

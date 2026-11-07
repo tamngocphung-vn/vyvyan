@@ -330,6 +330,7 @@ Streaks (compute in `domain/`; don't store them):
   0.8.0 made on 2026-11-04 (database version 5), with the upgrade from 0.7.0 tested on the emulator.
   0.9.0 made on 2026-11-06 (database version still 5), with the upgrade from 0.8.0 tested on the emulator.
   0.10.0 made on 2026-11-07 (database version 6, clips), with the upgrade from 0.9.0 tested on the emulator.
+  0.11.0 made on 2026-11-07 (database version still 6): clips moved to the Technique tab. No upgrade test needed.
 
 ## Theme & assets
 

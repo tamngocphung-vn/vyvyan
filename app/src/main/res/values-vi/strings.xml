@@ -162,6 +162,51 @@
     <string name="badge_celebration_title">%1$s vừa nhận huy hiệu mới!</string>
     <string name="badge_celebration_action">Tuyệt vời!</string>
 
+    <!-- Clips -->
+    <string name="clips_title">Video</string>
+    <string name="clips_add">Thêm video</string>
+    <string name="clips_empty">Thêm video để so sánh kỹ thuật theo thời gian. Video chỉ lưu trên điện thoại này.</string>
+    <plurals name="clips_summary">
+        <item quantity="other">%1$d video, %2$s, chỉ lưu trên điện thoại này</item>
+    </plurals>
+    <string name="clips_adding">Đang thêm video…</string>
+    <string name="clips_add_failed">Không thêm được video này. Hãy thử video khác.</string>
+    <string name="clips_hit_not_marked">Chưa đánh dấu điểm chạm</string>
+    <string name="clips_add_title">Thông tin video</string>
+    <string name="clips_shot_label">Cú đánh</string>
+    <string name="clips_date_label">Ngày</string>
+    <string name="clips_add_action">Thêm</string>
+    <string name="clip_shot_smash">Đập cầu</string>
+    <string name="clip_shot_stick_smash">Đập cầu stick</string>
+    <string name="clip_shot_clear">Phông cầu</string>
+    <string name="clip_seconds">%1$s giây</string>
+    <string name="clip_position">%1$s / %2$s</string>
+    <string name="clip_cannot_play">Điện thoại này không phát được video.</string>
+    <string name="clip_play">Phát</string>
+    <string name="clip_pause">Tạm dừng</string>
+    <string name="clip_step_back">Lùi một khung hình</string>
+    <string name="clip_step_forward">Tiến một khung hình</string>
+    <string name="clip_speed_full">1×</string>
+    <string name="clip_speed_half">½×</string>
+    <string name="clip_speed_quarter">¼×</string>
+    <string name="clip_mark_hit">Đánh dấu điểm chạm</string>
+    <string name="clip_move_hit">Dời điểm chạm về đây</string>
+    <string name="clip_go_to_hit">Đến điểm chạm (%1$s)</string>
+    <string name="clip_compare">So sánh với video khác</string>
+    <string name="clip_compare_needs_hit">Hãy đánh dấu điểm chạm trước để hai video khớp nhau.</string>
+    <string name="clip_compare_title">So sánh với</string>
+    <string name="clip_compare_none">Học viên này chưa có video khác.</string>
+    <string name="clip_hit_missing">%1$s · Chưa đánh dấu điểm chạm</string>
+    <string name="clip_delete">Xóa video</string>
+    <string name="clip_delete_title">Xóa video này?</string>
+    <string name="clip_delete_body">Video sẽ bị xóa khỏi ứng dụng. Bản gốc trên điện thoại, nếu còn, vẫn được giữ nguyên.</string>
+    <string name="clip_compare_screen_title">So sánh video</string>
+    <string name="clip_compare_caption">%1$s · %2$s</string>
+    <string name="clip_compare_at_hit">Đến điểm chạm</string>
+    <string name="clip_offset_at_hit">Tại điểm chạm</string>
+    <string name="clip_offset_before">%1$s trước điểm chạm</string>
+    <string name="clip_offset_after">%1$s sau điểm chạm</string>
+
     <!-- Calendar -->
     <string name="calendar_previous_month">Tháng trước</string>
     <string name="calendar_next_month">Tháng sau</string>

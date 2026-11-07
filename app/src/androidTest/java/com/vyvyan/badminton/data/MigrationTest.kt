@@ -148,6 +148,32 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate5To6AddsAnEmptyClipTableAndKeepsEverythingElse() {
+        helper.createDatabase(DB, 5).apply {
+            execSQL("INSERT INTO trainee (id, name, level, dominantHand, avatarKey, createdAt) VALUES (1, 'Vivian', 'Beginner', 'Right', 'eevee', 5)")
+            execSQL("INSERT INTO training_record (id, traineeId, date, completedAt) VALUES (1, 1, 20400, 0)")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin, otherSkills) VALUES (1, 1, 0, 'Smash', 'Smash', 10, 'Footwork')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 6, true)
+
+        db.query("SELECT COUNT(*) FROM clip").use { c ->
+            c.moveToFirst()
+            assertEquals(0, c.getInt(0))
+        }
+        db.query("SELECT drillName, otherSkills FROM training_record_drill").use { c ->
+            c.moveToFirst()
+            assertEquals("Smash", c.getString(0))
+            assertEquals("Footwork", c.getString(1))
+        }
+        db.query("SELECT name FROM trainee").use { c ->
+            c.moveToFirst()
+            assertEquals("Vivian", c.getString(0))
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

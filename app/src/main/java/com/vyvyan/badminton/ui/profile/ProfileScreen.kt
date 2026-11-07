@@ -1,6 +1,9 @@
 package com.vyvyan.badminton.ui.profile
 
 import androidx.annotation.DrawableRes
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -74,6 +77,7 @@ import com.vyvyan.badminton.domain.Badge
 import com.vyvyan.badminton.domain.DayStatus
 import com.vyvyan.badminton.domain.EarnedBadge
 import com.vyvyan.badminton.domain.Streaks
+import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.Hand
 import com.vyvyan.badminton.domain.model.Level
@@ -108,10 +112,15 @@ private val StreakCalendarHeight = 320.dp
 fun ProfileRoute(
     onBack: () -> Unit,
     onEdit: (traineeId: Long) -> Unit,
+    onOpenClip: (clipId: Long) -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(uiState.isGone) { if (uiState.isGone) onBack() }
+    // The system picker needs no storage permission, and shows only what the coach chooses.
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { viewModel.clipPicked(it.toString()) }
+    }
     ProfileScreen(
         uiState = uiState,
         actions = ProfileActions(
@@ -122,6 +131,10 @@ fun ProfileRoute(
             onPreviousMonth = viewModel::showPreviousMonth,
             onNextMonth = viewModel::showNextMonth,
             onToday = viewModel::showToday,
+            onPickClip = { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
+            onAddClip = viewModel::addClip,
+            onCancelAddClip = viewModel::cancelAddClip,
+            onOpenClip = onOpenClip,
         ),
     )
 }
@@ -135,6 +148,10 @@ data class ProfileActions(
     val onPreviousMonth: () -> Unit = {},
     val onNextMonth: () -> Unit = {},
     val onToday: () -> Unit = {},
+    val onPickClip: () -> Unit = {},
+    val onAddClip: (ClipShot, LocalDate) -> Unit = { _, _ -> },
+    val onCancelAddClip: () -> Unit = {},
+    val onOpenClip: (clipId: Long) -> Unit = {},
 )
 
 /**
@@ -192,6 +209,9 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
             item(key = "year-header") { SectionTitle(stringResource(R.string.profile_section_year)) }
             item(key = "year") { YearActivityCard(uiState.trainedMinutes, uiState.today, uiState.firstDayOfWeek) }
 
+            item(key = "clips-header") { ClipsHeader(uiState, actions.onPickClip) }
+            items(uiState.clips, key = { "clip-${it.id}" }) { clip -> ClipRow(clip) { actions.onOpenClip(clip.id) } }
+
             item(key = "history-header") { SectionTitle(stringResource(R.string.profile_section_history)) }
             if (uiState.history.isEmpty()) {
                 item(key = "history-empty") {
@@ -217,6 +237,10 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
             },
             onDismiss = { pickingAvatar = false },
         )
+    }
+
+    if (uiState.clipToAdd != null) {
+        AddClipSheet(uiState.today, onAdd = actions.onAddClip, onDismiss = actions.onCancelAddClip)
     }
 
     if (editingNote && trainee != null) {

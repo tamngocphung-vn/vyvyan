@@ -28,6 +28,7 @@ The app will grow over time. Build the MVP below cleanly, and don't build future
 | Persistence    | Room (local, offline-only for MVP)                              |
 | DI             | Hilt                                                            |
 | Dates          | `java.time` (`LocalDate`); inject a `Clock` for "today"         |
+| Video          | Media3 1.11.1: `media3-exoplayer`, `media3-ui-compose` (added 2026-11-07 for clips) |
 | Images         | Bundled WebP drawables in `res/drawable-nodpi/`                 |
 | Icons          | Material Symbols **Rounded** as vector drawables in `res/drawable/ic_*.xml` (outlined + `_filled`); no icon library |
 | Font           | Nunito variable font, bundled in `res/font/nunito.ttf` (OFL; licence in `assets/fonts/`) |
@@ -230,6 +231,18 @@ runs on a fresh install, and never re-adds anything.
 - **Training days:** a year grid like a contribution chart, below the streak calendar. A gold square for each
   trained day, darker for longer sessions (steps of 30 min), an outline on today. It scrolls sideways and opens
   on the current week. Arrows change the year when older sessions exist. No new dependency: `Canvas` only.
+- **Clips** (2026-11-07, step 1 of the technique check, no AI yet): a section on the trainee card. "Add clip" opens
+  the system photo picker (no storage permission), then a sheet asks the shot (`ClipShot`: Smash, Stick smash, Clear;
+  the coach picks it, it's never guessed) and the date. The video is copied into `noBackupFilesDir/clips`
+  (`ClipFiles`), because auto-backup has a size limit that big videos could push the app over. Rows show a
+  thumbnail, the shot, date and length, and say "Hit not marked" until it is. `ClipScreen` (route `clip/{clipId}`)
+  plays the clip muted, with 1×, ½× and ¼× speed, frame steps and a scrubber. The coach marks the moment of the hit,
+  can correct the shot and can delete the clip. "Compare with another clip" lists this trainee's other clips with a
+  marked hit, same shot first. `CompareClipsScreen` (route `clips/compare/{first}/{second}`) stacks the older clip
+  above the newer one, lined up at the hit (`domain/ClipAlignment.kt`), with shared play, steps and speed.
+  Media3 1.11.1 (`media3-exoplayer`, `media3-ui-compose`), approved by the user on 2026-11-07. The player tries the
+  emulator's `goldfish` decoder last, because it fails on the first data it's given there. Deleting a trainee
+  deletes their clip files. Clips aren't in any backup.
 - **Streak calendar:** a month view (swipeable) of this trainee only:
   - trained days get a stamp (e.g. a Pokéball or their avatar sticker),
   - past assigned days that weren't ticked are shown as missed (subtle, not shaming),
@@ -252,6 +265,7 @@ PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?
 Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
 TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?, otherSkills)  // snapshot (DB version 5 added otherSkills)
+Clip(id, traineeId, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs?, addedAt)  // DB version 6; the file is in ClipFiles
 ```
 
 Where it lives (built in part 2):
@@ -304,6 +318,7 @@ Streaks (compute in `domain/`; don't store them):
   0.7.0 made on 2026-11-04 (database version 4), with the upgrade from 0.6.0 tested on the emulator.
   0.8.0 made on 2026-11-04 (database version 5), with the upgrade from 0.7.0 tested on the emulator.
   0.9.0 made on 2026-11-06 (database version still 5), with the upgrade from 0.8.0 tested on the emulator.
+  0.10.0 made on 2026-11-07 (database version 6, clips), with the upgrade from 0.9.0 tested on the emulator.
 
 ## Theme & assets
 
@@ -424,7 +439,8 @@ Asset rules:
   body position and follow-through were readable; timing and contact point only roughly; grip not at all. The coach
   corrected my shot types (1 of 3 right, see `LESSONS.md`), so the coach picks the shot type, and the checks must suit
   it: clear, full smash and stick smash differ. Tutorial source: notes on BadmintonInsight's YouTube smash video.
-  Planned order: compare clips side by side without AI, then AI drafts for one stroke, then progress over time.
+  Planned order: compare clips side by side without AI (built, see **Clips**), then AI drafts for one stroke, then
+  progress over time.
 - **Skill badges** (2026-11-06; for later): badges for enough hours on one skill, such as Clear, Drop shot or Smash.
   Time per skill already exists in `domain/TrainingProgress.kt`. `set3` has 6 unused badges.
 - **Attendance badges** (2026-11-06; for later): for showing up, such as 10 sessions in a row, using the existing

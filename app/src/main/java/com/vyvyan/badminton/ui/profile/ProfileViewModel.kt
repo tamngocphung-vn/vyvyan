@@ -10,9 +10,12 @@ import com.vyvyan.badminton.domain.Streaks
 import com.vyvyan.badminton.domain.TrainingProgress
 import com.vyvyan.badminton.domain.dayStatuses
 import com.vyvyan.badminton.domain.earnedBadges
+import com.vyvyan.badminton.domain.model.Clip
+import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.trainingProgress
 import com.vyvyan.badminton.domain.model.TrainingRecord
+import com.vyvyan.badminton.domain.repository.ClipRepository
 import com.vyvyan.badminton.domain.repository.PlanRepository
 import com.vyvyan.badminton.domain.repository.TraineeRepository
 import com.vyvyan.badminton.domain.repository.TrainingRepository
@@ -54,12 +57,21 @@ data class ProfileUiState(
     val history: List<TrainingRecord> = emptyList(),
     /** The trainee no longer exists (deleted from the editor): the screen should close. */
     val isGone: Boolean = false,
+    /** Newest first. */
+    val clips: List<Clip> = emptyList(),
+    /** A video has been picked and waits for its shot type and date. */
+    val clipToAdd: String? = null,
+    val isAddingClip: Boolean = false,
+    val clipAddFailed: Boolean = false,
 )
+
+private data class ClipAdding(val pickedUri: String? = null, val isAdding: Boolean = false, val failed: Boolean = false)
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val traineeRepository: TraineeRepository,
+    private val clipRepository: ClipRepository,
     planRepository: PlanRepository,
     trainingRepository: TrainingRepository,
     private val clock: Clock,
@@ -68,6 +80,7 @@ class ProfileViewModel @Inject constructor(
     private val traineeId: Long = checkNotNull(savedStateHandle[TRAINEE_ID_ARG])
     private val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek
     private val month = MutableStateFlow(YearMonth.now(clock))
+    private val clipAdding = MutableStateFlow(ClipAdding())
 
     val uiState: StateFlow<ProfileUiState> = combine(
         traineeRepository.observe(traineeId),
@@ -95,6 +108,8 @@ class ProfileViewModel @Inject constructor(
             history = records,
             isGone = trainee == null,
         )
+    }.combine(combine(clipRepository.observeForTrainee(traineeId), clipAdding, ::Pair)) { state, (clips, adding) ->
+        state.copy(clips = clips, clipToAdd = adding.pickedUri, isAddingClip = adding.isAdding, clipAddFailed = adding.failed)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5_000),
@@ -116,6 +131,18 @@ class ProfileViewModel @Inject constructor(
         val note = text.trim().ifEmpty { null }
         if (note == trainee.coachNote) return
         viewModelScope.launch { traineeRepository.upsert(trainee.copy(coachNote = note)) }
+    }
+
+    fun clipPicked(uri: String) = clipAdding.update { it.copy(pickedUri = uri, failed = false) }
+    fun cancelAddClip() = clipAdding.update { it.copy(pickedUri = null) }
+
+    fun addClip(shot: ClipShot, recordedOn: LocalDate) {
+        val uri = clipAdding.value.pickedUri ?: return
+        clipAdding.value = ClipAdding(isAdding = true)
+        viewModelScope.launch {
+            val added = clipRepository.add(traineeId, uri, shot, recordedOn)
+            clipAdding.value = ClipAdding(failed = !added)
+        }
     }
 
     companion object {

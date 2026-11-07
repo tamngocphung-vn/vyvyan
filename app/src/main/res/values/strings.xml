@@ -173,6 +173,52 @@
     <string name="badge_celebration_title">%1$s earned a new badge!</string>
     <string name="badge_celebration_action">Awesome!</string>
 
+    <!-- Clips -->
+    <string name="clips_title">Clips</string>
+    <string name="clips_add">Add clip</string>
+    <string name="clips_empty">Add a video to compare technique over time. Clips stay only on this phone.</string>
+    <plurals name="clips_summary">
+        <item quantity="one">%1$d clip, %2$s, only on this phone</item>
+        <item quantity="other">%1$d clips, %2$s, only on this phone</item>
+    </plurals>
+    <string name="clips_adding">Adding the video…</string>
+    <string name="clips_add_failed">That video couldn\'t be added. Try another one.</string>
+    <string name="clips_hit_not_marked">Hit not marked</string>
+    <string name="clips_add_title">About this clip</string>
+    <string name="clips_shot_label">Shot</string>
+    <string name="clips_date_label">Date</string>
+    <string name="clips_add_action">Add</string>
+    <string name="clip_shot_smash">Smash</string>
+    <string name="clip_shot_stick_smash">Stick smash</string>
+    <string name="clip_shot_clear">Clear</string>
+    <string name="clip_seconds">%1$s s</string>
+    <string name="clip_position">%1$s of %2$s</string>
+    <string name="clip_cannot_play">This video can\'t be played on this phone.</string>
+    <string name="clip_play">Play</string>
+    <string name="clip_pause">Pause</string>
+    <string name="clip_step_back">Back one frame</string>
+    <string name="clip_step_forward">Forward one frame</string>
+    <string name="clip_speed_full">1×</string>
+    <string name="clip_speed_half">½×</string>
+    <string name="clip_speed_quarter">¼×</string>
+    <string name="clip_mark_hit">Mark the hit here</string>
+    <string name="clip_move_hit">Move the hit here</string>
+    <string name="clip_go_to_hit">Go to hit (%1$s)</string>
+    <string name="clip_compare">Compare with another clip</string>
+    <string name="clip_compare_needs_hit">Mark the hit first, so the clips can line up.</string>
+    <string name="clip_compare_title">Compare with</string>
+    <string name="clip_compare_none">This trainee has no other clips yet.</string>
+    <string name="clip_hit_missing">%1$s · Hit not marked</string>
+    <string name="clip_delete">Delete clip</string>
+    <string name="clip_delete_title">Delete this clip?</string>
+    <string name="clip_delete_body">The video is removed from the app. The original on your phone, if you still have it, isn\'t touched.</string>
+    <string name="clip_compare_screen_title">Compare clips</string>
+    <string name="clip_compare_caption">%1$s · %2$s</string>
+    <string name="clip_compare_at_hit">Go to hit</string>
+    <string name="clip_offset_at_hit">At the hit</string>
+    <string name="clip_offset_before">%1$s before the hit</string>
+    <string name="clip_offset_after">%1$s after the hit</string>
+
     <!-- Calendar -->
     <string name="calendar_previous_month">Previous month</string>
     <string name="calendar_next_month">Next month</string>

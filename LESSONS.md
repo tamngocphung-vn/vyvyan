@@ -255,3 +255,11 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** Ask the coach for the shot type and rally context before comparing technique. Don't give a technique
   verdict on a guessed shot type, and say what can't be seen instead of guessing.
 
+### 2026-11-07: Watch the Mac's memory, and never wait for a device without a time limit
+- **What happened:** The emulator crashed again, and my restart started a new one before the old one had exited, so
+  it never came up. My script waited for it with no time limit while the Mac ran out of memory, and the user saw
+  everything freeze.
+- **Rule:** Check `vm_stat` before heavy steps. Stop Gradle daemons when idle (`./gradlew --stop`). After
+  `adb emu kill`, wait until no `qemu-system` process is left before starting a new one. Every wait loop gets a
+  time limit.
+

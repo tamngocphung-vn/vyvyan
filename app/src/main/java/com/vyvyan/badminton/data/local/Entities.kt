@@ -7,6 +7,7 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
 import androidx.room.Relation
+import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.DrillFormat
 import com.vyvyan.badminton.domain.model.Hand
@@ -121,6 +122,31 @@ data class TrainingRecordDrillEntity(
     val reps: Int?,
     /** The drill's other skills when the session was recorded. Added in DB version 5. */
     @ColumnInfo(defaultValue = "") val otherSkills: Set<DrillCategory> = emptySet(),
+)
+
+/** A trainee's video. The file itself is in [com.vyvyan.badminton.data.clips.ClipFiles]. Added in DB version 6. */
+@Entity(
+    tableName = "clip",
+    foreignKeys = [
+        ForeignKey(
+            entity = TraineeEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["traineeId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("traineeId")],
+)
+data class ClipEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val traineeId: Long,
+    val fileName: String,
+    val shot: ClipShot,
+    val recordedOn: LocalDate,
+    val durationMs: Long,
+    val sizeBytes: Long,
+    val hitMs: Long?,
+    val addedAt: Instant,
 )
 
 /** Query result: one (trainee, date) pair. */

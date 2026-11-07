@@ -4,11 +4,13 @@ import android.content.Context
 import androidx.room.Room
 import com.vyvyan.badminton.data.local.SeedDatabaseCallback
 import com.vyvyan.badminton.data.local.VyvyanDatabase
+import com.vyvyan.badminton.data.repository.RoomClipRepository
 import com.vyvyan.badminton.data.repository.RoomDrillRepository
 import com.vyvyan.badminton.data.repository.RoomPlanRepository
 import com.vyvyan.badminton.data.repository.RoomTraineeRepository
 import com.vyvyan.badminton.data.repository.RoomTrainingRepository
 import com.vyvyan.badminton.data.settings.SharedPrefsSettingsRepository
+import com.vyvyan.badminton.domain.repository.ClipRepository
 import com.vyvyan.badminton.domain.repository.DrillRepository
 import com.vyvyan.badminton.domain.repository.PlanRepository
 import com.vyvyan.badminton.domain.repository.SettingsRepository
@@ -37,6 +39,7 @@ object DatabaseModule {
     @Provides fun drillDao(db: VyvyanDatabase) = db.drillDao()
     @Provides fun planDao(db: VyvyanDatabase) = db.planDao()
     @Provides fun trainingRecordDao(db: VyvyanDatabase) = db.trainingRecordDao()
+    @Provides fun clipDao(db: VyvyanDatabase) = db.clipDao()
 
     /** "Today" comes from here everywhere, so tests can pin the date. */
     @Provides fun clock(): Clock = Clock.systemDefaultZone()
@@ -45,6 +48,7 @@ object DatabaseModule {
 @Module
 @InstallIn(SingletonComponent::class)
 abstract class RepositoryModule {
+    @Binds abstract fun clipRepository(impl: RoomClipRepository): ClipRepository
     @Binds abstract fun traineeRepository(impl: RoomTraineeRepository): TraineeRepository
     @Binds abstract fun drillRepository(impl: RoomDrillRepository): DrillRepository
     @Binds abstract fun planRepository(impl: RoomPlanRepository): PlanRepository

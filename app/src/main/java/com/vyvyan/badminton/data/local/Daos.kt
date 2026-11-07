@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
+import com.vyvyan.badminton.domain.model.ClipShot
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -25,6 +26,33 @@ interface TraineeDao {
 
     /** Assignments and training records go with it (foreign-key CASCADE). */
     @Query("DELETE FROM trainee WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+@Dao
+interface ClipDao {
+    @Query("SELECT * FROM clip WHERE traineeId = :traineeId ORDER BY recordedOn DESC, id DESC")
+    fun observeForTrainee(traineeId: Long): Flow<List<ClipEntity>>
+
+    @Query("SELECT * FROM clip WHERE id = :id")
+    fun observe(id: Long): Flow<ClipEntity?>
+
+    @Query("SELECT fileName FROM clip WHERE id = :id")
+    suspend fun fileName(id: Long): String?
+
+    @Query("SELECT fileName FROM clip WHERE traineeId = :traineeId")
+    suspend fun fileNamesForTrainee(traineeId: Long): List<String>
+
+    @Insert
+    suspend fun insert(clip: ClipEntity): Long
+
+    @Query("UPDATE clip SET hitMs = :hitMs WHERE id = :id")
+    suspend fun setHit(id: Long, hitMs: Long)
+
+    @Query("UPDATE clip SET shot = :shot WHERE id = :id")
+    suspend fun setShot(id: Long, shot: ClipShot)
+
+    @Query("DELETE FROM clip WHERE id = :id")
     suspend fun delete(id: Long)
 }
 

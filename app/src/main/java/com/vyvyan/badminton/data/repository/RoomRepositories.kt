@@ -1,6 +1,9 @@
 package com.vyvyan.badminton.data.repository
 
+import com.vyvyan.badminton.data.clips.ClipFiles
 import com.vyvyan.badminton.data.local.AssignmentEntity
+import com.vyvyan.badminton.data.local.ClipDao
+import com.vyvyan.badminton.data.local.ClipEntity
 import com.vyvyan.badminton.data.local.DrillDao
 import com.vyvyan.badminton.data.local.PlanDao
 import com.vyvyan.badminton.data.local.PlannedDrillEntity
@@ -10,11 +13,14 @@ import com.vyvyan.badminton.data.local.TrainingRecordDrillEntity
 import com.vyvyan.badminton.data.local.TrainingRecordEntity
 import com.vyvyan.badminton.data.local.toEntity
 import com.vyvyan.badminton.data.local.toModel
+import com.vyvyan.badminton.domain.model.Clip
+import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
+import com.vyvyan.badminton.domain.repository.ClipRepository
 import com.vyvyan.badminton.domain.repository.DrillRepository
 import com.vyvyan.badminton.domain.repository.PlanRepository
 import com.vyvyan.badminton.domain.repository.TraineeRepository
@@ -23,18 +29,67 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 
-class RoomTraineeRepository @Inject constructor(private val dao: TraineeDao) : TraineeRepository {
+class RoomClipRepository @Inject constructor(
+    private val dao: ClipDao,
+    private val files: ClipFiles,
+    private val clock: Clock,
+) : ClipRepository {
+    private fun ClipEntity.toModel() = Clip(id, traineeId, shot, recordedOn, durationMs, sizeBytes, hitMs, files.path(fileName))
+
+    override fun observeForTrainee(traineeId: Long): Flow<List<Clip>> =
+        dao.observeForTrainee(traineeId).map { list -> list.map { it.toModel() } }
+
+    override fun observe(id: Long): Flow<Clip?> = dao.observe(id).map { it?.toModel() }
+
+    override suspend fun add(traineeId: Long, sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean {
+        val imported = files.import(sourceUri) ?: return false
+        dao.insert(
+            ClipEntity(
+                traineeId = traineeId,
+                fileName = imported.fileName,
+                shot = shot,
+                recordedOn = recordedOn,
+                durationMs = imported.durationMs,
+                sizeBytes = imported.sizeBytes,
+                hitMs = null,
+                addedAt = clock.instant(),
+            ),
+        )
+        return true
+    }
+
+    override suspend fun setHit(id: Long, hitMs: Long) = dao.setHit(id, hitMs)
+    override suspend fun setShot(id: Long, shot: ClipShot) = dao.setShot(id, shot)
+
+    override suspend fun delete(id: Long) {
+        val fileName = dao.fileName(id)
+        dao.delete(id)
+        fileName?.let { files.delete(it) }
+    }
+}
+
+class RoomTraineeRepository @Inject constructor(
+    private val dao: TraineeDao,
+    private val clipDao: ClipDao,
+    private val clipFiles: ClipFiles,
+) : TraineeRepository {
     override fun observeAll(): Flow<List<Trainee>> = dao.observeAll().map { list -> list.map { it.toModel() } }
     override fun observe(id: Long): Flow<Trainee?> = dao.observe(id).map { it?.toModel() }
 
     override suspend fun upsert(trainee: Trainee): Long =
         if (trainee.id == 0L) dao.insert(trainee.toEntity()) else trainee.id.also { dao.update(trainee.toEntity()) }
 
-    override suspend fun delete(id: Long) = dao.delete(id)
+    /** The database removes the clip rows along with the trainee, so the file names are read first. */
+    override suspend fun delete(id: Long) {
+        val clipFileNames = clipDao.fileNamesForTrainee(id)
+        dao.delete(id)
+        clipFileNames.forEach { clipFiles.delete(it) }
+    }
 }
 
 class RoomDrillRepository @Inject constructor(private val dao: DrillDao) : DrillRepository {

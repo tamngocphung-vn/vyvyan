@@ -3,6 +3,7 @@ package com.vyvyan.badminton.data
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.vyvyan.badminton.data.clips.ClipFiles
 import com.vyvyan.badminton.data.local.VyvyanDatabase
 import com.vyvyan.badminton.data.repository.RoomDrillRepository
 import com.vyvyan.badminton.data.repository.RoomPlanRepository
@@ -48,7 +49,7 @@ class VyvyanDatabaseTest {
     @Before
     fun setUp() {
         db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), VyvyanDatabase::class.java).build()
-        trainees = RoomTraineeRepository(db.traineeDao())
+        trainees = RoomTraineeRepository(db.traineeDao(), db.clipDao(), ClipFiles(ApplicationProvider.getApplicationContext()))
         drills = RoomDrillRepository(db.drillDao())
         plans = RoomPlanRepository(db.planDao())
         training = RoomTrainingRepository(db.trainingRecordDao())

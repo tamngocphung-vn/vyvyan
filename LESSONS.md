@@ -263,3 +263,10 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
   `adb emu kill`, wait until no `qemu-system` process is left before starting a new one. Every wait loop gets a
   time limit.
 
+### 2026-11-08: Say when a step leaves out the feature the user is waiting for
+- **What happened:** The user asked for AI analysis of smash videos. I proposed building clip comparison first and
+  AI later; they agreed to "Step 1", and I shipped two releases of clips without any AI. They then said the feature
+  was the wrong idea: what they wanted was the AI analysis.
+- **Rule:** When a plan builds groundwork first, say plainly in the plan and in each hand-off that the headline
+  feature isn't in it yet, and ask whether to go straight to it. Check the request again before each release.
+

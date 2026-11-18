@@ -216,8 +216,8 @@ runs on a fresh install, and never re-adds anything.
 - **Next session:** a card saying "Your next training session is on Friday, November 6" (or "is today"). It
   shows the soonest day the coach assigned this trainee that's still to come, today included until it's marked
   Trained or Excused. With nothing planned there's no card. Day and month follow the phone's language settings.
-- **Stats:** current streak 🔥 and best streak 🏆 (counted in sessions, not days). All-time sessions sit small under
-  the total time in the Progress ring.
+- **Stats:** current streak 🔥 and best streak 🏆 (counted in sessions, not days). All-time completed sessions sit
+  under the total in the Training time card.
 - **Badges** (user, 2026-11-06): earned by total training time, shown on the trainee card. Only earned badges
   show, with no greyed-out ones and no "next milestone", because other kinds of badges are planned. Tapping one
   opens its details: name, how it was earned and the date. `domain/Badges.kt` works them out from the session
@@ -236,16 +236,17 @@ runs on a fresh install, and never re-adds anything.
   | Shuttle Demon | 300 h | Quỷ vương cầu lông | `set3_12` |
   The art looks like official Pokémon gym badges, fine for now because the app is personal use only (user,
   2026-11-06). Replace it, along with the stickers, before any public release.
-- **Progress** (user, 2026-11-04; layout inspired by their NeetCode screenshots, in Vyvyan's colours and
-  light/dark, with no ranking, hearts or countdown): an open ring with total time in the middle, split into the
-  3 most-trained skills plus "Other skills", then **Time on each skill**: bars, biggest first, on one scale, and
-  tapping a skill lists the time on each of its drills. Below them: "No time yet: ..." for skills without
-  time. `domain/TrainingProgress.kt` works from the session snapshots.
+- **Training time** (one card since 2026-11-18, at the user's request; it replaced the Progress ring and the separate
+  "Time on each skill" card, which showed the same totals twice): total time and completed sessions on top, then one
+  bar per skill, biggest first, on one shared scale (not percentages of the total). Tapping a skill lists the time on
+  each of its drills; all are folded at first. Skills without time fold into one row, "No recorded time in N skills".
+  An info button by the title explains the counting. `domain/TrainingProgress.kt` works from the session snapshots.
   A drill's full minutes count for each of its skills, once for the total. Sessions before DB version 5 saved
   only the first skill and stay counted under it. Drills without minutes add no time, and a line says how many.
-  Ring and bar colours mean rank (most, second, third), not a fixed skill: there are too many skills to tell
-  apart by colour, and each one is named next to its colour. Chart colours are in `VyvyanTheme.extraColors`,
+  Bar colours mean rank (most, second, third, then grey), not a fixed skill: there are too many skills to tell
+  apart by colour, and each one is named above its bar. Chart colours are in `VyvyanTheme.extraColors`,
   checked for colour blindness and contrast, because the M3 roles fail that check for filled shapes.
+  Skill ratings were suggested and postponed (2026-11-18).
 - **Training days:** a year grid like a contribution chart, below the streak calendar. A gold square for each
   trained day, darker for longer sessions (steps of 30 min), an outline on today. It scrolls sideways and opens
   on the current week. Arrows change the year when older sessions exist. No new dependency: `Canvas` only.
@@ -426,7 +427,8 @@ Asset rules:
   10. ✅ Next session card on the profile, and drill tags (the tags replace the planned "difficulty level").
   11. ✅ Copy a week's plan. (The per-session coach note was dropped by the user on 2026-11-04: the note on
       each trainee is enough.)
-  12. ✅ Progress on the trainee card: hours per skill, year activity grid.
+  12. ✅ Progress on the trainee card: hours per skill, year activity grid. (Ring and bars merged into one Training
+      time card on 2026-11-18.)
   13. ✅ Settings: Vietnamese, language switch, and a light/dark switch.
   14. ✅ Badges for total training time.
   15. Backup: export/import JSON file (when others start using the app, or before a phone change). Postponed by the

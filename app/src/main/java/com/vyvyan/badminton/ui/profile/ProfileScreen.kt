@@ -180,12 +180,8 @@ fun ProfileScreen(uiState: ProfileUiState, actions: ProfileActions, modifier: Mo
 
             item(key = "note") { CoachNoteCard(trainee.coachNote) { editingNote = true } }
 
-            item(key = "progress-header") { SectionTitle(stringResource(R.string.profile_section_progress)) }
-            item(key = "progress-hours") { HoursCard(uiState.progress, uiState.totalSessions) }
-            if (uiState.progress.skills.isNotEmpty()) {
-                item(key = "progress-skills-header") { SectionTitle(stringResource(R.string.profile_section_skills)) }
-                item(key = "progress-skills") { SkillHoursCard(uiState.progress) }
-            }
+            item(key = "time-header") { TrainingTimeTitle() }
+            item(key = "time") { TrainingTimeCard(uiState.progress, uiState.totalSessions) }
 
             item(key = "calendar") { StreakCalendar(trainee.avatarKey, uiState, actions) }
 

@@ -121,16 +121,20 @@
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
     </plurals>
-    <string name="profile_section_progress">Progress</string>
-    <string name="profile_total_time">Total time</string>
+    <string name="profile_section_time">Training time</string>
+    <plurals name="profile_completed_sessions">
+        <item quantity="one">%1$d completed session</item>
+        <item quantity="other">%1$d completed sessions</item>
+    </plurals>
+    <string name="profile_time_info_button">How training time is counted</string>
+    <string name="profile_time_info">Total time counts each drill once. A drill may add time to more than one skill, so the skills can add up to more than the total.</string>
+    <plurals name="profile_untrained_count">
+        <item quantity="one">No recorded time in %1$d skill</item>
+        <item quantity="other">No recorded time in %1$d skills</item>
+    </plurals>
     <string name="profile_hours">%1$d h</string>
     <string name="profile_hours_minutes">%1$d h %2$d min</string>
-    <string name="profile_hours_decimal">%1$s h</string>
-    <string name="profile_other_skills">Other skills</string>
     <string name="profile_no_progress">Time shows up here once trained drills have minutes.</string>
-    <string name="profile_section_skills">Time on each skill</string>
-    <string name="profile_untrained">No time yet: %1$s</string>
-    <string name="profile_multi_skill_note">A drill with several skills counts fully for each, so these can add up to more than the total.</string>
     <plurals name="profile_no_minutes">
         <item quantity="one">%1$d trained drill had no minutes, so it isn\'t counted.</item>
         <item quantity="other">%1$d trained drills had no minutes, so they aren\'t counted.</item>

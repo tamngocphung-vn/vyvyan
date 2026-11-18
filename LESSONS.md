@@ -270,3 +270,9 @@ entry short. When a rule becomes a permanent convention, move it into CLAUDE.md 
 - **Rule:** When a plan builds groundwork first, say plainly in the plan and in each hand-off that the headline
   feature isn't in it yet, and ask whether to go straight to it. Check the request again before each release.
 
+
+### 2026-11-18: Material Symbols paths here sit above the viewport
+- **What happened:** The new `ic_info` drawable showed nothing on the device. Its path was right, but it used y values
+  from -960 to 0, like the other icons, and I left out the `<group android:translateY="960">` they all wrap it in.
+- **Rule:** Copy an existing `ic_*.xml` as the template for a new icon, and look at it on the device before saying
+  it's done.

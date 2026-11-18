@@ -113,16 +113,18 @@
     <plurals name="profile_streak_sessions">
         <item quantity="other">%1$d buổi</item>
     </plurals>
-    <string name="profile_section_progress">Tiến bộ</string>
-    <string name="profile_total_time">Tổng thời gian</string>
+    <string name="profile_section_time">Thời gian tập</string>
+    <plurals name="profile_completed_sessions">
+        <item quantity="other">%1$d buổi đã tập</item>
+    </plurals>
+    <string name="profile_time_info_button">Cách tính thời gian tập</string>
+    <string name="profile_time_info">Tổng thời gian tính mỗi bài tập một lần. Một bài tập có thể cộng thời gian cho nhiều kỹ năng, nên tổng các kỹ năng có thể nhiều hơn tổng thời gian.</string>
+    <plurals name="profile_untrained_count">
+        <item quantity="other">%1$d kỹ năng chưa có thời gian</item>
+    </plurals>
     <string name="profile_hours">%1$d giờ</string>
     <string name="profile_hours_minutes">%1$d giờ %2$d phút</string>
-    <string name="profile_hours_decimal">%1$s giờ</string>
-    <string name="profile_other_skills">Kỹ năng khác</string>
     <string name="profile_no_progress">Thời gian sẽ hiện ở đây khi các bài đã tập có số phút.</string>
-    <string name="profile_section_skills">Thời gian cho từng kỹ năng</string>
-    <string name="profile_untrained">Chưa tập: %1$s</string>
-    <string name="profile_multi_skill_note">Bài tập có nhiều kỹ năng được tính đủ cho mỗi kỹ năng, nên tổng các kỹ năng có thể nhiều hơn tổng thời gian.</string>
     <plurals name="profile_no_minutes">
         <item quantity="other">%1$d bài đã tập không có số phút nên không được tính.</item>
     </plurals>

@@ -328,6 +328,8 @@ Streaks (compute in `domain/`; don't store them):
   0.9.0 made on 2026-11-06 (database version still 5), with the upgrade from 0.8.0 tested on the emulator.
   0.10.0 made on 2026-11-07 (database version 6, clips), with the upgrade from 0.9.0 tested on the emulator.
   0.11.0 made on 2026-11-07 (database version still 6): clips moved to the Technique tab. No upgrade test needed.
+  0.12.0 made on 2026-11-18 (database version 7): clips became a library without a trainee, comparing removed. Upgrade
+  from 0.11.0 tested on the emulator: a clip with a marked hit kept its shot, date, hit and video.
 
 ## Theme & assets
 

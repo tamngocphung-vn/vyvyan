@@ -174,6 +174,40 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate6To7KeepsEveryClipWithoutItsTrainee() {
+        helper.createDatabase(DB, 6).apply {
+            execSQL("INSERT INTO trainee (id, name, level, dominantHand, avatarKey, createdAt) VALUES (1, 'Vivian', 'Beginner', 'Right', 'eevee', 5)")
+            execSQL(
+                "INSERT INTO clip (id, traineeId, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs, addedAt) " +
+                    "VALUES (3, 1, 'a.mp4', 'StickSmash', 20400, 12000, 2000000, 6200, 7)",
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 7, true)
+
+        db.query("SELECT id, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs, addedAt FROM clip").use { c ->
+            assertEquals(1, c.count)
+            c.moveToFirst()
+            assertEquals(3L, c.getLong(0))
+            assertEquals("a.mp4", c.getString(1))
+            assertEquals("StickSmash", c.getString(2))
+            assertEquals(20400L, c.getLong(3))
+            assertEquals(12000L, c.getLong(4))
+            assertEquals(2000000L, c.getLong(5))
+            assertEquals(6200L, c.getLong(6))
+            assertEquals(7L, c.getLong(7))
+        }
+        // Deleting the trainee no longer takes the clip with it.
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("DELETE FROM trainee WHERE id = 1")
+        db.query("SELECT COUNT(*) FROM clip").use { c ->
+            c.moveToFirst()
+            assertEquals(1, c.getInt(0))
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

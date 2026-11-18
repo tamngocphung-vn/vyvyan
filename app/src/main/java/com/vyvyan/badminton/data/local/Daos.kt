@@ -34,17 +34,11 @@ interface ClipDao {
     @Query("SELECT * FROM clip ORDER BY recordedOn DESC, id DESC")
     fun observeAll(): Flow<List<ClipEntity>>
 
-    @Query("SELECT * FROM clip WHERE traineeId = :traineeId ORDER BY recordedOn DESC, id DESC")
-    fun observeForTrainee(traineeId: Long): Flow<List<ClipEntity>>
-
     @Query("SELECT * FROM clip WHERE id = :id")
     fun observe(id: Long): Flow<ClipEntity?>
 
     @Query("SELECT fileName FROM clip WHERE id = :id")
     suspend fun fileName(id: Long): String?
-
-    @Query("SELECT fileName FROM clip WHERE traineeId = :traineeId")
-    suspend fun fileNamesForTrainee(traineeId: Long): List<String>
 
     @Insert
     suspend fun insert(clip: ClipEntity): Long

@@ -23,15 +23,12 @@ interface SettingsRepository {
 }
 
 interface ClipRepository {
-    /** Every trainee's clips, newest first. */
+    /** The whole clip library, newest first. */
     fun observeAll(): Flow<List<Clip>>
-
-    /** The trainee's clips, newest first. */
-    fun observeForTrainee(traineeId: Long): Flow<List<Clip>>
     fun observe(id: Long): Flow<Clip?>
 
     /** Copies the video at [sourceUri] in. Returns false if it can't be read as a video. */
-    suspend fun add(traineeId: Long, sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean
+    suspend fun add(sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean
     suspend fun setHit(id: Long, hitMs: Long)
     suspend fun setShot(id: Long, shot: ClipShot)
 
@@ -46,7 +43,7 @@ interface TraineeRepository {
     /** Inserts when [Trainee.id] is 0, otherwise updates. Returns the id. */
     suspend fun upsert(trainee: Trainee): Long
 
-    /** Also deletes the trainee's assignments, training records and clips. */
+    /** Also deletes the trainee's assignments and training records. */
     suspend fun delete(id: Long)
 }
 

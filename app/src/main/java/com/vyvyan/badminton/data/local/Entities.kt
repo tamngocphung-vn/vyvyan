@@ -124,22 +124,13 @@ data class TrainingRecordDrillEntity(
     @ColumnInfo(defaultValue = "") val otherSkills: Set<DrillCategory> = emptySet(),
 )
 
-/** A trainee's video. The file itself is in [com.vyvyan.badminton.data.clips.ClipFiles]. Added in DB version 6. */
-@Entity(
-    tableName = "clip",
-    foreignKeys = [
-        ForeignKey(
-            entity = TraineeEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["traineeId"],
-            onDelete = ForeignKey.CASCADE,
-        ),
-    ],
-    indices = [Index("traineeId")],
-)
+/**
+ * A video in the clip library. The file itself is in [com.vyvyan.badminton.data.clips.ClipFiles]. Added in DB
+ * version 6; version 7 dropped traineeId, so clips belong to no one.
+ */
+@Entity(tableName = "clip")
 data class ClipEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
-    val traineeId: Long,
     val fileName: String,
     val shot: ClipShot,
     val recordedOn: LocalDate,

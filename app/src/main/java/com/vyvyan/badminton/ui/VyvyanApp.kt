@@ -25,8 +25,6 @@ import com.vyvyan.badminton.navigation.TopLevelDestination
 import com.vyvyan.badminton.ui.calendar.CalendarRoute
 import com.vyvyan.badminton.ui.clips.ClipRoute
 import com.vyvyan.badminton.ui.clips.ClipViewModel
-import com.vyvyan.badminton.ui.clips.CompareClipsRoute
-import com.vyvyan.badminton.ui.clips.CompareClipsViewModel
 import com.vyvyan.badminton.ui.day.DayRoute
 import com.vyvyan.badminton.ui.day.DayViewModel
 import com.vyvyan.badminton.ui.drills.DrillEditorRoute
@@ -134,19 +132,7 @@ fun VyvyanApp() {
                 route = CLIP_ROUTE,
                 arguments = listOf(navArgument(ClipViewModel.CLIP_ID_ARG) { type = NavType.LongType }),
             ) {
-                ClipRoute(
-                    onBack = { navController.popBackStackFrom(CLIP_ROUTE) },
-                    onCompare = { first, second -> navController.navigate(compareClipsRoute(first, second)) },
-                )
-            }
-            composable(
-                route = COMPARE_CLIPS_ROUTE,
-                arguments = listOf(
-                    navArgument(CompareClipsViewModel.FIRST_CLIP_ID_ARG) { type = NavType.LongType },
-                    navArgument(CompareClipsViewModel.SECOND_CLIP_ID_ARG) { type = NavType.LongType },
-                ),
-            ) {
-                CompareClipsRoute(onBack = { navController.popBackStackFrom(COMPARE_CLIPS_ROUTE) })
+                ClipRoute(onBack = { navController.popBackStackFrom(CLIP_ROUTE) })
             }
             composable(
                 route = TRAINEE_EDITOR_ROUTE,
@@ -175,11 +161,6 @@ private fun profileRoute(traineeId: Long) = "trainee/$traineeId"
 private const val CLIP_ROUTE = "clip/{${ClipViewModel.CLIP_ID_ARG}}"
 
 private fun clipRoute(clipId: Long) = "clip/$clipId"
-
-private const val COMPARE_CLIPS_ROUTE =
-    "clips/compare/{${CompareClipsViewModel.FIRST_CLIP_ID_ARG}}/{${CompareClipsViewModel.SECOND_CLIP_ID_ARG}}"
-
-private fun compareClipsRoute(first: Long, second: Long) = "clips/compare/$first/$second"
 
 private const val TRAINEE_EDITOR_ROUTE ="trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}={${TraineeEditorViewModel.TRAINEE_ID_ARG}}"
 

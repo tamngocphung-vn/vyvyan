@@ -143,26 +143,23 @@ new task on the Calendar, because ViewModels outlive `recreate()` and keep the o
   has plans on those days, a dialog asks: Replace, Keep (fill only the empty days) or Cancel. All in one
   transaction (`PlanRepository.replaceDays`).
 
-### Technique tab (clips; step 1 of the technique check, no AI yet)
-Built 2026-11-07 and moved from the trainee card the same day: `TechniqueScreen` + `TechniqueViewModel`, route
-`technique`. Every trainee's clips, newest first, with filter chips for trainee and shot (tap the selected one again
-to clear it), and a line with the count and size ("only on this phone"). The "Add clip" button opens the system
-photo picker (no storage permission), then a sheet asks the trainee (required; a trainee filter that's on chooses
-it), the shot (`ClipShot`: Smash, Stick smash, Clear; the coach picks it, it's never guessed) and the date.
-Clips still belong to a trainee: no data change came with the move. Comparing stays within one trainee (user,
-2026-11-07). The trainee card has no clip shortcut (user, 2026-11-07).
+### Technique tab (clip library; no AI yet)
+Built 2026-11-07: `TechniqueScreen` + `TechniqueViewModel`, route `technique`. A **library** of clips that belong to
+no trainee (user, 2026-11-18; DB version 7 dropped `clip.traineeId` and kept every clip). Newest first, with filter
+chips for the shot (tap the selected one again to clear it), and a line with the count and size ("only on this
+phone"). The "Add clip" button opens the system photo picker (no storage permission), then a sheet asks the shot
+(`ClipShot`: Smash, Stick smash, Clear; the coach picks it, it's never guessed; a shot filter that's on chooses it)
+and the date. The trainee card has no clip shortcut (user, 2026-11-07).
 Details of the clips themselves:
 - The video is copied into `noBackupFilesDir/clips` (`ClipFiles`), because auto-backup has a size limit that big
-  videos could push the app over. Rows show a thumbnail, the trainee and shot, the date and length, and say "Hit not
-  marked" until it is.
+  videos could push the app over. Rows show a thumbnail, the shot, the date and length, and say "Hit not marked"
+  until it is.
 - `ClipScreen` (route `clip/{clipId}`) plays the clip muted, with 1×, ½× and ¼× speed, frame steps and a scrubber.
-  The coach marks the moment of the hit, can correct the shot and can delete the clip. "Compare with another clip"
-  lists this trainee's other clips with a marked hit, same shot first.
-- `CompareClipsScreen` (route `clips/compare/{first}/{second}`) stacks the older clip above the newer one, lined up
-  at the hit (`domain/ClipAlignment.kt`), with shared play, steps and speed.
+  The coach marks the moment of the hit, can correct the shot and can delete the clip.
+- Comparing two clips side by side was removed on 2026-11-18 (user: not needed). Don't bring it back unasked.
 - Media3 1.11.1 (`media3-exoplayer`, `media3-ui-compose`), approved by the user on 2026-11-07. The player tries the
   emulator's `goldfish` decoder last, because it fails on the first data it's given there. Deleting a trainee
-  deletes their clip files. Clips aren't in any backup.
+  leaves the clips alone. Clips aren't in any backup.
 
 ### 2. Day Detail (where drills are entered for a day)
 Built in part 6: `DayScreen` + `DayViewModel` + `DaySheets.kt` (`AddDrillSheet`, `AssignSheet`,
@@ -252,8 +249,8 @@ runs on a fresh install, and never re-adds anything.
 - **Training days:** a year grid like a contribution chart, below the streak calendar. A gold square for each
   trained day, darker for longer sessions (steps of 30 min), an outline on today. It scrolls sideways and opens
   on the current week. Arrows change the year when older sessions exist. No new dependency: `Canvas` only.
-- **Clips** live in the **Technique** tab, not on the trainee card (moved there by the user on 2026-11-07, so the
-  trainee card stays the trainee's own page). See "Technique tab" above.
+- **Clips** live in the **Technique** tab as a library that belongs to no trainee (user, 2026-11-07 and
+  2026-11-18). See "Technique tab" above.
 - **Streak calendar:** a month view (swipeable) of this trainee only:
   - trained days get a stamp (e.g. a Pokéball or their avatar sticker),
   - past assigned days that weren't ticked are shown as missed (subtle, not shaming),
@@ -276,7 +273,7 @@ PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?
 Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
 TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?, otherSkills)  // snapshot (DB version 5 added otherSkills)
-Clip(id, traineeId, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs?, addedAt)  // DB version 6; the file is in ClipFiles
+Clip(id, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs?, addedAt)  // DB version 6; version 7 dropped traineeId; the file is in ClipFiles
 ```
 
 Where it lives (built in part 2):

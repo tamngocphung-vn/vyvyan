@@ -39,20 +39,16 @@ class RoomClipRepository @Inject constructor(
     private val files: ClipFiles,
     private val clock: Clock,
 ) : ClipRepository {
-    private fun ClipEntity.toModel() = Clip(id, traineeId, shot, recordedOn, durationMs, sizeBytes, hitMs, files.path(fileName))
+    private fun ClipEntity.toModel() = Clip(id, shot, recordedOn, durationMs, sizeBytes, hitMs, files.path(fileName))
 
     override fun observeAll(): Flow<List<Clip>> = dao.observeAll().map { list -> list.map { it.toModel() } }
 
-    override fun observeForTrainee(traineeId: Long): Flow<List<Clip>> =
-        dao.observeForTrainee(traineeId).map { list -> list.map { it.toModel() } }
-
     override fun observe(id: Long): Flow<Clip?> = dao.observe(id).map { it?.toModel() }
 
-    override suspend fun add(traineeId: Long, sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean {
+    override suspend fun add(sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean {
         val imported = files.import(sourceUri) ?: return false
         dao.insert(
             ClipEntity(
-                traineeId = traineeId,
                 fileName = imported.fileName,
                 shot = shot,
                 recordedOn = recordedOn,
@@ -75,23 +71,14 @@ class RoomClipRepository @Inject constructor(
     }
 }
 
-class RoomTraineeRepository @Inject constructor(
-    private val dao: TraineeDao,
-    private val clipDao: ClipDao,
-    private val clipFiles: ClipFiles,
-) : TraineeRepository {
+class RoomTraineeRepository @Inject constructor(private val dao: TraineeDao) : TraineeRepository {
     override fun observeAll(): Flow<List<Trainee>> = dao.observeAll().map { list -> list.map { it.toModel() } }
     override fun observe(id: Long): Flow<Trainee?> = dao.observe(id).map { it?.toModel() }
 
     override suspend fun upsert(trainee: Trainee): Long =
         if (trainee.id == 0L) dao.insert(trainee.toEntity()) else trainee.id.also { dao.update(trainee.toEntity()) }
 
-    /** The database removes the clip rows along with the trainee, so the file names are read first. */
-    override suspend fun delete(id: Long) {
-        val clipFileNames = clipDao.fileNamesForTrainee(id)
-        dao.delete(id)
-        clipFileNames.forEach { clipFiles.delete(it) }
-    }
+    override suspend fun delete(id: Long) = dao.delete(id)
 }
 
 class RoomDrillRepository @Inject constructor(private val dao: DrillDao) : DrillRepository {

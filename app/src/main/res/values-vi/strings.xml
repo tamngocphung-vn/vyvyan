@@ -165,13 +165,9 @@
 
     <!-- Clips -->
     <string name="technique_empty_title">Chưa có video</string>
-    <string name="technique_empty_body">Thêm video của học viên để xem từng khung hình, đánh dấu điểm chạm và so sánh với các video sau. Video chỉ lưu trên điện thoại này.</string>
-    <string name="technique_all_trainees">Tất cả học viên</string>
+    <string name="technique_empty_body">Thêm video vào thư viện để xem từng khung hình và đánh dấu điểm chạm. Video chỉ lưu trên điện thoại này.</string>
     <string name="technique_all_shots">Tất cả cú đánh</string>
     <string name="technique_no_match">Không có video phù hợp với bộ lọc.</string>
-    <string name="technique_clip_title">%1$s · %2$s</string>
-    <string name="clips_trainee_label">Học viên</string>
-    <string name="clips_no_trainees">Hãy thêm học viên trước, ở trang Học viên.</string>
     <string name="clips_add">Thêm video</string>
     <plurals name="clips_summary">
         <item quantity="other">%1$d video, %2$s, chỉ lưu trên điện thoại này</item>
@@ -199,17 +195,9 @@
     <string name="clip_mark_hit">Đánh dấu điểm chạm</string>
     <string name="clip_move_hit">Dời điểm chạm về đây</string>
     <string name="clip_go_to_hit">Đến điểm chạm (%1$s)</string>
-    <string name="clip_compare">So sánh với video khác</string>
-    <string name="clip_compare_needs_hit">Hãy đánh dấu điểm chạm trước để hai video khớp nhau.</string>
-    <string name="clip_compare_title">So sánh với</string>
-    <string name="clip_compare_none">Học viên này chưa có video khác.</string>
-    <string name="clip_hit_missing">%1$s · Chưa đánh dấu điểm chạm</string>
     <string name="clip_delete">Xóa video</string>
     <string name="clip_delete_title">Xóa video này?</string>
     <string name="clip_delete_body">Video sẽ bị xóa khỏi ứng dụng. Bản gốc trên điện thoại, nếu còn, vẫn được giữ nguyên.</string>
-    <string name="clip_compare_screen_title">So sánh video</string>
-    <string name="clip_compare_caption">%1$s · %2$s</string>
-    <string name="clip_compare_at_hit">Đến điểm chạm</string>
     <string name="clip_offset_at_hit">Tại điểm chạm</string>
     <string name="clip_offset_before">%1$s trước điểm chạm</string>
     <string name="clip_offset_after">%1$s sau điểm chạm</string>

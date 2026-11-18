@@ -17,13 +17,10 @@ class FakeClipRepository(initial: List<Clip> = emptyList()) : ClipRepository {
     override fun observeAll(): Flow<List<Clip>> =
         clips.map { list -> list.sortedWith(compareByDescending<Clip> { it.recordedOn }.thenByDescending { it.id }) }
 
-    override fun observeForTrainee(traineeId: Long): Flow<List<Clip>> =
-        clips.map { list -> list.filter { it.traineeId == traineeId }.sortedWith(compareByDescending<Clip> { it.recordedOn }.thenByDescending { it.id }) }
-
     override fun observe(id: Long): Flow<Clip?> = clips.map { list -> list.firstOrNull { it.id == id } }
 
-    override suspend fun add(traineeId: Long, sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean {
-        if (addSucceeds) clips.update { it + Clip(nextId++, traineeId, shot, recordedOn, 10_000, 1_000, null, sourceUri) }
+    override suspend fun add(sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean {
+        if (addSucceeds) clips.update { it + Clip(nextId++, shot, recordedOn, 10_000, 1_000, null, sourceUri) }
         return addSucceeds
     }
 

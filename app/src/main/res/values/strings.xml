@@ -176,13 +176,9 @@
 
     <!-- Clips -->
     <string name="technique_empty_title">No clips yet</string>
-    <string name="technique_empty_body">Add a trainee\'s video to step through it frame by frame, mark the hit and compare it with their later clips. Clips stay only on this phone.</string>
-    <string name="technique_all_trainees">All trainees</string>
+    <string name="technique_empty_body">Add a video to the clip library to step through it frame by frame and mark the hit. Clips stay only on this phone.</string>
     <string name="technique_all_shots">All shots</string>
-    <string name="technique_no_match">No clips match these filters.</string>
-    <string name="technique_clip_title">%1$s · %2$s</string>
-    <string name="clips_trainee_label">Trainee</string>
-    <string name="clips_no_trainees">Add a trainee first, in the Trainees tab.</string>
+    <string name="technique_no_match">No clips match this filter.</string>
     <string name="clips_add">Add clip</string>
     <plurals name="clips_summary">
         <item quantity="one">%1$d clip, %2$s, only on this phone</item>
@@ -211,17 +207,9 @@
     <string name="clip_mark_hit">Mark the hit here</string>
     <string name="clip_move_hit">Move the hit here</string>
     <string name="clip_go_to_hit">Go to hit (%1$s)</string>
-    <string name="clip_compare">Compare with another clip</string>
-    <string name="clip_compare_needs_hit">Mark the hit first, so the clips can line up.</string>
-    <string name="clip_compare_title">Compare with</string>
-    <string name="clip_compare_none">This trainee has no other clips yet.</string>
-    <string name="clip_hit_missing">%1$s · Hit not marked</string>
     <string name="clip_delete">Delete clip</string>
     <string name="clip_delete_title">Delete this clip?</string>
     <string name="clip_delete_body">The video is removed from the app. The original on your phone, if you still have it, isn\'t touched.</string>
-    <string name="clip_compare_screen_title">Compare clips</string>
-    <string name="clip_compare_caption">%1$s · %2$s</string>
-    <string name="clip_compare_at_hit">Go to hit</string>
     <string name="clip_offset_at_hit">At the hit</string>
     <string name="clip_offset_before">%1$s before the hit</string>
     <string name="clip_offset_after">%1$s after the hit</string>

@@ -39,17 +39,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.model.Clip
 import com.vyvyan.badminton.domain.model.ClipShot
-import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.ui.clips.clipDateText
 import com.vyvyan.badminton.ui.clips.labelRes
 import com.vyvyan.badminton.ui.clips.secondsText
 import com.vyvyan.badminton.ui.components.EmptyState
-import com.vyvyan.badminton.ui.components.StickerAvatar
-import com.vyvyan.badminton.ui.components.Stickers
 import com.vyvyan.badminton.ui.components.TrainerAvatar
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
-import java.time.Instant
 import java.time.LocalDate
 
 @Composable
@@ -65,7 +61,6 @@ fun TechniqueRoute(onOpenClip: (clipId: Long) -> Unit, viewModel: TechniqueViewM
             onPickClip = { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
             onAddClip = viewModel::addClip,
             onCancelAdd = viewModel::cancelAdd,
-            onFilterTrainee = viewModel::filterByTrainee,
             onFilterShot = viewModel::filterByShot,
             onOpenClip = onOpenClip,
         ),
@@ -75,17 +70,16 @@ fun TechniqueRoute(onOpenClip: (clipId: Long) -> Unit, viewModel: TechniqueViewM
 /** Grouped so the screen signature stays readable. */
 data class TechniqueActions(
     val onPickClip: () -> Unit = {},
-    val onAddClip: (traineeId: Long, ClipShot, LocalDate) -> Unit = { _, _, _ -> },
+    val onAddClip: (ClipShot, LocalDate) -> Unit = { _, _ -> },
     val onCancelAdd: () -> Unit = {},
-    /** Null shows everyone. */
-    val onFilterTrainee: (Long?) -> Unit = {},
+    /** Null shows every shot. */
     val onFilterShot: (ClipShot?) -> Unit = {},
     val onOpenClip: (clipId: Long) -> Unit = {},
 )
 
 @Composable
 fun TechniqueScreen(uiState: TechniqueUiState, actions: TechniqueActions, modifier: Modifier = Modifier) {
-    val canAdd = uiState.trainees.isNotEmpty() && !uiState.isAdding
+    val canAdd = !uiState.isAdding
     Scaffold(
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
@@ -113,7 +107,7 @@ fun TechniqueScreen(uiState: TechniqueUiState, actions: TechniqueActions, modifi
                 StatusLines(uiState)
                 EmptyState(
                     title = stringResource(R.string.technique_empty_title),
-                    body = stringResource(if (uiState.trainees.isEmpty()) R.string.clips_no_trainees else R.string.technique_empty_body),
+                    body = stringResource(R.string.technique_empty_body),
                     modifier = Modifier.weight(1f),
                 )
                 return@Column
@@ -131,7 +125,7 @@ fun TechniqueScreen(uiState: TechniqueUiState, actions: TechniqueActions, modifi
                         )
                     }
                 }
-                items(uiState.clips, key = { "clip-${it.clip.id}" }) { item -> ClipRow(item) { actions.onOpenClip(item.clip.id) } }
+                items(uiState.clips, key = { "clip-${it.id}" }) { clip -> ClipRow(clip) { actions.onOpenClip(clip.id) } }
             }
         }
     }
@@ -139,36 +133,21 @@ fun TechniqueScreen(uiState: TechniqueUiState, actions: TechniqueActions, modifi
     if (uiState.clipToAdd != null) {
         AddClipSheet(
             today = uiState.today,
-            trainees = uiState.trainees,
-            preselectedTraineeId = uiState.traineeFilter,
+            initialShot = uiState.shotFilter,
             onAdd = actions.onAddClip,
             onDismiss = actions.onCancelAdd,
         )
     }
 }
 
-/** Two scrolling rows of chips: who, then which shot. */
+/** A scrolling row of chips, one per shot. */
 @Composable
 private fun Filters(uiState: TechniqueUiState, actions: TechniqueActions) {
-    val chipPadding = PaddingValues(horizontal = 16.dp)
-    LazyRow(contentPadding = chipPadding, horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 8.dp)) {
-        item(key = "all-trainees") {
-            FilterChip(
-                selected = uiState.traineeFilter == null,
-                onClick = { actions.onFilterTrainee(null) },
-                label = { Text(stringResource(R.string.technique_all_trainees)) },
-            )
-        }
-        items(uiState.trainees, key = { "trainee-${it.id}" }) { trainee ->
-            FilterChip(
-                selected = uiState.traineeFilter == trainee.id,
-                onClick = { actions.onFilterTrainee(trainee.id) },
-                label = { Text(trainee.name) },
-                leadingIcon = { StickerAvatar(Stickers.fromKey(trainee.avatarKey), size = 24.dp, decorative = true) },
-            )
-        }
-    }
-    LazyRow(contentPadding = chipPadding, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    LazyRow(
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.padding(top = 8.dp),
+    ) {
         item(key = "all-shots") {
             FilterChip(
                 selected = uiState.shotFilter == null,
@@ -218,8 +197,7 @@ private fun StatusLines(uiState: TechniqueUiState) {
 }
 
 @Composable
-private fun ClipRow(item: TechniqueClip, onClick: () -> Unit) {
-    val clip = item.clip
+private fun ClipRow(clip: Clip, onClick: () -> Unit) {
     val details = listOfNotNull(
         clipDateText(clip.recordedOn),
         secondsText(clip.durationMs),
@@ -227,9 +205,8 @@ private fun ClipRow(item: TechniqueClip, onClick: () -> Unit) {
     ).joinToString(" · ")
     ListItem(
         leadingContent = { ClipThumbnail(clip) },
-        headlineContent = { Text(stringResource(R.string.technique_clip_title, item.trainee.name, stringResource(clip.shot.labelRes))) },
+        headlineContent = { Text(stringResource(clip.shot.labelRes)) },
         supportingContent = { Text(details) },
-        trailingContent = { StickerAvatar(Stickers.fromKey(item.trainee.avatarKey), size = 32.dp, decorative = true) },
         modifier = Modifier.clickable(onClick = onClick),
     )
 }
@@ -238,11 +215,9 @@ private fun ClipRow(item: TechniqueClip, onClick: () -> Unit) {
 @Composable
 private fun TechniqueScreenPreview() {
     val today = LocalDate.of(2026, 11, 7)
-    val vivian = Trainee(1, "Vivian", avatarKey = "eevee", createdAt = Instant.EPOCH)
-    val an = Trainee(2, "An", avatarKey = "raichu", createdAt = Instant.EPOCH)
     val clips = listOf(
-        TechniqueClip(Clip(1, 1, ClipShot.Smash, today, 13_700, 2_200_000, 5_950, ""), vivian),
-        TechniqueClip(Clip(2, 2, ClipShot.StickSmash, today.minusDays(3), 19_400, 3_100_000, null, ""), an),
+        Clip(1, ClipShot.Smash, today, 13_700, 2_200_000, 5_950, ""),
+        Clip(2, ClipShot.StickSmash, today.minusDays(3), 19_400, 3_100_000, null, ""),
     )
     VyvyanTheme {
         TechniqueScreen(
@@ -252,7 +227,6 @@ private fun TechniqueScreenPreview() {
                 clips = clips,
                 clipCount = 2,
                 totalBytes = 5_300_000,
-                trainees = listOf(an, vivian),
             ),
             actions = TechniqueActions(),
         )

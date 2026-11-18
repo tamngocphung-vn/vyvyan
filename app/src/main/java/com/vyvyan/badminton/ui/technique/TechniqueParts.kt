@@ -7,8 +7,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -49,11 +47,8 @@ import androidx.core.graphics.scale
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.model.Clip
 import com.vyvyan.badminton.domain.model.ClipShot
-import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.ui.clips.clipDateText
 import com.vyvyan.badminton.ui.clips.labelRes
-import com.vyvyan.badminton.ui.components.StickerAvatar
-import com.vyvyan.badminton.ui.components.Stickers
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -95,21 +90,16 @@ private fun frameOf(path: String, positionMs: Long): Bitmap? {
     }
 }
 
-/**
- * Asked after a video is picked. The coach names the trainee and the shot: neither is guessed. A trainee filter
- * that's on chooses the trainee to start with.
- */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+/** Asked after a video is picked. The coach names the shot: it's never guessed. A shot filter that's on chooses it to start with. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun AddClipSheet(
     today: LocalDate,
-    trainees: List<Trainee>,
-    preselectedTraineeId: Long?,
-    onAdd: (traineeId: Long, ClipShot, LocalDate) -> Unit,
+    initialShot: ClipShot?,
+    onAdd: (ClipShot, LocalDate) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var traineeId by rememberSaveable { mutableStateOf(preselectedTraineeId ?: trainees.singleOrNull()?.id) }
-    var shot by rememberSaveable { mutableStateOf(ClipShot.Smash) }
+    var shot by rememberSaveable { mutableStateOf(initialShot ?: ClipShot.Smash) }
     var dateEpochDay by rememberSaveable { mutableLongStateOf(today.toEpochDay()) }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
     val date = LocalDate.ofEpochDay(dateEpochDay)
@@ -121,17 +111,6 @@ internal fun AddClipSheet(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(stringResource(R.string.clips_trainee_label), style = MaterialTheme.typography.titleSmall)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                trainees.forEach { trainee ->
-                    FilterChip(
-                        selected = traineeId == trainee.id,
-                        onClick = { traineeId = trainee.id },
-                        label = { Text(trainee.name) },
-                        leadingIcon = { StickerAvatar(Stickers.fromKey(trainee.avatarKey), size = 24.dp, decorative = true) },
-                    )
-                }
-            }
             Text(stringResource(R.string.clips_shot_label), style = MaterialTheme.typography.titleSmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ClipShot.entries.forEach { option ->
@@ -140,10 +119,8 @@ internal fun AddClipSheet(
             }
             Text(stringResource(R.string.clips_date_label), style = MaterialTheme.typography.titleSmall)
             OutlinedButton(onClick = { pickingDate = true }) { Text(clipDateText(date)) }
-            val chosen = traineeId
             Button(
-                onClick = { if (chosen != null) onAdd(chosen, shot, date) },
-                enabled = chosen != null,
+                onClick = { onAdd(shot, date) },
                 modifier = Modifier.align(Alignment.End),
             ) { Text(stringResource(R.string.clips_add_action)) }
         }

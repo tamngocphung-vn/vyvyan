@@ -331,6 +331,7 @@ Streaks (compute in `domain/`; don't store them):
   0.11.0 made on 2026-11-07 (database version still 6): clips moved to the Technique tab. No upgrade test needed.
   0.12.0 made on 2026-11-18 (database version 7): clips became a library without a trainee, comparing removed. Upgrade
   from 0.11.0 tested on the emulator: a clip with a marked hit kept its shot, date, hit and video.
+  0.13.0 made on 2026-11-18 (database version still 7): one Training time card on the trainee card. No upgrade test needed.
 
 ## Theme & assets
 

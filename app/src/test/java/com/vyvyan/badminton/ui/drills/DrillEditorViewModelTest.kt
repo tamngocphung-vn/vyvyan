@@ -5,7 +5,10 @@ import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.DrillFormat
 import com.vyvyan.badminton.domain.model.Level
+import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.TrainingRecord
 import com.vyvyan.badminton.testing.FakeDrillRepository
+import com.vyvyan.badminton.testing.FakeTrainingRepository
 import com.vyvyan.badminton.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -14,6 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -25,11 +29,96 @@ class DrillEditorViewModelTest {
     private val clock = Clock.fixed(today.atTime(9, 0).toInstant(ZoneOffset.UTC), ZoneOffset.UTC)
     private val smash = Drill(4, "Smash", DrillCategory.Smash, 10, null, "Steep shots")
 
-    private fun viewModel(repository: FakeDrillRepository, drillId: Long?) = DrillEditorViewModel(
-        SavedStateHandle(if (drillId == null) emptyMap() else mapOf(DrillEditorViewModel.DRILL_ID_ARG to drillId)),
-        repository,
-        clock,
-    )
+    private fun viewModel(repository: FakeDrillRepository, drillId: Long?, training: FakeTrainingRepository = FakeTrainingRepository()) =
+        DrillEditorViewModel(
+            SavedStateHandle(if (drillId == null) emptyMap() else mapOf(DrillEditorViewModel.DRILL_ID_ARG to drillId)),
+            repository,
+            training,
+            clock,
+        )
+
+    /** Two past sessions with the drill tagged Drop shot by mistake, and one with another drill. */
+    private val drive = Drill(7, "Drive", DrillCategory.Drop, 10)
+
+    private fun trainingWithDrive() = FakeTrainingRepository().apply {
+        recordsFlow.value = listOf(
+            TrainingRecord(1, 1, today.minusDays(2), Instant.EPOCH, listOf(RecordDrill("Drive", DrillCategory.Drop, 10, drillId = drive.id))),
+            TrainingRecord(2, 1, today.minusDays(1), Instant.EPOCH, listOf(RecordDrill("Drive", DrillCategory.Drop, 10, drillId = drive.id))),
+            TrainingRecord(3, 1, today.minusDays(1), Instant.EPOCH, listOf(RecordDrill("Drop shot", DrillCategory.Drop, 10, drillId = 8))),
+        )
+    }
+
+    private fun FakeTrainingRepository.skillsOf(drillName: String) =
+        records.flatMap { it.drills }.filter { it.drillName == drillName }.map { it.skills }.toSet()
+
+    @Test
+    fun `changing a trained drill's skills asks first, and yes corrects its past sessions`() {
+        val training = trainingWithDrive()
+        val drills = FakeDrillRepository(listOf(drive))
+        val vm = viewModel(drills, drive.id, training)
+
+        vm.onSkillToggle(DrillCategory.Drop)
+        vm.onSkillToggle(DrillCategory.Drive)
+        vm.save()
+
+        assertEquals(2, vm.uiState.value.pastSessionsToFix)
+        assertEquals(DrillCategory.Drop, drills.drills.value.single().category) // nothing saved yet
+
+        vm.saveWithPastSessions(fix = true)
+
+        assertEquals(DrillCategory.Drive, drills.drills.value.single().category)
+        assertEquals(setOf(setOf(DrillCategory.Drive)), training.skillsOf("Drive"))
+        assertEquals(setOf(setOf(DrillCategory.Drop)), training.skillsOf("Drop shot")) // other drills untouched
+        assertTrue(vm.uiState.value.isDone)
+    }
+
+    @Test
+    fun `answering only from now on keeps past sessions as they were`() {
+        val training = trainingWithDrive()
+        val drills = FakeDrillRepository(listOf(drive))
+        val vm = viewModel(drills, drive.id, training)
+
+        vm.onSkillToggle(DrillCategory.Drive)
+        vm.save()
+        vm.saveWithPastSessions(fix = false)
+
+        assertEquals(setOf(DrillCategory.Drop, DrillCategory.Drive), drills.drills.value.single().skills)
+        assertEquals(setOf(setOf(DrillCategory.Drop)), training.skillsOf("Drive"))
+        assertTrue(vm.uiState.value.isDone)
+    }
+
+    @Test
+    fun `cancelling the question saves nothing and keeps editing`() {
+        val training = trainingWithDrive()
+        val drills = FakeDrillRepository(listOf(drive))
+        val vm = viewModel(drills, drive.id, training)
+
+        vm.onSkillToggle(DrillCategory.Drive)
+        vm.save()
+        vm.cancelPastSessionsQuestion()
+
+        assertNull(vm.uiState.value.pastSessionsToFix)
+        assertFalse(vm.uiState.value.isDone)
+        assertEquals(setOf(DrillCategory.Drop), drills.drills.value.single().skills)
+    }
+
+    @Test
+    fun `no question when the skills stay the same or the drill was never trained`() {
+        val training = trainingWithDrive()
+        val drills = FakeDrillRepository(listOf(drive, smash))
+
+        val sameSkills = viewModel(drills, drive.id, training)
+        sameSkills.onMinutesChange("15")
+        sameSkills.save()
+        assertNull(sameSkills.uiState.value.pastSessionsToFix)
+        assertTrue(sameSkills.uiState.value.isDone)
+
+        val neverTrained = viewModel(drills, smash.id, training)
+        neverTrained.onSkillToggle(DrillCategory.Clear)
+        neverTrained.save()
+        assertNull(neverTrained.uiState.value.pastSessionsToFix)
+        assertTrue(neverTrained.uiState.value.isDone)
+    }
 
     @Test
     fun `new drill starts empty`() {

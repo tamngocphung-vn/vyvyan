@@ -7,6 +7,7 @@ import com.vyvyan.badminton.domain.model.Clip
 import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.Drill
+import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
@@ -116,4 +117,13 @@ interface TrainingRepository {
     /** Low-level write. Use [com.vyvyan.badminton.domain.SetAttendanceUseCase], which enforces the rules. */
     suspend fun saveRecord(traineeId: Long, date: LocalDate, completedAt: Instant, drills: List<RecordDrill>)
     suspend fun deleteRecord(traineeId: Long, date: LocalDate)
+
+    /** How many recorded sessions include the library drill [drillId]. */
+    suspend fun countSessionsWithDrill(drillId: Long): Int
+
+    /**
+     * Corrects the skills saved with past sessions of [drillId], only when the coach asks. Everything else in the
+     * snapshot stays as it was.
+     */
+    suspend fun setPastDrillSkills(drillId: Long, category: DrillCategory, otherSkills: Set<DrillCategory>)
 }

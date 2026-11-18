@@ -8,6 +8,7 @@ import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.DrillFormat
 import com.vyvyan.badminton.domain.model.Level
 import com.vyvyan.badminton.domain.repository.DrillRepository
+import com.vyvyan.badminton.domain.repository.TrainingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,11 @@ data class DrillEditorUiState(
     val description: String = "",
     val showNameError: Boolean = false,
     val showSkillsError: Boolean = false,
+    /**
+     * The skills changed and this many past sessions have the drill: the coach is asked whether to correct them
+     * too. Null when there's nothing to ask.
+     */
+    val pastSessionsToFix: Int? = null,
     /** Saved, deleted or not found: the screen should close. */
     val isDone: Boolean = false,
 )
@@ -40,10 +46,14 @@ data class DrillEditorUiState(
 class DrillEditorViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val drillRepository: DrillRepository,
+    private val trainingRepository: TrainingRepository,
     private val clock: Clock,
 ) : ViewModel() {
 
     private val drillId: Long = savedStateHandle[DRILL_ID_ARG] ?: 0L
+
+    /** The skills as loaded, main one first, to tell whether a save changes them. */
+    private var savedSkills: List<DrillCategory> = emptyList()
 
     private val _uiState = MutableStateFlow(DrillEditorUiState(isNew = drillId == 0L))
     val uiState: StateFlow<DrillEditorUiState> = _uiState.asStateFlow()
@@ -56,6 +66,7 @@ class DrillEditorViewModel @Inject constructor(
                     if (drill == null) {
                         it.copy(isLoading = false, isDone = true)
                     } else {
+                        savedSkills = drill.skillsInOrder()
                         it.copy(
                             isLoading = false,
                             name = drill.name,
@@ -83,15 +94,45 @@ class DrillEditorViewModel @Inject constructor(
     fun onRepsChange(text: String) = _uiState.update { it.copy(reps = text.digitsOnly()) }
     fun onDescriptionChange(text: String) = _uiState.update { it.copy(description = text) }
 
+    /** Asks about past sessions first when the skills changed and the drill has been trained. */
     fun save() {
+        val drill = validDrill() ?: return
+        viewModelScope.launch {
+            val skillsChanged = drillId != 0L && drill.skillsInOrder() != savedSkills
+            val pastSessions = if (skillsChanged) trainingRepository.countSessionsWithDrill(drillId) else 0
+            if (pastSessions > 0) {
+                _uiState.update { it.copy(pastSessionsToFix = pastSessions) }
+            } else {
+                write(drill, fixPastSessions = false)
+            }
+        }
+    }
+
+    /** The answer to the past-sessions question. */
+    fun saveWithPastSessions(fix: Boolean) {
+        val drill = validDrill() ?: return
+        _uiState.update { it.copy(pastSessionsToFix = null) }
+        viewModelScope.launch { write(drill, fixPastSessions = fix) }
+    }
+
+    /** Back to editing, nothing saved. */
+    fun cancelPastSessionsQuestion() = _uiState.update { it.copy(pastSessionsToFix = null) }
+
+    private suspend fun write(drill: Drill, fixPastSessions: Boolean) {
+        drillRepository.upsert(drill)
+        if (fixPastSessions) trainingRepository.setPastDrillSkills(drill.id, drill.category, drill.otherSkills)
+        _uiState.update { it.copy(isDone = true) }
+    }
+
+    private fun validDrill(): Drill? {
         val state = _uiState.value
         val name = state.name.trim()
         val mainSkill = state.skills.firstOrNull()
         if (name.isEmpty() || mainSkill == null) {
             _uiState.update { it.copy(showNameError = name.isEmpty(), showSkillsError = mainSkill == null) }
-            return
+            return null
         }
-        val drill = Drill(
+        return Drill(
             id = drillId,
             name = name,
             category = mainSkill,
@@ -102,10 +143,6 @@ class DrillEditorViewModel @Inject constructor(
             defaultReps = state.reps.toPositiveIntOrNull(),
             description = state.description.trim().ifEmpty { null },
         )
-        viewModelScope.launch {
-            drillRepository.upsert(drill)
-            _uiState.update { it.copy(isDone = true) }
-        }
     }
 
     fun delete() {
@@ -120,6 +157,9 @@ class DrillEditorViewModel @Inject constructor(
         const val DRILL_ID_ARG = "drillId"
     }
 }
+
+/** Main skill first, then the others in a fixed order, so saved and edited skills compare equal when they match. */
+private fun Drill.skillsInOrder(): List<DrillCategory> = listOf(category) + otherSkills.sorted()
 
 private fun <T> Set<T>.toggled(item: T) = if (item in this) this - item else this + item
 

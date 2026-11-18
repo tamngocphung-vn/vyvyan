@@ -6,6 +6,7 @@ import androidx.room.Database
 import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
@@ -17,7 +18,7 @@ import androidx.room.migration.AutoMigrationSpec
         TrainingRecordDrillEntity::class,
         ClipEntity::class,
     ],
-    version = 7,
+    version = 8,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // adds assignment.excused (default 0)
@@ -26,6 +27,7 @@ import androidx.room.migration.AutoMigrationSpec
         AutoMigration(from = 4, to = 5), // adds training_record_drill.otherSkills (empty)
         AutoMigration(from = 5, to = 6), // adds the clip table
         AutoMigration(from = 6, to = 7, spec = VyvyanDatabase.ClipsWithoutTrainee::class), // drops clip.traineeId
+        AutoMigration(from = 7, to = 8, spec = VyvyanDatabase.LinkRecordDrills::class), // adds training_record_drill.drillId
     ],
 )
 @TypeConverters(Converters::class)
@@ -39,4 +41,20 @@ abstract class VyvyanDatabase : RoomDatabase() {
     /** Clips became a library: every clip stays, without its trainee (and without the cascade on trainee delete). */
     @DeleteColumn(tableName = "clip", columnName = "traineeId")
     class ClipsWithoutTrainee : AutoMigrationSpec
+
+    /**
+     * Links sessions saved before version 8 to their drill by name, so their skills can be corrected. A name that
+     * several drills share (an archived one and a new one, say) stays unlinked rather than guessed.
+     */
+    class LinkRecordDrills : AutoMigrationSpec {
+        override fun onPostMigrate(db: SupportSQLiteDatabase) {
+            db.execSQL(
+                """
+                UPDATE training_record_drill
+                SET drillId = (SELECT d.id FROM drill d WHERE d.name = training_record_drill.drillName)
+                WHERE (SELECT COUNT(*) FROM drill d WHERE d.name = training_record_drill.drillName) = 1
+                """,
+            )
+        }
+    }
 }

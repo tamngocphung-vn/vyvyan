@@ -24,5 +24,5 @@ fun RecordWithDrills.toModel() = TrainingRecord(
     traineeId = record.traineeId,
     date = record.date,
     completedAt = record.completedAt,
-    drills = drills.sortedBy { it.position }.map { RecordDrill(it.drillName, it.category, it.durationMin, it.reps, it.otherSkills) },
+    drills = drills.sortedBy { it.position }.map { RecordDrill(it.drillName, it.category, it.durationMin, it.reps, it.otherSkills, it.drillId) },
 )

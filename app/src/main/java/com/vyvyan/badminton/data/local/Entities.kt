@@ -99,7 +99,11 @@ data class TrainingRecordEntity(
     val completedAt: Instant,
 )
 
-/** Snapshot of a drill as it was when the session was recorded. No link back to [DrillEntity]. */
+/**
+ * Snapshot of a drill as it was when the session was recorded. [drillId] (DB version 8) points back to the library
+ * drill without a foreign key, so the snapshot outlives it; only the skills are ever changed afterwards, when the
+ * coach asks.
+ */
 @Entity(
     tableName = "training_record_drill",
     foreignKeys = [
@@ -110,7 +114,7 @@ data class TrainingRecordEntity(
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index("recordId")],
+    indices = [Index("recordId"), Index("drillId")],
 )
 data class TrainingRecordDrillEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
@@ -122,6 +126,8 @@ data class TrainingRecordDrillEntity(
     val reps: Int?,
     /** The drill's other skills when the session was recorded. Added in DB version 5. */
     @ColumnInfo(defaultValue = "") val otherSkills: Set<DrillCategory> = emptySet(),
+    /** Added in DB version 8. Older rows were linked by name where only one drill had it. */
+    val drillId: Long? = null,
 )
 
 /**

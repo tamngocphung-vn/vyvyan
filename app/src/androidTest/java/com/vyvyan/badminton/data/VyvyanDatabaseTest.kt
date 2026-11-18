@@ -82,6 +82,25 @@ class VyvyanDatabaseTest {
     }
 
     @Test
+    fun pastSkillsChangeOnlyForThatDrillWhenAsked() = runTest {
+        val vy = newTrainee()
+        val drive = newDrill("Drive", DrillCategory.Drop)
+        val drop = newDrill("Drop shot", DrillCategory.Drop)
+        plans.addDrill(today, drive, durationMin = 10, reps = null, notes = null)
+        plans.addDrill(today, drop, durationMin = 10, reps = null, notes = null)
+        plans.assign(vy, today)
+        markTrained(vy, today)
+
+        assertEquals(1, training.countSessionsWithDrill(drive))
+        training.setPastDrillSkills(drive, DrillCategory.Drive, setOf(DrillCategory.Footwork))
+
+        val saved = training.observeRecords(vy).first().single().drills.associateBy { it.drillName }
+        assertEquals(setOf(DrillCategory.Drive, DrillCategory.Footwork), saved.getValue("Drive").skills)
+        assertEquals(10, saved.getValue("Drive").durationMin)
+        assertEquals(setOf(DrillCategory.Drop), saved.getValue("Drop shot").skills)
+    }
+
+    @Test
     fun copyingAWeekWritesDrillsAndTraineesAndKeepsMarksOnTheSourceDay() = runTest {
         val vy = newTrainee("Vy")
         val an = newTrainee("An")

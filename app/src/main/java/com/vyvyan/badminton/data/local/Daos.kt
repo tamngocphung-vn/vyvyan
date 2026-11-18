@@ -7,6 +7,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.vyvyan.badminton.domain.model.ClipShot
+import com.vyvyan.badminton.domain.model.DrillCategory
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -199,4 +200,10 @@ interface TrainingRecordDao {
 
     @Query("DELETE FROM training_record WHERE traineeId = :traineeId AND date = :date")
     suspend fun delete(traineeId: Long, date: LocalDate)
+
+    @Query("SELECT COUNT(DISTINCT recordId) FROM training_record_drill WHERE drillId = :drillId")
+    suspend fun countRecordsWithDrill(drillId: Long): Int
+
+    @Query("UPDATE training_record_drill SET category = :category, otherSkills = :otherSkills WHERE drillId = :drillId")
+    suspend fun setDrillSkills(drillId: Long, category: DrillCategory, otherSkills: Set<DrillCategory>)
 }

@@ -6,7 +6,8 @@ Usage (see CLAUDE.md "Sample data on the emulator"):
 Adds 4 trainees (An, Bao, Chi, Dung), drills on yesterday/today/+2/+7 days, assignments, and history for
 Vivian: three recent weeks (trained, missed and excused days; current streak 3), two months of earlier
 sessions and one a year ago, so the progress charts and the year grid have something to show.
-Smash also gets the Footwork skill. Expects the seeded database (5 drills + Vivian).
+Smash also gets the Footwork skill. Snapshots link to their drill (drillId, DB version 8 and later).
+Expects the seeded database (5 drills + Vivian).
 """
 import sqlite3, sys, datetime, time
 db = sqlite3.connect(sys.argv[1])
@@ -44,17 +45,17 @@ for off, outcome in history.items():
         categories = dict(c.execute("SELECT name, category FROM drill").fetchall())
         for pos, name in enumerate(plan[off]):
             other = "Footwork" if name == "Smash" else ""
-            c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, ?, ?, ?, ?, NULL, ?)", (record, pos, name, categories[name], minutes[name], other))
+            c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills, drillId) VALUES (?, ?, ?, ?, ?, NULL, ?, ?)", (record, pos, name, categories[name], minutes[name], other, ids[name]))
 # Badge testing: An reaches every badge, and Chi has one session with no minutes (First Serve only).
 for off, name, mins in [(off, "An", 60) for off in range(-320, -1)] + [(-3, "Chi", None)]:
     c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids[name], day(off)))
     c.execute("INSERT INTO training_record (traineeId, date, completedAt) VALUES (?, ?, ?)", (tids[name], day(off), now))
-    c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, 0, 'Clear', 'Clear', ?, NULL, '')", (c.lastrowid, mins))
+    c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills, drillId) VALUES (?, 0, 'Clear', 'Clear', ?, NULL, '', ?)", (c.lastrowid, mins, ids["Clear"]))
 # Celebration testing: Dung's next hour reaches Court Explorer, and ticking Bao two days ago earns two badges at once.
 for off in range(-40, -21):
     c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids["Dung"], day(off)))
     c.execute("INSERT INTO training_record (traineeId, date, completedAt) VALUES (?, ?, ?)", (tids["Dung"], day(off), now))
-    c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills) VALUES (?, 0, 'Clear', 'Clear', 63, NULL, '')", (c.lastrowid,))
+    c.execute("INSERT INTO training_record_drill (recordId, position, drillName, category, durationMin, reps, otherSkills, drillId) VALUES (?, 0, 'Clear', 'Clear', 63, NULL, '', ?)", (c.lastrowid, ids["Clear"]))
 c.execute("INSERT INTO planned_drill (date, drillId, position, durationMin, reps, notes) VALUES (?, ?, 0, 1200, NULL, NULL)", (day(-2), ids["Clear"]))
 c.execute("INSERT INTO assignment (traineeId, date, excused) VALUES (?, ?, 0)", (tids["Bao"], day(-2)))
 db.commit()

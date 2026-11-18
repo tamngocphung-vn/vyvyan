@@ -16,6 +16,7 @@ import com.vyvyan.badminton.data.local.toModel
 import com.vyvyan.badminton.domain.model.Clip
 import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DayPlan
+import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.Trainee
@@ -175,9 +176,15 @@ class RoomTrainingRepository @Inject constructor(private val dao: TrainingRecord
                     durationMin = drill.durationMin,
                     reps = drill.reps,
                     otherSkills = drill.otherSkills,
+                    drillId = drill.drillId,
                 )
             },
         )
+
+    override suspend fun countSessionsWithDrill(drillId: Long): Int = dao.countRecordsWithDrill(drillId)
+
+    override suspend fun setPastDrillSkills(drillId: Long, category: DrillCategory, otherSkills: Set<DrillCategory>) =
+        dao.setDrillSkills(drillId, category, otherSkills)
 
     override suspend fun deleteRecord(traineeId: Long, date: LocalDate) = dao.delete(traineeId, date)
 }

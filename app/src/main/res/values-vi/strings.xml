@@ -72,6 +72,12 @@
     <string name="drill_delete">Xóa bài tập</string>
     <string name="drill_delete_title">Xóa bài tập này?</string>
     <string name="drill_delete_body">Bài tập sẽ bị xóa khỏi danh sách và các ngày sắp tới. Các ngày đã qua và lịch sử tập vẫn giữ lại.</string>
+    <string name="drill_past_title">Cập nhật cả các buổi đã tập?</string>
+    <plurals name="drill_past_body">
+        <item quantity="other">%1$s có trong %2$d buổi đã tập với kỹ năng cũ. Cập nhật cả các buổi đó? Thời gian của bài này trên thẻ học viên sẽ chuyển sang kỹ năng mới.</item>
+    </plurals>
+    <string name="drill_past_update">Cập nhật buổi cũ</string>
+    <string name="drill_past_keep">Chỉ từ bây giờ</string>
 
     <!-- Trainees -->
     <string name="trainees_add">Thêm học viên</string>

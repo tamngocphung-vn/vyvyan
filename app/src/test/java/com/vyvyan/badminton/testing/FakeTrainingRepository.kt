@@ -1,5 +1,6 @@
 package com.vyvyan.badminton.testing
 
+import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.TrainingRecord
 import com.vyvyan.badminton.domain.repository.TrainingRepository
@@ -33,4 +34,13 @@ class FakeTrainingRepository : TrainingRepository {
 
     override fun observeTrainedDatesByTrainee(): Flow<Map<Long, List<LocalDate>>> =
         recordsFlow.map { list -> list.groupBy({ it.traineeId }, { it.date }) }
+
+    override suspend fun countSessionsWithDrill(drillId: Long): Int = records.count { record -> record.drills.any { it.drillId == drillId } }
+
+    override suspend fun setPastDrillSkills(drillId: Long, category: DrillCategory, otherSkills: Set<DrillCategory>) =
+        recordsFlow.update { list ->
+            list.map { record ->
+                record.copy(drills = record.drills.map { if (it.drillId == drillId) it.copy(category = category, otherSkills = otherSkills) else it })
+            }
+        }
 }

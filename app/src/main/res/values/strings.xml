@@ -78,6 +78,13 @@
     <string name="drill_delete">Delete drill</string>
     <string name="drill_delete_title">Delete this drill?</string>
     <string name="drill_delete_body">It\'s removed from the drill list and from upcoming days. Past days and training history keep it.</string>
+    <string name="drill_past_title">Update past sessions too?</string>
+    <plurals name="drill_past_body">
+        <item quantity="one">%1$s is in %2$d past session with its old skills. Update it there too? Its time on trainee cards moves to the new skills.</item>
+        <item quantity="other">%1$s is in %2$d past sessions with its old skills. Update them too? Its time on trainee cards moves to the new skills.</item>
+    </plurals>
+    <string name="drill_past_update">Update past sessions</string>
+    <string name="drill_past_keep">Only from now on</string>
 
     <!-- Trainees -->
     <string name="trainees_add">Add trainee</string>

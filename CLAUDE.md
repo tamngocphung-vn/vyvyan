@@ -188,7 +188,8 @@ sheet asks for confirmation first.
 - The list has sections by level, then "No level yet" for drills without one. Rows show their tags.
 - Built in part 3: list (`DrillsScreen`), with a full-screen editor
   (`DrillEditorScreen`, route `drills/edit?drillId=`, where 0 means new). The bottom bar hides on the editor.
-  Delete asks for confirmation and explains that past days and history keep the drill.
+  Delete asks for confirmation and explains that past days and history keep the drill. Changing the skills of a
+  drill with past sessions asks whether to correct those sessions too (see "The past is immutable").
 
 ### Seed data (first launch)
 `SeedDatabaseCallback` runs once, when the database is created: 5 drills (Drive, Clear, Drop shot, Smash,
@@ -273,7 +274,7 @@ Drill(id, name, category, defaultDurationMin?, defaultReps?, description?, archi
 PlannedDrill(id, date: LocalDate, drillId, position, durationMin?, reps?, notes?)
 Assignment(traineeId, date: LocalDate)                      // primary key (traineeId, date)
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
-TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?, otherSkills)  // snapshot (DB version 5 added otherSkills)
+TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?, otherSkills, drillId?)  // snapshot (DB 5 added otherSkills; DB 8 added drillId, no foreign key; older rows linked by name only when one drill had it)
 Clip(id, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs?, addedAt)  // DB version 6; version 7 dropped traineeId; the file is in ClipFiles
 ```
 
@@ -290,7 +291,11 @@ Rules (enforce in use cases/repositories, not only in the UI, and unit-test them
 - Store `LocalDate` with a Room `TypeConverter` (epoch day `Long`).
 - A `TrainingRecord` can only be created when `date <= today` and the trainee is assigned to that date.
 - **The past is immutable:** when a record is created, **snapshot** the day's drills into
-  `TrainingRecordDrill`. Later edits to the calendar or the drill library never change history.
+  `TrainingRecordDrill`. Later edits to the calendar or the drill library never change history on their own.
+  One exception, decided by the user on 2026-11-18: when the coach changes the skills of a drill that has past
+  sessions, the drill editor asks "Update past sessions too?" (Update past sessions / Only from now on; dismissing
+  goes back to editing). Yes rewrites only the skills (`category`, `otherSkills`) of that drill's snapshots, found
+  by `drillId`; names, minutes and reps stay. Name, level, format and minute changes never ask.
 - Unticking "Trained" deletes that record. Unassigning a trainee from a day also deletes that day's record.
   Deleting a trainee deletes their assignments and records (foreign-key cascade).
 - Deleting a drill **archives** it (it disappears from the library) and removes it from days **after**

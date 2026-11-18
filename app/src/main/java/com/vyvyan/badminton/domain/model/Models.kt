@@ -84,13 +84,17 @@ data class TrainingRecord(
     val totalMinutes: Int get() = drills.sumOf { it.durationMin ?: 0 }
 }
 
-/** [otherSkills] is empty for sessions recorded before DB version 5, which saved only the first skill. */
+/**
+ * [otherSkills] is empty for sessions recorded before DB version 5, which saved only the first skill. [drillId] is
+ * the library drill it came from, so the coach can correct its skills later; null when that isn't known.
+ */
 data class RecordDrill(
     val drillName: String,
     val category: DrillCategory,
     val durationMin: Int? = null,
     val reps: Int? = null,
     val otherSkills: Set<DrillCategory> = emptySet(),
+    val drillId: Long? = null,
 ) {
     val skills: Set<DrillCategory> get() = setOf(category) + otherSkills
 }

@@ -48,7 +48,9 @@ class SetAttendanceUseCaseTest {
 
         setAttendance(trainee, today, Attendance.Trained)
 
-        assertEquals(setOf(DrillCategory.Smash, DrillCategory.Footwork), training.records.single().drills.single().skills)
+        val saved = training.records.single().drills.single()
+        assertEquals(setOf(DrillCategory.Smash, DrillCategory.Footwork), saved.skills)
+        assertEquals(drill.drillId, saved.drillId) // so its skills can be corrected later
     }
 
     @Test

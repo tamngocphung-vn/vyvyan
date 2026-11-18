@@ -208,6 +208,34 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate7To8LinksPastDrillsByNameOnlyWhenTheNameIsUnique() {
+        helper.createDatabase(DB, 7).apply {
+            execSQL("INSERT INTO trainee (id, name, level, dominantHand, avatarKey, createdAt) VALUES (1, 'Vivian', 'Beginner', 'Right', 'eevee', 5)")
+            execSQL("INSERT INTO drill (id, name, category, archived, otherSkills, formats) VALUES (5, 'Drive', 'Drop', 0, '', '')")
+            execSQL("INSERT INTO drill (id, name, category, archived, otherSkills, formats) VALUES (6, 'Clear', 'Clear', 1, '', '')")
+            execSQL("INSERT INTO drill (id, name, category, archived, otherSkills, formats) VALUES (7, 'Clear', 'Clear', 0, '', '')")
+            execSQL("INSERT INTO training_record (id, traineeId, date, completedAt) VALUES (1, 1, 20400, 0)")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin, otherSkills) VALUES (1, 1, 0, 'Drive', 'Drop', 10, '')")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin, otherSkills) VALUES (2, 1, 1, 'Clear', 'Clear', 15, '')")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin, otherSkills) VALUES (3, 1, 2, 'Gone', 'Smash', 5, '')")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 8, true)
+
+        db.query("SELECT id, drillId, drillName, category, durationMin FROM training_record_drill ORDER BY id").use { c ->
+            c.moveToNext()
+            assertEquals(5L, c.getLong(1)) // one drill named Drive
+            assertEquals("Drop", c.getString(3))
+            assertEquals(10, c.getInt(4))
+            c.moveToNext()
+            assertTrue(c.isNull(1)) // two drills named Clear: not guessed
+            c.moveToNext()
+            assertTrue(c.isNull(1)) // no drill by that name
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

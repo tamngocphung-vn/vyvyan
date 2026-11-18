@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -63,6 +64,8 @@ fun DrillEditorRoute(
         onClose = onClose,
         onSave = viewModel::save,
         onDelete = viewModel::delete,
+        onAnswerPastSessions = viewModel::saveWithPastSessions,
+        onCancelPastSessions = viewModel::cancelPastSessionsQuestion,
         onNameChange = viewModel::onNameChange,
         onSkillToggle = viewModel::onSkillToggle,
         onLevelToggle = viewModel::onLevelToggle,
@@ -80,6 +83,9 @@ fun DrillEditorScreen(
     onClose: () -> Unit,
     onSave: () -> Unit,
     onDelete: () -> Unit,
+    /** True also corrects the skills in past sessions; false changes them only from now on. */
+    onAnswerPastSessions: (Boolean) -> Unit,
+    onCancelPastSessions: () -> Unit,
     onNameChange: (String) -> Unit,
     onSkillToggle: (DrillCategory) -> Unit,
     onLevelToggle: (Level) -> Unit,
@@ -211,6 +217,20 @@ fun DrillEditorScreen(
             },
         )
     }
+
+    uiState.pastSessionsToFix?.let { count ->
+        AlertDialog(
+            onDismissRequest = onCancelPastSessions,
+            title = { Text(stringResource(R.string.drill_past_title)) },
+            text = { Text(pluralStringResource(R.plurals.drill_past_body, count, uiState.name.trim(), count)) },
+            confirmButton = {
+                TextButton(onClick = { onAnswerPastSessions(true) }) { Text(stringResource(R.string.drill_past_update)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { onAnswerPastSessions(false) }) { Text(stringResource(R.string.drill_past_keep)) }
+            },
+        )
+    }
 }
 
 @Composable
@@ -237,7 +257,7 @@ private fun DrillEditorPreview() {
                 minutes = "10",
                 description = "Steep, powerful attacking shots from above the head.",
             ),
-            onClose = {}, onSave = {}, onDelete = {}, onNameChange = {}, onSkillToggle = {}, onLevelToggle = {}, onFormatToggle = {},
+            onClose = {}, onSave = {}, onDelete = {}, onAnswerPastSessions = {}, onCancelPastSessions = {}, onNameChange = {}, onSkillToggle = {}, onLevelToggle = {}, onFormatToggle = {},
             onMinutesChange = {}, onRepsChange = {}, onDescriptionChange = {},
         )
     }

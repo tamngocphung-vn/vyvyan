@@ -181,8 +181,9 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
   - **Formations** (`domain/TacticBoard.kt`): Serve and receive, Attack (front and back), Defence (side by side), and
     for singles Serve and receive and Base position. Reset puts the frame back to the last formation chosen.
   - **Frames**: a play is a list of frames, each with an optional note. "+" adds a frame after the selected one, starting
-    where its arrows lead (`continued()`). **Play** shows each frame for 0.9 s, then slides the dots to the next
-    frame's spots over 1.2 s.
+    where its arrows lead (`continued()`). **Play** holds each frame for 0.9 s with its arrows, then moves to the
+    next over 1.5 s with the arrows hidden: the shuttle flies first and fast, and the players start a moment later
+    (user, 2026-11-19: like a rally, players react after the hit; `playedTowards()`).
   - Switching Singles/Doubles with more than one frame asks first, because the frames are replaced by one starting
     frame. Changes stay on the board until Save. A new play asks for its name on the first save. Closing with unsaved
     changes asks Discard / Keep editing.

@@ -60,16 +60,22 @@ class TacticBoardTest {
     }
 
     @Test
-    fun playingMovesTheDotsPartWay() {
-        val from = TacticFrame(listOf(CourtPoint(0f, 1f), CourtPoint(0f, 0f)), CourtPoint(0f, 0f), caption = "first")
-        val to = TacticFrame(listOf(CourtPoint(1f, 0.5f), CourtPoint(0f, 0f)), CourtPoint(1f, 1f), caption = "second")
+    fun whilePlayingTheShuttleLeavesFirstAndArrowsHide() {
+        val arrow = CourtArrow(CourtPoint(0f, 1f), CourtPoint(1f, 0f), ArrowKind.Move)
+        val from = TacticFrame(listOf(CourtPoint(0f, 1f), CourtPoint(0f, 0f)), CourtPoint(0f, 0f), listOf(arrow), "first")
+        val to = TacticFrame(listOf(CourtPoint(1f, 0f), CourtPoint(0f, 0f)), CourtPoint(1f, 1f), caption = "second")
 
-        val half = from.towards(to, 0.5f)
+        val early = from.playedTowards(to, PLAYER_DELAY)
+        assertEquals(CourtPoint(0f, 1f), early.players[0]) // players haven't started
+        assertTrue(early.shuttle.x > 0f) // the shuttle is on its way
+        assertTrue(early.arrows.isEmpty())
+        assertEquals("first", early.caption)
 
-        assertEquals(CourtPoint(0.5f, 0.75f), half.players[0])
-        assertEquals(CourtPoint(0.5f, 0.5f), half.shuttle)
-        assertEquals("first", half.caption)
-        assertEquals(to, from.towards(to, 1f))
+        val later = from.playedTowards(to, SHUTTLE_SHARE)
+        assertEquals(CourtPoint(1f, 1f), later.shuttle) // arrived
+        assertTrue(later.players[0].x in 0f..1f && later.players[0].x > 0f && later.players[0].x < 1f) // still running
+
+        assertEquals(to, from.playedTowards(to, 1f))
     }
 
     @Test

@@ -2,7 +2,7 @@ package com.vyvyan.badminton.ui.tactics
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -72,7 +72,7 @@ import com.vyvyan.badminton.domain.model.ArrowKind
 import com.vyvyan.badminton.domain.model.CourtPoint
 import com.vyvyan.badminton.domain.model.TacticFrame
 import com.vyvyan.badminton.domain.model.TacticMode
-import com.vyvyan.badminton.domain.towards
+import com.vyvyan.badminton.domain.playedTowards
 import com.vyvyan.badminton.ui.components.VyvyanTopBar
 import com.vyvyan.badminton.ui.theme.VyvyanTheme
 import kotlinx.coroutines.delay
@@ -140,7 +140,7 @@ data class TacticBoardActions(
 
 /** How long a frame stays still while playing, and how long the dots take to move to the next one. */
 private const val HOLD_MS = 900L
-private const val MOVE_MS = 1_200
+private const val MOVE_MS = 1_500
 
 @Composable
 fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions: TacticBoardActions, modifier: Modifier = Modifier) {
@@ -151,7 +151,7 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
     // Registered later, so in focus Back leaves focus before it would close the board.
     BackHandler(enabled = uiState.isFocused) { actions.onSetFocused(false) }
 
-    // Playing: the frames in turn, each held still, then its dots slide to the next frame's spots.
+    // Playing: each frame is held with its arrows, then the shuttle flies and the players follow, arrows hidden.
     var shown by remember { mutableStateOf<TacticFrame?>(null) }
     var playingIndex by remember { mutableIntStateOf(0) }
     val stopPlaying by rememberUpdatedState(actions.onStopPlaying)
@@ -166,8 +166,9 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
             shown = frames[i]
             delay(HOLD_MS)
             if (i == frames.lastIndex) break
-            Animatable(0f).animateTo(1f, tween(MOVE_MS, easing = FastOutSlowInEasing)) {
-                shown = frames[i].towards(frames[i + 1], value)
+            // Linear here: playedTowards eases the shuttle and the players on their own timings.
+            Animatable(0f).animateTo(1f, tween(MOVE_MS, easing = LinearEasing)) {
+                shown = frames[i].playedTowards(frames[i + 1], value)
             }
         }
         stopPlaying(frames.lastIndex)

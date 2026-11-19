@@ -51,7 +51,12 @@ something that can't happen again (a one-off setup step, a bug since fixed for g
   old file, so stale dumps look like UI bugs. Retry dumps, and pick the right match when a label appears twice.
 - **Wait before screenshots, and read the screenshot before calling something a bug.** Tab switches crossfade (2 s),
   sheets can take 5 s, and a sheet moves when the keyboard closes, so read bounds from a fresh dump before tapping.
-  The `tap()` helper sleeps 3 s afterwards: for animations, tap with `input tap` and take screenshots in a burst.
+  The `tap()` helper sleeps 3 s afterwards: for animations, tap with `input tap`, not `tap()`.
+- **To check an animation, slow it down:** `adb shell settings put global animator_duration_scale 10`, take normal
+  screenshots, then set it back to 1. Screenshots can take 0.5–2.5 s each, too slow for a 1.5 s animation; Compose
+  animations follow the scale, `delay()` doesn't. (2026-11-19.)
+- **A black screenshot means the screen is asleep:** `input keyevent KEYCODE_WAKEUP`, then `wm dismiss-keyguard`. If
+  dumps fail with "Permission denied" on `/sdcard`, write them to `/data/local/tmp` instead.
 - **Typing:** tap the field, wait 1 s, type short words with `input text` (`%s` for spaces), and check the value in the
   dump before saving. (A long `input text` once typed only "Sh", which then got saved.)
 - **Short checks run faster from the main session with plain `adb`**; the hook only guards Gradle. Load sample data

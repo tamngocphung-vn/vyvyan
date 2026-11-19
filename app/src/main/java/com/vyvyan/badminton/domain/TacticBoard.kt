@@ -64,14 +64,26 @@ fun CourtPoint.clampToBoard() = CourtPoint(
 )
 
 /**
- * The dots part way ([t] from 0 to 1) from this frame to [next], for playing a play. Arrows and the caption are
- * this frame's until the move is over.
+ * The board part way through playing the move from this frame to [next], with [progress] from 0 to 1. Like a rally,
+ * the shuttle is hit first and flies fast ([SHUTTLE_SHARE] of the move), and the players react a moment later
+ * ([PLAYER_DELAY]) and run until the end. Arrows are hidden while things move; the caption stays this frame's.
  */
-fun TacticFrame.towards(next: TacticFrame, t: Float): TacticFrame {
-    if (t >= 1f) return next
-    val players = players.mapIndexed { i, from -> next.players.getOrNull(i)?.let { from.lerp(it, t) } ?: from }
-    return copy(players = players, shuttle = shuttle.lerp(next.shuttle, t))
+fun TacticFrame.playedTowards(next: TacticFrame, progress: Float): TacticFrame {
+    if (progress >= 1f) return next
+    val shuttleT = smooth(progress / SHUTTLE_SHARE)
+    val playersT = smooth((progress - PLAYER_DELAY) / (1 - PLAYER_DELAY))
+    val players = players.mapIndexed { i, from -> next.players.getOrNull(i)?.let { from.lerp(it, playersT) } ?: from }
+    return copy(players = players, shuttle = shuttle.lerp(next.shuttle, shuttleT), arrows = emptyList())
 }
+
+/** Share of the move the shuttle takes to arrive. */
+const val SHUTTLE_SHARE = 0.55f
+
+/** Share of the move that passes before the players start. */
+const val PLAYER_DELAY = 0.2f
+
+/** Eases in and out, for 0..1 (values outside are clamped). */
+private fun smooth(t: Float): Float = t.coerceIn(0f, 1f).let { it * it * (3 - 2 * it) }
 
 private fun CourtPoint.lerp(to: CourtPoint, t: Float) = CourtPoint(x + (to.x - x) * t, y + (to.y - y) * t)
 

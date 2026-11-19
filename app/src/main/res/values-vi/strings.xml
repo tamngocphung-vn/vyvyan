@@ -311,6 +311,11 @@
     </plurals>
     <string name="tactics_our_team">Đội mình</string>
     <string name="tactics_opponents">Đối thủ</string>
+    <string name="tactics_focus">Chỉ xem sân</string>
+    <string name="tactics_exit_focus">Thoát chế độ xem sân</string>
+    <string name="tactics_frame_of">Khung %1$d/%2$d</string>
+    <string name="tactics_previous_frame">Khung trước</string>
+    <string name="tactics_next_frame">Khung sau</string>
     <plurals name="tactics_frames">
         <item quantity="other">%1$d khung</item>
     </plurals>

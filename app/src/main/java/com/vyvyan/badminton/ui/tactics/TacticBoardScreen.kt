@@ -13,6 +13,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -96,6 +99,7 @@ fun TacticBoardRoute(onClose: () -> Unit, viewModel: TacticBoardViewModel = hilt
             onDeleteFrame = viewModel::deleteFrame,
             onCaptionChange = viewModel::setCaption,
             onPlay = viewModel::play,
+            onSetFocused = viewModel::setFocused,
             onStopPlaying = viewModel::stopPlaying,
             onStartRename = viewModel::startRename,
             onRename = viewModel::rename,
@@ -123,6 +127,7 @@ data class TacticBoardActions(
     val onDeleteFrame: () -> Unit = {},
     val onCaptionChange: (String) -> Unit = {},
     val onPlay: () -> Unit = {},
+    val onSetFocused: (Boolean) -> Unit = {},
     /** Playing ended or was stopped on this frame. */
     val onStopPlaying: (Int) -> Unit = {},
     val onStartRename: () -> Unit = {},
@@ -142,6 +147,8 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     val tryClose = { if (uiState.hasChanges) confirmDiscard = true else onClose() }
     BackHandler(enabled = uiState.hasChanges) { confirmDiscard = true }
+    // Registered later, so in focus Back leaves focus before it would close the board.
+    BackHandler(enabled = uiState.isFocused) { actions.onSetFocused(false) }
 
     // Playing: the frames in turn, each held still, then its dots slide to the next frame's spots.
     var shown by remember { mutableStateOf<TacticFrame?>(null) }
@@ -173,7 +180,7 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
         modifier = modifier,
         contentWindowInsets = WindowInsets(0),
         topBar = {
-            VyvyanTopBar(
+            if (!uiState.isFocused) VyvyanTopBar(
                 title = uiState.draft.name.ifBlank { stringResource(R.string.tactics_new_play) },
                 overline = stringResource(uiState.draft.mode.labelRes),
                 navigationIcon = {
@@ -182,6 +189,9 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
                     }
                 },
                 actions = {
+                    IconButton(onClick = { actions.onSetFocused(true) }, enabled = !uiState.isLoading) {
+                        Icon(painterResource(R.drawable.ic_focus), contentDescription = stringResource(R.string.tactics_focus))
+                    }
                     IconButton(onClick = actions.onStartRename, enabled = !uiState.isLoading) {
                         Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.tactics_rename))
                     }
@@ -200,6 +210,10 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
         },
     ) { innerPadding ->
         if (uiState.isLoading) return@Scaffold
+        if (uiState.isFocused) {
+            FocusBoard(uiState, board, actions, Modifier.padding(innerPadding).fillMaxSize())
+            return@Scaffold
+        }
         BoxWithConstraints(Modifier.padding(innerPadding).fillMaxSize().navigationBarsPadding().imePadding()) {
             if (maxWidth > maxHeight) {
                 // On its side: the court on the left, the controls in a column on the right.
@@ -423,15 +437,69 @@ private fun FrameRow(uiState: TacticBoardUiState, board: BoardView, actions: Tac
         IconButton(onClick = actions.onDeleteFrame, enabled = !uiState.isPlaying && frames.size > 1) {
             Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.tactics_delete_frame))
         }
-        if (uiState.isPlaying) {
-            Button(onClick = { actions.onStopPlaying(board.frameIndex) }) {
-                Icon(painterResource(R.drawable.ic_pause), contentDescription = null)
-                Text(stringResource(R.string.tactics_stop), Modifier.padding(start = 6.dp))
+        PlayButton(uiState, board, actions)
+    }
+}
+
+@Composable
+private fun PlayButton(uiState: TacticBoardUiState, board: BoardView, actions: TacticBoardActions) {
+    if (uiState.isPlaying) {
+        Button(onClick = { actions.onStopPlaying(board.frameIndex) }) {
+            Icon(painterResource(R.drawable.ic_pause), contentDescription = null)
+            Text(stringResource(R.string.tactics_stop), Modifier.padding(start = 6.dp))
+        }
+    } else {
+        Button(onClick = actions.onPlay, enabled = uiState.draft.frames.size > 1) {
+            Icon(painterResource(R.drawable.ic_play), contentDescription = null)
+            Text(stringResource(R.string.tactics_play), Modifier.padding(start = 6.dp))
+        }
+    }
+}
+
+/**
+ * Focus: the court as large as it fits, the frame's note, and one strip to step through the frames and play them.
+ * Dots can still be dragged, and that counts as an edit like on the full board.
+ */
+@Composable
+private fun FocusBoard(uiState: TacticBoardUiState, board: BoardView, actions: TacticBoardActions, modifier: Modifier) {
+    val frames = uiState.draft.frames
+    val canStep = !uiState.isPlaying
+    Column(modifier) {
+        // The header band stays behind the status bar, whose icons are light everywhere in the app.
+        Spacer(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).background(VyvyanTheme.extraColors.header))
+        Column(
+            Modifier.weight(1f).navigationBarsPadding().padding(8.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            CourtBoard(
+                frame = board.frame,
+                mode = uiState.draft.mode,
+                tool = BoardTool.Move.takeUnless { uiState.isPlaying },
+                onMovePlayer = actions.onMovePlayer,
+                onMoveShuttle = actions.onMoveShuttle,
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            )
+            board.frame.caption.takeIf { it.isNotBlank() }?.let { caption ->
+                Text(caption, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
             }
-        } else {
-            Button(onClick = actions.onPlay, enabled = frames.size > 1) {
-                Icon(painterResource(R.drawable.ic_play), contentDescription = null)
-                Text(stringResource(R.string.tactics_play), Modifier.padding(start = 6.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = { actions.onSetFocused(false) }) {
+                    Icon(painterResource(R.drawable.ic_focus_exit), contentDescription = stringResource(R.string.tactics_exit_focus))
+                }
+                Spacer(Modifier.weight(1f))
+                IconButton(onClick = { actions.onSelectFrame(board.frameIndex - 1) }, enabled = canStep && board.frameIndex > 0) {
+                    Icon(painterResource(R.drawable.ic_chevron_left), contentDescription = stringResource(R.string.tactics_previous_frame))
+                }
+                Text(
+                    text = stringResource(R.string.tactics_frame_of, board.frameIndex + 1, frames.size),
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                IconButton(onClick = { actions.onSelectFrame(board.frameIndex + 1) }, enabled = canStep && board.frameIndex < frames.lastIndex) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = stringResource(R.string.tactics_next_frame))
+                }
+                Spacer(Modifier.weight(1f))
+                PlayButton(uiState, board, actions)
             }
         }
     }

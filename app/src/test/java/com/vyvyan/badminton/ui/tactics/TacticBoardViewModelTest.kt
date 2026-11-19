@@ -225,4 +225,20 @@ class TacticBoardViewModelTest {
         assertTrue(repository.plays.value.isEmpty())
         assertTrue(vm.uiState.value.isDone)
     }
+
+    @Test
+    fun focusUsesTheMoveToolAndDraggingThereIsAnEdit() {
+        val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
+        vm.selectTool(BoardTool.ShotArrow)
+        vm.setFocused(true)
+        assertTrue(vm.uiState.value.isFocused)
+        assertEquals(BoardTool.Move, vm.uiState.value.tool)
+
+        vm.movePlayer(1, CourtPoint(0.2f, 0.95f))
+        vm.setFocused(false)
+
+        assertFalse(vm.uiState.value.isFocused)
+        assertTrue(vm.uiState.value.hasChanges)
+        assertEquals(CourtPoint(0.2f, 0.95f), vm.uiState.value.frame.players[1])
+    }
 }

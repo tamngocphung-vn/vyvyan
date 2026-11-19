@@ -182,6 +182,10 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
   - Switching Singles/Doubles with more than one frame asks first, because the frames are replaced by one starting
     frame. Changes stay on the board until Save. A new play asks for its name on the first save. Closing with unsaved
     changes asks Discard / Keep editing.
+  - **Focus** (user, 2026-11-19, for talking a play through): a full-screen icon in the top bar hides the top bar and
+    every control. What's left is the court as large as it fits, the frame's note, and one strip: leave focus, previous
+    and next frame, "Frame 2 of 3", Play. Dragging dots still works there (move tool) and counts as an edit to save.
+    Back leaves focus first. Saved plays still open in the full editor, because the coach edits more than shows.
 
 ### 2. Day Detail (where drills are entered for a day)
 Built in part 6: `DayScreen` + `DayViewModel` + `DaySheets.kt` (`AddDrillSheet`, `AssignSheet`,

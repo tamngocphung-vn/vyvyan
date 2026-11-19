@@ -37,6 +37,8 @@ data class TacticBoardUiState(
     /** Reset puts the dots back here. */
     val formation: Formation = Formation.starting(draft.mode),
     val isPlaying: Boolean = false,
+    /** Only the court and a strip to step through the frames, for talking a play through. Dragging still edits. */
+    val isFocused: Boolean = false,
     val hasChanges: Boolean = false,
     /** The name dialog is open; [saveAfterName] saves once it's confirmed. */
     val isNaming: Boolean = false,
@@ -156,6 +158,11 @@ class TacticBoardViewModel @Inject constructor(
         val index = state.frameIndex
         editDraft { draft -> draft.copy(frames = draft.frames.toMutableList().also { it.removeAt(index) }) }
         _uiState.update { it.copy(frameIndex = (index - 1).coerceAtLeast(0)) }
+    }
+
+    /** Focus drags dots, so it switches to the move tool. */
+    fun setFocused(focused: Boolean) = _uiState.update {
+        if (focused) it.copy(isFocused = true, tool = BoardTool.Move) else it.copy(isFocused = false)
     }
 
     fun play() = _uiState.update { if (it.draft.frames.size > 1) it.copy(isPlaying = true, frameIndex = 0) else it }

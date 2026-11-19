@@ -505,6 +505,8 @@ Asset rules:
 - **Attendance badges** (2026-11-06; for later): for showing up, such as 10 sessions in a row, using the existing
   streaks. Good for kids who can't train as many hours.
 - An "All-rounder" badge for time on every skill was suggested on 2026-11-06. The user said not for now.
+- **Branching plays** (2026-11-19; not for now): frames 4a and 4b after frame 3. Discussed: copying a play from a frame,
+  or real branches with Play stopping at the fork to ask the trainee. The user will explore it another way first.
 
 ## Out of scope for now (future ideas; don't build yet)
 

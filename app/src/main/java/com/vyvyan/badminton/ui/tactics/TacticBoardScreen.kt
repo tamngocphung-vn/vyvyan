@@ -161,7 +161,7 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
             return@LaunchedEffect
         }
         val frames = uiState.draft.frames
-        for (i in frames.indices) {
+        for (i in uiState.frameIndex..frames.lastIndex) {
             playingIndex = i
             shown = frames[i]
             delay(HOLD_MS)

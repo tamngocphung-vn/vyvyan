@@ -212,7 +212,6 @@ class TacticBoardViewModelTest {
         assertFalse(single.uiState.value.isPlaying)
 
         val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
-        vm.selectFrame(1)
         vm.play()
         assertTrue(vm.uiState.value.isPlaying)
         assertEquals(0, vm.uiState.value.frameIndex)
@@ -222,6 +221,22 @@ class TacticBoardViewModelTest {
         vm.stopPlaying(1)
         assertFalse(vm.uiState.value.isPlaying)
         assertEquals(1, vm.uiState.value.frameIndex)
+    }
+
+    @Test
+    fun playAfterStopGoesOnFromThatFrame() {
+        val three = saved.copy(frames = saved.frames + Formation.DoublesServe.frame())
+        val vm = viewModel(FakeTacticRepository(listOf(three)), 7)
+        vm.play()
+        vm.stopPlaying(1) // stopped on frame 2 to talk
+
+        vm.play()
+        assertTrue(vm.uiState.value.isPlaying)
+        assertEquals(1, vm.uiState.value.frameIndex)
+
+        vm.stopPlaying(2) // ran to the end
+        vm.play()
+        assertEquals(0, vm.uiState.value.frameIndex) // from the last frame it starts over
     }
 
     @Test

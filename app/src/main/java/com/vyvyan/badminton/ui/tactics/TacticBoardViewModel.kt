@@ -167,7 +167,14 @@ class TacticBoardViewModel @Inject constructor(
         if (focused) it.copy(isFocused = true, tool = BoardTool.Move) else it.copy(isFocused = false)
     }
 
-    fun play() = _uiState.update { if (it.draft.frames.size > 1) it.copy(isPlaying = true, frameIndex = 0) else it }
+    /** Plays on from the frame shown (after a Stop, say); from the last frame it starts over at frame 1. */
+    fun play() = _uiState.update {
+        when {
+            it.draft.frames.size <= 1 -> it
+            it.frameIndex >= it.draft.frames.lastIndex -> it.copy(isPlaying = true, frameIndex = 0)
+            else -> it.copy(isPlaying = true)
+        }
+    }
 
     /** Playing ended or was stopped on [frameIndex]. */
     fun stopPlaying(frameIndex: Int) = _uiState.update {

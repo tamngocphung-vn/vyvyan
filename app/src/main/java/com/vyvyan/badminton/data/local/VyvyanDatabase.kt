@@ -17,8 +17,10 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TrainingRecordEntity::class,
         TrainingRecordDrillEntity::class,
         ClipEntity::class,
+        TacticPlayEntity::class,
+        TacticFrameEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = true,
     autoMigrations = [
         AutoMigration(from = 1, to = 2), // adds assignment.excused (default 0)
@@ -28,6 +30,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         AutoMigration(from = 5, to = 6), // adds the clip table
         AutoMigration(from = 6, to = 7, spec = VyvyanDatabase.ClipsWithoutTrainee::class), // drops clip.traineeId
         AutoMigration(from = 7, to = 8, spec = VyvyanDatabase.LinkRecordDrills::class), // adds training_record_drill.drillId
+        AutoMigration(from = 8, to = 9), // adds the tactic_play and tactic_frame tables
     ],
 )
 @TypeConverters(Converters::class)
@@ -37,6 +40,7 @@ abstract class VyvyanDatabase : RoomDatabase() {
     abstract fun planDao(): PlanDao
     abstract fun trainingRecordDao(): TrainingRecordDao
     abstract fun clipDao(): ClipDao
+    abstract fun tacticDao(): TacticDao
 
     /** Clips became a library: every clip stays, without its trainee (and without the cascade on trainee delete). */
     @DeleteColumn(tableName = "clip", columnName = "traineeId")

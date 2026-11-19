@@ -7,6 +7,8 @@ import com.vyvyan.badminton.data.local.ClipEntity
 import com.vyvyan.badminton.data.local.DrillDao
 import com.vyvyan.badminton.data.local.PlanDao
 import com.vyvyan.badminton.data.local.PlannedDrillEntity
+import com.vyvyan.badminton.data.local.TacticDao
+import com.vyvyan.badminton.data.local.TacticPlayEntity
 import com.vyvyan.badminton.data.local.TraineeDao
 import com.vyvyan.badminton.data.local.TrainingRecordDao
 import com.vyvyan.badminton.data.local.TrainingRecordDrillEntity
@@ -19,11 +21,13 @@ import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.TacticPlay
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
 import com.vyvyan.badminton.domain.repository.ClipRepository
 import com.vyvyan.badminton.domain.repository.DrillRepository
 import com.vyvyan.badminton.domain.repository.PlanRepository
+import com.vyvyan.badminton.domain.repository.TacticRepository
 import com.vyvyan.badminton.domain.repository.TraineeRepository
 import com.vyvyan.badminton.domain.repository.TrainingRepository
 import kotlinx.coroutines.flow.Flow
@@ -187,4 +191,20 @@ class RoomTrainingRepository @Inject constructor(private val dao: TrainingRecord
         dao.setDrillSkills(drillId, category, otherSkills)
 
     override suspend fun deleteRecord(traineeId: Long, date: LocalDate) = dao.delete(traineeId, date)
+}
+
+class RoomTacticRepository @Inject constructor(
+    private val dao: TacticDao,
+    private val clock: Clock,
+) : TacticRepository {
+    override fun observeAll(): Flow<List<TacticPlay>> = dao.observeAll().map { plays -> plays.map { it.toModel() } }
+
+    override suspend fun get(id: Long): TacticPlay? = dao.get(id)?.toModel()
+
+    override suspend fun save(play: TacticPlay): Long =
+        dao.save(TacticPlayEntity(play.id, play.name, play.mode, Instant.now(clock))) { playId ->
+            play.frames.mapIndexed { position, frame -> frame.toEntity(playId, position) }
+        }
+
+    override suspend fun delete(id: Long) = dao.delete(id)
 }

@@ -116,7 +116,8 @@ A change isn't done until `assembleDebug` and `testDebugUnitTest` pass.
 
 ## MVP screens
 
-Bottom navigation with four tabs: **Calendar**, **Drills**, **Trainees**, **Technique** (added 2026-11-07).
+Bottom navigation with five tabs: **Calendar**, **Drills**, **Trainees**, **Technique** (added 2026-11-07), **Tactics**
+(added 2026-11-19). Five is the most the bar should hold: a new top-level area needs a decision about what moves.
 
 **Settings** (gear icon on the Calendar; added 2026-11-05): Appearance and Language, each with Follow phone as the
 default. `SettingsScreen` + `SettingsViewModel`, route `settings`. The two choices are this device's preferences
@@ -160,6 +161,27 @@ Details of the clips themselves:
 - Media3 1.11.1 (`media3-exoplayer`, `media3-ui-compose`), approved by the user on 2026-11-07. The player tries the
   emulator's `goldfish` decoder last, because it fails on the first data it's given there. Deleting a trainee
   leaves the clips alone. Clips aren't in any backup.
+
+### Tactics tab (tactics board; user, 2026-11-19)
+A board for showing trainees tactics, like "they clear: one smashes, the partner covers the net". No statistics. Plays
+belong to no trainee, and there are no trainee stickers on the dots (user: a distraction).
+- `TacticsScreen` + `TacticsViewModel` (route `tactics`): saved plays, most recently saved first, each with a small
+  picture of its first frame, the mode and the number of frames. "New play" opens the board.
+- `TacticBoardScreen` + `TacticBoardViewModel` (route `tactics/board?playId=`, 0 for new): the full court (both halves),
+  upright in portrait with our side at the bottom, on its side in landscape with our side on the left (`CourtBoard`).
+  - Singles (A vs X) or Doubles (A, B vs X, Y). Our team is coral, opponents teal, and every dot has a letter, so
+    colour isn't the only cue. The board is a dark court in both themes (`VyvyanTheme.extraColors.board`).
+  - Tools: **Move** drags players and the shuttle; **Run** draws dashed arrows for where a player runs; **Shot**
+    draws solid gold arrows for where the shuttle goes. An arrow started near a dot starts at its centre. Undo removes
+    the frame's last arrow.
+  - **Formations** (`domain/TacticBoard.kt`): Serve and receive, Attack (front and back), Defence (side by side), and
+    for singles Serve and receive and Base position. Reset puts the frame back to the last formation chosen.
+  - **Frames**: a play is a list of frames, each with an optional note. "+" adds a frame after the selected one, starting
+    where its arrows lead (`continued()`). **Play** shows each frame for 0.9 s, then slides the dots to the next
+    frame's spots over 1.2 s.
+  - Switching Singles/Doubles with more than one frame asks first, because the frames are replaced by one starting
+    frame. Changes stay on the board until Save. A new play asks for its name on the first save. Closing with unsaved
+    changes asks Discard / Keep editing.
 
 ### 2. Day Detail (where drills are entered for a day)
 Built in part 6: `DayScreen` + `DayViewModel` + `DaySheets.kt` (`AddDrillSheet`, `AssignSheet`,
@@ -279,6 +301,8 @@ Assignment(traineeId, date: LocalDate)                      // primary key (trai
 TrainingRecord(id, traineeId, date: LocalDate, completedAt) // unique (traineeId, date)
 TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?, otherSkills, drillId?)  // snapshot (DB 5 added otherSkills; DB 8 added drillId, no foreign key; older rows linked by name only when one drill had it)
 Clip(id, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs?, addedAt)  // DB version 6; version 7 dropped traineeId; the file is in ClipFiles
+TacticPlay(id, name, mode, updatedAt)                        // DB version 9, table tactic_play
+TacticFrame(id, playId, position, players, shuttle, arrows, caption)  // tactic_frame, cascade on play delete; dots and arrows as text (TacticCodec)
 ```
 
 Where it lives (built in part 2):
@@ -391,7 +415,7 @@ Asset rules:
     data/        (Room entities, DAOs, database, repositories)
     domain/      (models, use cases: SetAttendanceUseCase, StreakCalculator, ...)
     ui/theme/    (Color.kt, Theme.kt, Type.kt, Shape.kt)
-    ui/calendar/ ui/day/ ui/drills/ ui/trainees/ ui/profile/
+    ui/calendar/ ui/day/ ui/drills/ ui/trainees/ ui/profile/ ui/technique/ ui/clips/ ui/tactics/
     ui/components/ (shared composables: StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState;
                     later AvatarPicker, MonthGrid, ...)
     navigation/

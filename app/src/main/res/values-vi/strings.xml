@@ -209,9 +209,6 @@
     <string name="clip_delete">Xóa video</string>
     <string name="clip_delete_title">Xóa video này?</string>
     <string name="clip_delete_body">Video sẽ bị xóa khỏi ứng dụng. Bản gốc trên điện thoại, nếu còn, vẫn được giữ nguyên.</string>
-    <string name="clip_offset_at_hit">Tại điểm chạm</string>
-    <string name="clip_offset_before">%1$s trước điểm chạm</string>
-    <string name="clip_offset_after">%1$s sau điểm chạm</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Tháng trước</string>
@@ -269,4 +266,52 @@
     <string name="day_move_down">Chuyển %1$s xuống</string>
     <string name="day_notes_label">Ghi chú (không bắt buộc)</string>
     <string name="day_remove_drill">Gỡ bỏ</string>
+
+    <!-- Tactics tab -->
+    <string name="nav_tactics">Chiến thuật</string>
+    <string name="tactics_empty_title">Chưa có bài chiến thuật nào</string>
+    <string name="tactics_empty_body">Tạo một bài để chỉ cho học viên đứng ở đâu và di chuyển thế nào.</string>
+    <string name="tactics_new_play">Bài mới</string>
+    <string name="tactics_singles">Đánh đơn</string>
+    <string name="tactics_doubles">Đánh đôi</string>
+    <string name="tactics_formation">Đội hình</string>
+    <string name="tactics_formation_serve">Giao cầu và nhận giao cầu</string>
+    <string name="tactics_formation_attack">Tấn công: trước – sau</string>
+    <string name="tactics_formation_defence">Phòng thủ: dàn ngang</string>
+    <string name="tactics_formation_base">Vị trí trung tâm</string>
+    <string name="tactics_reset">Đặt lại theo đội hình</string>
+    <string name="tactics_tool_move">Kéo</string>
+    <string name="tactics_tool_run">Chạy</string>
+    <string name="tactics_tool_shot">Cầu</string>
+    <string name="tactics_hint_move">Kéo người chơi hoặc quả cầu.</string>
+    <string name="tactics_hint_run">Vẽ đường người chơi chạy.</string>
+    <string name="tactics_hint_shot">Vẽ đường bay của cầu.</string>
+    <string name="tactics_remove_arrow">Xoá mũi tên vừa vẽ</string>
+    <string name="tactics_caption">Ghi chú cho khung này (không bắt buộc)</string>
+    <string name="tactics_frame">Khung %1$d</string>
+    <string name="tactics_add_frame">Thêm khung</string>
+    <string name="tactics_delete_frame">Xoá khung này</string>
+    <string name="tactics_play">Phát</string>
+    <string name="tactics_stop">Dừng</string>
+    <string name="tactics_rename">Đổi tên</string>
+    <string name="tactics_name_title">Đặt tên cho bài</string>
+    <string name="tactics_name_label">Tên</string>
+    <string name="tactics_delete">Xoá bài</string>
+    <string name="tactics_delete_title">Xoá bài này?</string>
+    <string name="tactics_delete_body">Tất cả các khung của bài cũng bị xoá.</string>
+    <string name="tactics_discard_title">Bỏ các thay đổi?</string>
+    <string name="tactics_discard_body">Những thay đổi từ lần lưu trước sẽ bị mất.</string>
+    <string name="tactics_discard">Bỏ</string>
+    <string name="tactics_keep_editing">Tiếp tục sửa</string>
+    <string name="tactics_mode_title">Chuyển sang %1$s?</string>
+    <string name="tactics_mode_body">Các khung của bài sẽ được thay bằng một khung bắt đầu.</string>
+    <string name="tactics_mode_switch">Chuyển</string>
+    <plurals name="tactics_court_description">
+        <item quantity="other">Sân với %1$d người chơi và quả cầu</item>
+    </plurals>
+    <string name="tactics_our_team">Đội mình</string>
+    <string name="tactics_opponents">Đối thủ</string>
+    <plurals name="tactics_frames">
+        <item quantity="other">%1$d khung</item>
+    </plurals>
 </resources>

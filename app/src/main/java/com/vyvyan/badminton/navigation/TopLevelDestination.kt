@@ -15,4 +15,5 @@ enum class TopLevelDestination(
     Drills("drills", R.string.nav_drills, R.drawable.ic_drills, R.drawable.ic_drills_filled),
     Trainees("trainees", R.string.nav_trainees, R.drawable.ic_trainees, R.drawable.ic_trainees_filled),
     Technique("technique", R.string.nav_technique, R.drawable.ic_technique, R.drawable.ic_technique_filled),
+    Tactics("tactics", R.string.nav_tactics, R.drawable.ic_tactics, R.drawable.ic_tactics_filled),
 }

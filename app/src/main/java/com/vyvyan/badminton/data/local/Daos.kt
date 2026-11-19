@@ -207,3 +207,38 @@ interface TrainingRecordDao {
     @Query("UPDATE training_record_drill SET category = :category, otherSkills = :otherSkills WHERE drillId = :drillId")
     suspend fun setDrillSkills(drillId: Long, category: DrillCategory, otherSkills: Set<DrillCategory>)
 }
+
+@Dao
+interface TacticDao {
+    @Transaction
+    @Query("SELECT * FROM tactic_play ORDER BY updatedAt DESC, id DESC")
+    fun observeAll(): Flow<List<PlayWithFrames>>
+
+    @Transaction
+    @Query("SELECT * FROM tactic_play WHERE id = :id")
+    suspend fun get(id: Long): PlayWithFrames?
+
+    @Insert
+    suspend fun insertPlay(play: TacticPlayEntity): Long
+
+    @Update
+    suspend fun updatePlay(play: TacticPlayEntity)
+
+    @Query("DELETE FROM tactic_frame WHERE playId = :playId")
+    suspend fun deleteFrames(playId: Long)
+
+    @Insert
+    suspend fun insertFrames(frames: List<TacticFrameEntity>)
+
+    @Query("DELETE FROM tactic_play WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    /** Writes the play and replaces all its frames in one transaction. Returns the play's id. */
+    @Transaction
+    suspend fun save(play: TacticPlayEntity, frames: (playId: Long) -> List<TacticFrameEntity>): Long {
+        val id = if (play.id == 0L) insertPlay(play) else play.id.also { updatePlay(play) }
+        deleteFrames(id)
+        insertFrames(frames(id))
+        return id
+    }
+}

@@ -1,5 +1,6 @@
 package com.vyvyan.badminton.ui.theme
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 
 // Generated from the calendar.jpg palette with Material Color Utilities:
@@ -90,3 +91,30 @@ val lightActivityLevels = listOf(Color(0xFFCDA94E), Color(0xFFB98D28), Color(0xF
 val darkChartSeries = listOf(Color(0xFFE8623E), Color(0xFF00A0BA), Color(0xFFBD8A10))
 val darkChartOther = Color(0xFF868C96)
 val darkActivityLevels = listOf(Color(0xFF6E5520), Color(0xFF957227), Color(0xFFBC8F2B), Color(0xFFE8B13A))
+
+/**
+ * The tactics board. A dark court in both themes, so the white lines and the coloured dots read the same way. Dots
+ * also carry a letter, so the two teams don't rely on colour alone.
+ */
+@Immutable
+data class BoardColors(
+    val court: Color,
+    val surround: Color,
+    val line: Color,
+    val ourTeam: Color,
+    val opponents: Color,
+    val onPlayer: Color,
+    val shuttle: Color,
+    val shot: Color,
+)
+
+val TacticBoardColors = BoardColors(
+    court = Color(0xFF1E3A34),
+    surround = Color(0xFF14231F),
+    line = Color(0xFFE8EEEC),
+    ourTeam = Color(0xFFF0653F),
+    opponents = Color(0xFF6CC0CC),
+    onPlayer = Ink,
+    shuttle = Color.White,
+    shot = Color(0xFFF6BE46),
+)

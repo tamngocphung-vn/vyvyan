@@ -33,6 +33,9 @@ import com.vyvyan.badminton.ui.drills.DrillsRoute
 import com.vyvyan.badminton.ui.profile.ProfileRoute
 import com.vyvyan.badminton.ui.profile.ProfileViewModel
 import com.vyvyan.badminton.ui.settings.SettingsRoute
+import com.vyvyan.badminton.ui.tactics.TacticBoardRoute
+import com.vyvyan.badminton.ui.tactics.TacticBoardViewModel
+import com.vyvyan.badminton.ui.tactics.TacticsRoute
 import com.vyvyan.badminton.ui.technique.TechniqueRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorRoute
 import com.vyvyan.badminton.ui.trainees.TraineeEditorViewModel
@@ -42,7 +45,7 @@ import java.time.LocalDate
 /**
  * App shell: bottom navigation plus the screen for the selected tab. Each screen draws its own
  * top bar (which handles the status bar inset), so this Scaffold adds no window insets of its own.
- * The bottom bar shows only on the three tabs, not on detail screens like the drill editor.
+ * The bottom bar shows only on the tabs, not on detail screens like the drill editor.
  */
 @Composable
 fun VyvyanApp() {
@@ -134,6 +137,15 @@ fun VyvyanApp() {
             ) {
                 ClipRoute(onBack = { navController.popBackStackFrom(CLIP_ROUTE) })
             }
+            composable(TopLevelDestination.Tactics.route) {
+                TacticsRoute(onOpenPlay = { navController.navigate(tacticBoardRoute(it)) })
+            }
+            composable(
+                route = TACTIC_BOARD_ROUTE,
+                arguments = listOf(navArgument(TacticBoardViewModel.PLAY_ID_ARG) { type = NavType.LongType; defaultValue = 0L }),
+            ) {
+                TacticBoardRoute(onClose = { navController.popBackStackFrom(TACTIC_BOARD_ROUTE) })
+            }
             composable(
                 route = TRAINEE_EDITOR_ROUTE,
                 arguments = listOf(navArgument(TraineeEditorViewModel.TRAINEE_ID_ARG) { type = NavType.LongType; defaultValue = 0L }),
@@ -161,6 +173,10 @@ private fun profileRoute(traineeId: Long) = "trainee/$traineeId"
 private const val CLIP_ROUTE = "clip/{${ClipViewModel.CLIP_ID_ARG}}"
 
 private fun clipRoute(clipId: Long) = "clip/$clipId"
+
+private const val TACTIC_BOARD_ROUTE = "tactics/board?${TacticBoardViewModel.PLAY_ID_ARG}={${TacticBoardViewModel.PLAY_ID_ARG}}"
+
+private fun tacticBoardRoute(playId: Long) = "tactics/board?${TacticBoardViewModel.PLAY_ID_ARG}=$playId"
 
 private const val TRAINEE_EDITOR_ROUTE ="trainees/edit?${TraineeEditorViewModel.TRAINEE_ID_ARG}={${TraineeEditorViewModel.TRAINEE_ID_ARG}}"
 

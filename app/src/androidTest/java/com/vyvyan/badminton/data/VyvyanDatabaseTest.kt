@@ -26,6 +26,13 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import com.vyvyan.badminton.data.repository.RoomTacticRepository
+import com.vyvyan.badminton.domain.Formation
+import com.vyvyan.badminton.domain.model.ArrowKind
+import com.vyvyan.badminton.domain.model.CourtArrow
+import com.vyvyan.badminton.domain.model.CourtPoint
+import com.vyvyan.badminton.domain.model.TacticMode
+import com.vyvyan.badminton.domain.model.TacticPlay
 import org.junit.runner.RunWith
 import java.time.Clock
 import java.time.Instant
@@ -284,5 +291,28 @@ class VyvyanDatabaseTest {
         assertEquals(setOf(DrillCategory.Clear), untagged?.skills)
         assertNull(untagged?.level)
         assertTrue(untagged?.formats.orEmpty().isEmpty())
+    }
+
+    @Test
+    fun aPlayKeepsItsFramesInOrderAndSavingReplacesThem() = runTest {
+        val tactics = RoomTacticRepository(db.tacticDao(), clock)
+        val serve = Formation.DoublesServe.frame().copy(
+            arrows = listOf(CourtArrow(CourtPoint(0.56f, 0.68f), CourtPoint(0.5f, 0.6f), ArrowKind.Move)),
+            caption = "Serve short",
+        )
+        val attack = Formation.DoublesAttack.frame()
+        val id = tactics.save(TacticPlay(0, "Serve press", TacticMode.Doubles, listOf(serve, attack), Instant.EPOCH))
+
+        val loaded = tactics.get(id)
+        assertEquals(listOf(serve, attack), loaded?.frames)
+        assertEquals(Instant.now(clock), loaded?.updatedAt)
+
+        tactics.save(TacticPlay(id, "Serve press", TacticMode.Doubles, listOf(attack), Instant.EPOCH))
+        assertEquals(listOf(attack), tactics.get(id)?.frames)
+        assertEquals(1, tactics.observeAll().first().size)
+
+        tactics.delete(id)
+        assertNull(tactics.get(id))
+        db.query("SELECT COUNT(*) FROM tactic_frame", null).use { c -> c.moveToNext(); assertEquals(0, c.getInt(0)) }
     }
 }

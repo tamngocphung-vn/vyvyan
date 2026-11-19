@@ -98,6 +98,8 @@ data class VyvyanExtraColors(
     val chartOther: Color,
     /** Trained days on the year grid, from a short session to a long one. */
     val activityLevels: List<Color>,
+    /** The tactics board, the same in both themes: a dark court like a scoreboard. */
+    val board: BoardColors = TacticBoardColors,
 )
 
 private val LightExtraColors = VyvyanExtraColors(

@@ -224,9 +224,6 @@
     <string name="clip_delete">Delete clip</string>
     <string name="clip_delete_title">Delete this clip?</string>
     <string name="clip_delete_body">The video is removed from the app. The original on your phone, if you still have it, isn\'t touched.</string>
-    <string name="clip_offset_at_hit">At the hit</string>
-    <string name="clip_offset_before">%1$s before the hit</string>
-    <string name="clip_offset_after">%1$s after the hit</string>
 
     <!-- Calendar -->
     <string name="calendar_previous_month">Previous month</string>
@@ -320,4 +317,54 @@
     <string name="sticker_capsakid" translatable="false">Capsakid</string>
     <string name="sticker_totodile" translatable="false">Totodile</string>
     <string name="sticker_sprigatito" translatable="false">Sprigatito</string>
+
+    <!-- Tactics tab -->
+    <string name="nav_tactics">Tactics</string>
+    <string name="tactics_empty_title">No plays yet</string>
+    <string name="tactics_empty_body">Make a play to show trainees where to stand and how to move.</string>
+    <string name="tactics_new_play">New play</string>
+    <string name="tactics_singles">Singles</string>
+    <string name="tactics_doubles">Doubles</string>
+    <string name="tactics_formation">Formation</string>
+    <string name="tactics_formation_serve">Serve and receive</string>
+    <string name="tactics_formation_attack">Attack: front and back</string>
+    <string name="tactics_formation_defence">Defence: side by side</string>
+    <string name="tactics_formation_base">Base position</string>
+    <string name="tactics_reset">Reset to formation</string>
+    <string name="tactics_tool_move">Move</string>
+    <string name="tactics_tool_run">Run</string>
+    <string name="tactics_tool_shot">Shot</string>
+    <string name="tactics_hint_move">Drag a player or the shuttle.</string>
+    <string name="tactics_hint_run">Draw where a player runs.</string>
+    <string name="tactics_hint_shot">Draw where the shuttle goes.</string>
+    <string name="tactics_remove_arrow">Remove last arrow</string>
+    <string name="tactics_caption">Note for this frame (optional)</string>
+    <string name="tactics_frame">Frame %1$d</string>
+    <string name="tactics_add_frame">Add frame</string>
+    <string name="tactics_delete_frame">Delete this frame</string>
+    <string name="tactics_play">Play</string>
+    <string name="tactics_stop">Stop</string>
+    <string name="tactics_rename">Rename</string>
+    <string name="tactics_name_title">Name this play</string>
+    <string name="tactics_name_label">Name</string>
+    <string name="tactics_delete">Delete play</string>
+    <string name="tactics_delete_title">Delete this play?</string>
+    <string name="tactics_delete_body">All its frames are deleted too.</string>
+    <string name="tactics_discard_title">Discard changes?</string>
+    <string name="tactics_discard_body">Changes since the last save will be lost.</string>
+    <string name="tactics_discard">Discard</string>
+    <string name="tactics_keep_editing">Keep editing</string>
+    <string name="tactics_mode_title">Switch to %1$s?</string>
+    <string name="tactics_mode_body">This play\'s frames are replaced by one starting frame.</string>
+    <string name="tactics_mode_switch">Switch</string>
+    <plurals name="tactics_court_description">
+        <item quantity="one">Court with %1$d player and the shuttle</item>
+        <item quantity="other">Court with %1$d players and the shuttle</item>
+    </plurals>
+    <string name="tactics_our_team">Our team</string>
+    <string name="tactics_opponents">Opponents</string>
+    <plurals name="tactics_frames">
+        <item quantity="one">%1$d frame</item>
+        <item quantity="other">%1$d frames</item>
+    </plurals>
 </resources>

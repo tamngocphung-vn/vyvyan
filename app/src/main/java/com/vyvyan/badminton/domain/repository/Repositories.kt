@@ -9,6 +9,7 @@ import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.RecordDrill
+import com.vyvyan.badminton.domain.model.TacticPlay
 import com.vyvyan.badminton.domain.model.Trainee
 import com.vyvyan.badminton.domain.model.TrainingRecord
 import kotlinx.coroutines.flow.Flow
@@ -34,6 +35,17 @@ interface ClipRepository {
     suspend fun setShot(id: Long, shot: ClipShot)
 
     /** Also deletes the video file. */
+    suspend fun delete(id: Long)
+}
+
+/** Saved plays on the Tactics tab. */
+interface TacticRepository {
+    /** Most recently saved first. */
+    fun observeAll(): Flow<List<TacticPlay>>
+    suspend fun get(id: Long): TacticPlay?
+
+    /** Inserts when [TacticPlay.id] is 0, otherwise replaces the play and all its frames. Returns the id. */
+    suspend fun save(play: TacticPlay): Long
     suspend fun delete(id: Long)
 }
 

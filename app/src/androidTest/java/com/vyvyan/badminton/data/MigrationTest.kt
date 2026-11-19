@@ -236,6 +236,26 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate8To9AddsEmptyTacticsAndKeepsHistory() {
+        helper.createDatabase(DB, 8).apply {
+            execSQL("INSERT INTO trainee (id, name, level, dominantHand, avatarKey, createdAt) VALUES (1, 'Vivian', 'Beginner', 'Right', 'eevee', 5)")
+            execSQL("INSERT INTO training_record (id, traineeId, date, completedAt) VALUES (1, 1, 20400, 0)")
+            execSQL("INSERT INTO training_record_drill (id, recordId, position, drillName, category, durationMin, otherSkills, drillId) VALUES (1, 1, 0, 'Clear', 'Clear', 15, '', 2)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 9, true)
+
+        db.query("SELECT COUNT(*) FROM tactic_play").use { c -> c.moveToNext(); assertEquals(0, c.getInt(0)) }
+        db.query("SELECT drillName, durationMin, drillId FROM training_record_drill").use { c ->
+            c.moveToNext()
+            assertEquals("Clear", c.getString(0))
+            assertEquals(15, c.getInt(1))
+            assertEquals(2L, c.getLong(2))
+        }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -12,6 +12,7 @@ import com.vyvyan.badminton.domain.model.DrillCategory
 import com.vyvyan.badminton.domain.model.DrillFormat
 import com.vyvyan.badminton.domain.model.Hand
 import com.vyvyan.badminton.domain.model.Level
+import com.vyvyan.badminton.domain.model.TacticMode
 import java.time.Instant
 import java.time.LocalDate
 
@@ -167,4 +168,42 @@ data class RecordWithDrills(
     @Embedded val record: TrainingRecordEntity,
     @Relation(parentColumn = "id", entityColumn = "recordId")
     val drills: List<TrainingRecordDrillEntity>,
+)
+
+/** A saved tactic on the Tactics tab (DB version 9). Its frames are in [TacticFrameEntity]. */
+@Entity(tableName = "tactic_play")
+data class TacticPlayEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val mode: TacticMode,
+    val updatedAt: Instant,
+)
+
+/** One frame of a play. The dots and arrows are stored as text by [TacticCodec]. */
+@Entity(
+    tableName = "tactic_frame",
+    foreignKeys = [
+        ForeignKey(
+            entity = TacticPlayEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["playId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("playId")],
+)
+data class TacticFrameEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val playId: Long,
+    val position: Int,
+    val players: String,
+    val shuttle: String,
+    val arrows: String,
+    val caption: String,
+)
+
+data class PlayWithFrames(
+    @Embedded val play: TacticPlayEntity,
+    @Relation(parentColumn = "id", entityColumn = "playId")
+    val frames: List<TacticFrameEntity>,
 )

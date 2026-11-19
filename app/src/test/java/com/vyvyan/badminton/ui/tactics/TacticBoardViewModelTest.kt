@@ -1,0 +1,228 @@
+package com.vyvyan.badminton.ui.tactics
+
+import androidx.lifecycle.SavedStateHandle
+import com.vyvyan.badminton.domain.Formation
+import com.vyvyan.badminton.domain.model.ArrowKind
+import com.vyvyan.badminton.domain.model.CourtPoint
+import com.vyvyan.badminton.domain.model.TacticMode
+import com.vyvyan.badminton.domain.model.TacticPlay
+import com.vyvyan.badminton.testing.FakeTacticRepository
+import com.vyvyan.badminton.testing.MainDispatcherRule
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import java.time.Instant
+
+class TacticBoardViewModelTest {
+
+    @get:Rule val mainDispatcherRule = MainDispatcherRule()
+
+    private val attack = Formation.DoublesAttack.frame()
+    private val saved = TacticPlay(7, "Clear → attack", TacticMode.Doubles, listOf(attack, Formation.DoublesDefence.frame()), Instant.EPOCH)
+
+    private fun viewModel(repository: FakeTacticRepository, playId: Long = 0) =
+        TacticBoardViewModel(SavedStateHandle(mapOf(TacticBoardViewModel.PLAY_ID_ARG to playId)), repository)
+
+    @Test
+    fun aNewPlayStartsInDoublesAtTheServe() {
+        val state = viewModel(FakeTacticRepository()).uiState.value
+        assertTrue(state.isNew)
+        assertEquals(TacticMode.Doubles, state.draft.mode)
+        assertEquals(listOf(Formation.DoublesServe.frame()), state.draft.frames)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
+    fun aSavedPlayOpensWithItsFrames() {
+        val state = viewModel(FakeTacticRepository(listOf(saved)), 7).uiState.value
+        assertFalse(state.isLoading)
+        assertEquals(saved.frames, state.draft.frames)
+        assertEquals("Clear → attack", state.draft.name)
+    }
+
+    @Test
+    fun aMissingPlayCloses() {
+        assertTrue(viewModel(FakeTacticRepository(), 99).uiState.value.isDone)
+    }
+
+    @Test
+    fun movingADotChangesOnlyThatFrame() {
+        val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
+        vm.selectFrame(1)
+        vm.movePlayer(0, CourtPoint(0.1f, 0.9f))
+
+        val state = vm.uiState.value
+        assertEquals(CourtPoint(0.1f, 0.9f), state.draft.frames[1].players[0])
+        assertEquals(attack, state.draft.frames[0])
+        assertTrue(state.hasChanges)
+    }
+
+    @Test
+    fun movingBackToTheSavedSpotIsNoChange() {
+        val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
+        val original = attack.shuttle
+        vm.moveShuttle(CourtPoint(0.2f, 0.2f))
+        vm.moveShuttle(original)
+        assertFalse(vm.uiState.value.hasChanges)
+    }
+
+    @Test
+    fun arrowsFollowTheSelectedTool() {
+        val vm = viewModel(FakeTacticRepository())
+        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.5f, 0.6f)) // the move tool draws nothing
+        vm.selectTool(BoardTool.ShotArrow)
+        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.5f, 0.2f))
+        vm.selectTool(BoardTool.MoveArrow)
+        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.3f, 0.7f))
+
+        assertEquals(listOf(ArrowKind.Shot, ArrowKind.Move), vm.uiState.value.frame.arrows.map { it.kind })
+        vm.removeLastArrow()
+        assertEquals(listOf(ArrowKind.Shot), vm.uiState.value.frame.arrows.map { it.kind })
+    }
+
+    @Test
+    fun aNewFrameGoesAfterTheSelectedOneAndStartsWhereItsArrowsLead() {
+        val vm = viewModel(FakeTacticRepository())
+        val start = vm.uiState.value.frame.players[0]
+        vm.selectTool(BoardTool.MoveArrow)
+        vm.addArrow(start, CourtPoint(0.3f, 0.9f))
+        vm.addFrame()
+
+        val state = vm.uiState.value
+        assertEquals(2, state.draft.frames.size)
+        assertEquals(1, state.frameIndex)
+        assertEquals(CourtPoint(0.3f, 0.9f), state.frame.players[0])
+        assertTrue(state.frame.arrows.isEmpty())
+    }
+
+    @Test
+    fun deletingAFrameSelectsTheOneBefore() {
+        val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
+        vm.selectFrame(1)
+        vm.deleteFrame()
+        assertEquals(listOf(attack), vm.uiState.value.draft.frames)
+        assertEquals(0, vm.uiState.value.frameIndex)
+        vm.deleteFrame() // the last frame stays
+        assertEquals(1, vm.uiState.value.draft.frames.size)
+    }
+
+    @Test
+    fun aFormationSetsTheDotsAndKeepsTheNote() {
+        val vm = viewModel(FakeTacticRepository())
+        vm.setCaption("They lift")
+        vm.selectTool(BoardTool.ShotArrow)
+        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.5f, 0.2f))
+        vm.applyFormation(Formation.DoublesDefence)
+
+        val frame = vm.uiState.value.frame
+        assertEquals(Formation.DoublesDefence.frame().players, frame.players)
+        assertTrue(frame.arrows.isEmpty())
+        assertEquals("They lift", frame.caption)
+
+        vm.movePlayer(0, CourtPoint(0.1f, 0.1f))
+        vm.resetFrame()
+        assertEquals(Formation.DoublesDefence.frame().players, vm.uiState.value.frame.players)
+    }
+
+    @Test
+    fun aSinglesFormationDoesNothingInDoubles() {
+        val vm = viewModel(FakeTacticRepository())
+        vm.applyFormation(Formation.SinglesBase)
+        assertEquals(4, vm.uiState.value.frame.players.size)
+    }
+
+    @Test
+    fun switchingModeWithOneFrameIsImmediate() {
+        val vm = viewModel(FakeTacticRepository())
+        vm.switchMode(TacticMode.Singles)
+        val state = vm.uiState.value
+        assertEquals(TacticMode.Singles, state.draft.mode)
+        assertEquals(2, state.frame.players.size)
+        assertNull(state.modeToConfirm)
+    }
+
+    @Test
+    fun switchingModeWithSeveralFramesAsksFirst() {
+        val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
+        vm.switchMode(TacticMode.Singles)
+        assertEquals(TacticMode.Singles, vm.uiState.value.modeToConfirm)
+        assertEquals(TacticMode.Doubles, vm.uiState.value.draft.mode)
+
+        vm.cancelMode()
+        assertEquals(2, vm.uiState.value.draft.frames.size)
+
+        vm.switchMode(TacticMode.Singles)
+        vm.confirmMode(TacticMode.Singles)
+        assertEquals(listOf(Formation.SinglesServe.frame()), vm.uiState.value.draft.frames)
+    }
+
+    @Test
+    fun aNewPlayAsksForANameBeforeSaving() {
+        val repository = FakeTacticRepository()
+        val vm = viewModel(repository)
+        vm.save()
+        assertTrue(vm.uiState.value.isNaming)
+        assertTrue(repository.plays.value.isEmpty())
+
+        vm.rename("  Serve press  ")
+
+        val play = repository.plays.value.single()
+        assertEquals("Serve press", play.name)
+        assertFalse(vm.uiState.value.isNew)
+        assertFalse(vm.uiState.value.hasChanges)
+    }
+
+    @Test
+    fun savingAgainUpdatesTheSamePlay() {
+        val repository = FakeTacticRepository()
+        val vm = viewModel(repository)
+        vm.save()
+        vm.rename("Serve press")
+        vm.addFrame()
+        vm.save()
+
+        val play = repository.plays.value.single()
+        assertEquals(2, play.frames.size)
+    }
+
+    @Test
+    fun renamingDoesNotSave() {
+        val repository = FakeTacticRepository(listOf(saved))
+        val vm = viewModel(repository, 7)
+        vm.startRename()
+        vm.rename("Clear, then attack")
+        assertEquals("Clear → attack", repository.plays.value.single().name)
+        assertTrue(vm.uiState.value.hasChanges)
+    }
+
+    @Test
+    fun playingNeedsTwoFramesAndEndsOnTheGivenFrame() {
+        val single = viewModel(FakeTacticRepository())
+        single.play()
+        assertFalse(single.uiState.value.isPlaying)
+
+        val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
+        vm.selectFrame(1)
+        vm.play()
+        assertTrue(vm.uiState.value.isPlaying)
+        assertEquals(0, vm.uiState.value.frameIndex)
+        vm.selectFrame(1) // ignored while playing
+        assertEquals(0, vm.uiState.value.frameIndex)
+
+        vm.stopPlaying(1)
+        assertFalse(vm.uiState.value.isPlaying)
+        assertEquals(1, vm.uiState.value.frameIndex)
+    }
+
+    @Test
+    fun deletingClosesTheBoard() {
+        val repository = FakeTacticRepository(listOf(saved))
+        val vm = viewModel(repository, 7)
+        vm.delete()
+        assertTrue(repository.plays.value.isEmpty())
+        assertTrue(vm.uiState.value.isDone)
+    }
+}

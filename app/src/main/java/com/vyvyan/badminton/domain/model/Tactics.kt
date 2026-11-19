@@ -28,6 +28,7 @@ data class TacticFrame(
     val players: List<CourtPoint>,
     val shuttle: CourtPoint,
     val arrows: List<CourtArrow> = emptyList(),
+    /** No longer shown or edited (user, 2026-11-19: the coach explains out loud). Kept so no migration is needed. */
     val caption: String = "",
 )
 

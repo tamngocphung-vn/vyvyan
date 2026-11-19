@@ -285,7 +285,6 @@
     <string name="tactics_hint_arrow">Vẽ từ người chơi (chạy) hoặc quả cầu (cú đánh).</string>
     <string name="tactics_hint_move">Kéo người chơi hoặc quả cầu.</string>
     <string name="tactics_remove_arrow">Xoá mũi tên vừa vẽ</string>
-    <string name="tactics_caption">Ghi chú cho khung này (không bắt buộc)</string>
     <string name="tactics_frame">Khung %1$d</string>
     <string name="tactics_add_frame">Thêm khung</string>
     <string name="tactics_delete_frame">Xoá khung này</string>

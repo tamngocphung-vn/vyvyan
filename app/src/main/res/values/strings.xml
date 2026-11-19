@@ -336,7 +336,6 @@
     <string name="tactics_hint_arrow">Draw from a player (run) or the shuttle (shot).</string>
     <string name="tactics_hint_move">Drag a player or the shuttle.</string>
     <string name="tactics_remove_arrow">Remove last arrow</string>
-    <string name="tactics_caption">Note for this frame (optional)</string>
     <string name="tactics_frame">Frame %1$d</string>
     <string name="tactics_add_frame">Add frame</string>
     <string name="tactics_delete_frame">Delete this frame</string>

@@ -180,7 +180,8 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
     arrows stay until undone and move nothing. Undo removes the frame's last arrow.
   - **Formations** (`domain/TacticBoard.kt`): Serve and receive, Attack (front and back), Defence (side by side), and
     for singles Serve and receive and Base position. Reset puts the frame back to the last formation chosen.
-  - **Frames**: a play is a list of frames, each with an optional note. "+" adds a frame after the selected one, starting
+  - **Frames**: a play is a list of frames. (Each frame had an optional note until 2026-11-19; the user removed it to
+    save space, since they explain out loud. The `caption` column stays, unused.) "+" adds a frame after the selected one, starting
     where its arrows lead (`continued()`). **Play** holds each frame for 0.9 s with its arrows, then moves to the
     next over 1.5 s with the arrows hidden: the shuttle flies first and fast, and the players start a moment later
     (user, 2026-11-19: like a rally, players react after the hit; `playedTowards()`). Play starts from the frame shown, so
@@ -189,7 +190,7 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
     frame. Changes stay on the board until Save. A new play asks for its name on the first save. Closing with unsaved
     changes asks Discard / Keep editing.
   - **Focus** (user, 2026-11-19, for talking a play through): a full-screen icon in the top bar hides the top bar and
-    every control. What's left is the court as large as it fits, the frame's note, and one strip: leave focus, previous
+    every control. What's left is the court as large as it fits and one strip: leave focus, previous
     and next frame, "Frame 2 of 3", Play. Dragging dots still works there (move tool) and counts as an edit to save.
     Back leaves focus first. Saved plays still open in the full editor, because the coach edits more than shows.
 

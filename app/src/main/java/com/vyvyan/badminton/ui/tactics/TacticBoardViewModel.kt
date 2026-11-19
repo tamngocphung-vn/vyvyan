@@ -117,13 +117,11 @@ class TacticBoardViewModel @Inject constructor(
 
     fun removeLastArrow() = editFrame { it.copy(arrows = it.arrows.dropLast(1)) }
 
-    fun setCaption(caption: String) = editFrame { it.copy(caption = caption) }
-
     /** Sets the dots of this frame; its arrows go, because they pointed from the old spots. */
     fun applyFormation(formation: Formation) {
         if (formation.mode != _uiState.value.draft.mode) return
         _uiState.update { it.copy(formation = formation) }
-        editFrame { formation.frame().copy(caption = it.caption) }
+        editFrame { formation.frame() }
     }
 
     fun resetFrame() = applyFormation(_uiState.value.formation)

@@ -117,9 +117,8 @@ class TacticBoardViewModelTest {
     }
 
     @Test
-    fun aFormationSetsTheDotsAndKeepsTheNote() {
+    fun aFormationSetsTheDots() {
         val vm = viewModel(FakeTacticRepository())
-        vm.setCaption("They lift")
         vm.selectTool(BoardTool.Arrow)
         vm.addArrow(vm.uiState.value.frame.shuttle, CourtPoint(0.5f, 0.2f), ArrowKind.Shot)
         vm.applyFormation(Formation.DoublesDefence)
@@ -127,7 +126,6 @@ class TacticBoardViewModelTest {
         val frame = vm.uiState.value.frame
         assertEquals(Formation.DoublesDefence.frame().players, frame.players)
         assertTrue(frame.arrows.isEmpty())
-        assertEquals("They lift", frame.caption)
 
         vm.movePlayer(0, CourtPoint(0.1f, 0.1f))
         vm.resetFrame()

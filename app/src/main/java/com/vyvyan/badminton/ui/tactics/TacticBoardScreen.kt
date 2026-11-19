@@ -98,7 +98,6 @@ fun TacticBoardRoute(onClose: () -> Unit, viewModel: TacticBoardViewModel = hilt
             onSelectFrame = viewModel::selectFrame,
             onAddFrame = viewModel::addFrame,
             onDeleteFrame = viewModel::deleteFrame,
-            onCaptionChange = viewModel::setCaption,
             onPlay = viewModel::play,
             onSetFocused = viewModel::setFocused,
             onStopPlaying = viewModel::stopPlaying,
@@ -126,7 +125,6 @@ data class TacticBoardActions(
     val onSelectFrame: (Int) -> Unit = {},
     val onAddFrame: () -> Unit = {},
     val onDeleteFrame: () -> Unit = {},
-    val onCaptionChange: (String) -> Unit = {},
     val onPlay: () -> Unit = {},
     val onSetFocused: (Boolean) -> Unit = {},
     /** Playing ended or was stopped on this frame. */
@@ -227,7 +225,6 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
                     ) {
                         ModeRow(uiState, actions)
                         ToolRow(uiState, actions)
-                        CaptionField(uiState, board, actions)
                         FrameRow(uiState, board, actions)
                     }
                 }
@@ -236,7 +233,6 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
                     ModeRow(uiState, actions)
                     Court(uiState, board, actions, Modifier.weight(1f).fillMaxWidth())
                     ToolRow(uiState, actions)
-                    CaptionField(uiState, board, actions)
                     FrameRow(uiState, board, actions)
                 }
             }
@@ -399,18 +395,6 @@ private fun ToolRow(uiState: TacticBoardUiState, actions: TacticBoardActions) {
 }
 
 @Composable
-private fun CaptionField(uiState: TacticBoardUiState, board: BoardView, actions: TacticBoardActions) {
-    OutlinedTextField(
-        value = board.frame.caption,
-        onValueChange = actions.onCaptionChange,
-        readOnly = uiState.isPlaying,
-        singleLine = true,
-        label = { Text(stringResource(R.string.tactics_caption)) },
-        modifier = Modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
 private fun FrameRow(uiState: TacticBoardUiState, board: BoardView, actions: TacticBoardActions) {
     val frames = uiState.draft.frames
     val listState = rememberLazyListState()
@@ -482,9 +466,6 @@ private fun FocusBoard(uiState: TacticBoardUiState, board: BoardView, actions: T
                 onMoveShuttle = actions.onMoveShuttle,
                 modifier = Modifier.weight(1f).fillMaxWidth(),
             )
-            board.frame.caption.takeIf { it.isNotBlank() }?.let { caption ->
-                Text(caption, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 8.dp))
-            }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { actions.onSetFocused(false) }) {
                     Icon(painterResource(R.drawable.ic_focus_exit), contentDescription = stringResource(R.string.tactics_exit_focus))
@@ -543,7 +524,7 @@ private val BoardTool.hintRes: Int
 @PreviewLightDark
 @Composable
 private fun TacticBoardPreview() {
-    val first = Formation.DoublesAttack.frame().copy(arrows = sampleArrows(), caption = "They clear: A smashes, B covers the net")
+    val first = Formation.DoublesAttack.frame().copy(arrows = sampleArrows())
     VyvyanTheme {
         TacticBoardScreen(
             uiState = TacticBoardUiState(

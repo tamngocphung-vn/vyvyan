@@ -332,11 +332,9 @@
     <string name="tactics_formation_base">Base position</string>
     <string name="tactics_reset">Reset to formation</string>
     <string name="tactics_tool_move">Move</string>
-    <string name="tactics_tool_run">Run</string>
-    <string name="tactics_tool_shot">Shot</string>
+    <string name="tactics_tool_arrow">Arrow</string>
+    <string name="tactics_hint_arrow">Draw from a player to show a run, or from the shuttle to show a shot.</string>
     <string name="tactics_hint_move">Drag a player or the shuttle.</string>
-    <string name="tactics_hint_run">Draw where a player runs.</string>
-    <string name="tactics_hint_shot">Draw where the shuttle goes.</string>
     <string name="tactics_remove_arrow">Remove last arrow</string>
     <string name="tactics_caption">Note for this frame (optional)</string>
     <string name="tactics_frame">Frame %1$d</string>

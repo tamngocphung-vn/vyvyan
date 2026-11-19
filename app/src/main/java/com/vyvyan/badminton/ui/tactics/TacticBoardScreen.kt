@@ -68,6 +68,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vyvyan.badminton.R
 import com.vyvyan.badminton.domain.Formation
+import com.vyvyan.badminton.domain.model.ArrowKind
 import com.vyvyan.badminton.domain.model.CourtPoint
 import com.vyvyan.badminton.domain.model.TacticFrame
 import com.vyvyan.badminton.domain.model.TacticMode
@@ -114,7 +115,7 @@ fun TacticBoardRoute(onClose: () -> Unit, viewModel: TacticBoardViewModel = hilt
 data class TacticBoardActions(
     val onMovePlayer: (Int, CourtPoint) -> Unit = { _, _ -> },
     val onMoveShuttle: (CourtPoint) -> Unit = {},
-    val onAddArrow: (CourtPoint, CourtPoint) -> Unit = { _, _ -> },
+    val onAddArrow: (CourtPoint, CourtPoint, ArrowKind) -> Unit = { _, _, _ -> },
     val onRemoveLastArrow: () -> Unit = {},
     val onSelectTool: (BoardTool) -> Unit = {},
     val onApplyFormation: (Formation) -> Unit = {},
@@ -529,15 +530,13 @@ private fun NameDialog(current: String, onRename: (String) -> Unit, onCancel: ()
 private val BoardTool.labelRes: Int
     get() = when (this) {
         BoardTool.Move -> R.string.tactics_tool_move
-        BoardTool.MoveArrow -> R.string.tactics_tool_run
-        BoardTool.ShotArrow -> R.string.tactics_tool_shot
+        BoardTool.Arrow -> R.string.tactics_tool_arrow
     }
 
 private val BoardTool.hintRes: Int
     get() = when (this) {
         BoardTool.Move -> R.string.tactics_hint_move
-        BoardTool.MoveArrow -> R.string.tactics_hint_run
-        BoardTool.ShotArrow -> R.string.tactics_hint_shot
+        BoardTool.Arrow -> R.string.tactics_hint_arrow
     }
 
 @PreviewLightDark

@@ -1,6 +1,7 @@
 package com.vyvyan.badminton.domain
 
 import com.vyvyan.badminton.domain.model.ArrowKind
+import com.vyvyan.badminton.domain.model.CourtArrow
 import com.vyvyan.badminton.domain.model.CourtPoint
 import com.vyvyan.badminton.domain.model.TacticFrame
 import com.vyvyan.badminton.domain.model.TacticMode
@@ -90,6 +91,20 @@ fun TacticFrame.continued(): TacticFrame {
         }
     }
     return TacticFrame(players = players, shuttle = shuttle)
+}
+
+/**
+ * Adds [arrow], replacing the arrow that already starts on the same dot, so each dot has one place to go. Arrows
+ * that start on no dot (from before arrows had to) are left alone.
+ */
+fun TacticFrame.withArrow(arrow: CourtArrow): TacticFrame {
+    fun dotOf(a: CourtArrow): Int? = when (a.kind) {
+        ArrowKind.Shot -> if (shuttle.distanceTo(a.from) <= ARROW_SNAP) -1 else null
+        ArrowKind.Move -> players.indexOfClosest(a.from).takeIf { it >= 0 }
+    }
+    val dot = dotOf(arrow)
+    val kept = if (dot == null) arrows else arrows.filterNot { dotOf(it) == dot }
+    return copy(arrows = kept + arrow)
 }
 
 /** An arrow drawn this close to a dot (in court widths) starts on it. */

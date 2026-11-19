@@ -281,11 +281,9 @@
     <string name="tactics_formation_base">Vị trí trung tâm</string>
     <string name="tactics_reset">Đặt lại theo đội hình</string>
     <string name="tactics_tool_move">Kéo</string>
-    <string name="tactics_tool_run">Chạy</string>
-    <string name="tactics_tool_shot">Cầu</string>
+    <string name="tactics_tool_arrow">Mũi tên</string>
+    <string name="tactics_hint_arrow">Vẽ từ người chơi để chỉ đường chạy, hoặc từ quả cầu để chỉ đường cầu.</string>
     <string name="tactics_hint_move">Kéo người chơi hoặc quả cầu.</string>
-    <string name="tactics_hint_run">Vẽ đường người chơi chạy.</string>
-    <string name="tactics_hint_shot">Vẽ đường bay của cầu.</string>
     <string name="tactics_remove_arrow">Xoá mũi tên vừa vẽ</string>
     <string name="tactics_caption">Ghi chú cho khung này (không bắt buộc)</string>
     <string name="tactics_frame">Khung %1$d</string>

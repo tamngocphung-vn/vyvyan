@@ -70,25 +70,32 @@ class TacticBoardViewModelTest {
     }
 
     @Test
-    fun arrowsFollowTheSelectedTool() {
+    fun eachDotKeepsOneArrow() {
         val vm = viewModel(FakeTacticRepository())
-        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.5f, 0.6f)) // the move tool draws nothing
-        vm.selectTool(BoardTool.ShotArrow)
-        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.5f, 0.2f))
-        vm.selectTool(BoardTool.MoveArrow)
-        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.3f, 0.7f))
+        val frame = vm.uiState.value.frame
+        val a = frame.players[0]
+        vm.addArrow(a, CourtPoint(0.5f, 0.6f), ArrowKind.Move) // the move tool draws nothing
+        assertTrue(vm.uiState.value.frame.arrows.isEmpty())
 
-        assertEquals(listOf(ArrowKind.Shot, ArrowKind.Move), vm.uiState.value.frame.arrows.map { it.kind })
+        vm.selectTool(BoardTool.Arrow)
+        vm.addArrow(frame.shuttle, CourtPoint(0.5f, 0.2f), ArrowKind.Shot)
+        vm.addArrow(a, CourtPoint(0.3f, 0.7f), ArrowKind.Move)
+        vm.addArrow(a, CourtPoint(0.7f, 0.9f), ArrowKind.Move) // replaces A's first run
+        vm.addArrow(frame.players[1], CourtPoint(0.2f, 0.9f), ArrowKind.Move)
+
+        val arrows = vm.uiState.value.frame.arrows
+        assertEquals(listOf(ArrowKind.Shot, ArrowKind.Move, ArrowKind.Move), arrows.map { it.kind })
+        assertEquals(CourtPoint(0.7f, 0.9f), arrows[1].to)
         vm.removeLastArrow()
-        assertEquals(listOf(ArrowKind.Shot), vm.uiState.value.frame.arrows.map { it.kind })
+        assertEquals(2, vm.uiState.value.frame.arrows.size)
     }
 
     @Test
     fun aNewFrameGoesAfterTheSelectedOneAndStartsWhereItsArrowsLead() {
         val vm = viewModel(FakeTacticRepository())
         val start = vm.uiState.value.frame.players[0]
-        vm.selectTool(BoardTool.MoveArrow)
-        vm.addArrow(start, CourtPoint(0.3f, 0.9f))
+        vm.selectTool(BoardTool.Arrow)
+        vm.addArrow(start, CourtPoint(0.3f, 0.9f), ArrowKind.Move)
         vm.addFrame()
 
         val state = vm.uiState.value
@@ -113,8 +120,8 @@ class TacticBoardViewModelTest {
     fun aFormationSetsTheDotsAndKeepsTheNote() {
         val vm = viewModel(FakeTacticRepository())
         vm.setCaption("They lift")
-        vm.selectTool(BoardTool.ShotArrow)
-        vm.addArrow(CourtPoint(0.5f, 0.8f), CourtPoint(0.5f, 0.2f))
+        vm.selectTool(BoardTool.Arrow)
+        vm.addArrow(vm.uiState.value.frame.shuttle, CourtPoint(0.5f, 0.2f), ArrowKind.Shot)
         vm.applyFormation(Formation.DoublesDefence)
 
         val frame = vm.uiState.value.frame
@@ -229,7 +236,7 @@ class TacticBoardViewModelTest {
     @Test
     fun focusUsesTheMoveToolAndDraggingThereIsAnEdit() {
         val vm = viewModel(FakeTacticRepository(listOf(saved)), 7)
-        vm.selectTool(BoardTool.ShotArrow)
+        vm.selectTool(BoardTool.Arrow)
         vm.setFocused(true)
         assertTrue(vm.uiState.value.isFocused)
         assertEquals(BoardTool.Move, vm.uiState.value.tool)

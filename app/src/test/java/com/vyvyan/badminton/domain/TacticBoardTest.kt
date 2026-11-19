@@ -77,4 +77,18 @@ class TacticBoardTest {
         assertEquals(CourtPoint(-COURT_MARGIN_X, 1 + COURT_MARGIN_Y), CourtPoint(-3f, 4f).clampToBoard())
         assertEquals(CourtPoint(0.2f, 0.3f), CourtPoint(0.2f, 0.3f).clampToBoard())
     }
+
+    @Test
+    fun aNewArrowReplacesOnlyTheOneFromTheSameDot() {
+        val loose = CourtArrow(CourtPoint(0.9f, 0.5f), CourtPoint(0.9f, 0.6f), ArrowKind.Move) // from before, on no dot
+        val frame = Formation.DoublesAttack.frame().copy(arrows = listOf(loose))
+        val a = frame.players[0]
+        val shotOne = CourtArrow(frame.shuttle, CourtPoint(0.2f, 0.2f), ArrowKind.Shot)
+        val shotTwo = CourtArrow(frame.shuttle, CourtPoint(0.8f, 0.1f), ArrowKind.Shot)
+        val run = CourtArrow(a, CourtPoint(0.4f, 0.55f), ArrowKind.Move)
+
+        val result = frame.withArrow(shotOne).withArrow(run).withArrow(shotTwo)
+
+        assertEquals(listOf(loose, run, shotTwo), result.arrows)
+    }
 }

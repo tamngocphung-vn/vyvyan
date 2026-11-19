@@ -69,7 +69,7 @@ fun CourtBoard(
     tool: BoardTool? = null,
     onMovePlayer: (index: Int, to: CourtPoint) -> Unit = { _, _ -> },
     onMoveShuttle: (CourtPoint) -> Unit = {},
-    onAddArrow: (from: CourtPoint, to: CourtPoint) -> Unit = { _, _ -> },
+    onAddArrow: (from: CourtPoint, to: CourtPoint, kind: ArrowKind) -> Unit = { _, _, _ -> },
 ) {
     val colors = VyvyanTheme.extraColors.board
     val description = pluralStringResource(R.plurals.tactics_court_description, frame.players.size, frame.players.size)
@@ -80,6 +80,8 @@ fun CourtBoard(
         val boardSize = with(density) { Size(geometry.width, geometry.height).let { it.width.toDp() to it.height.toDp() } }
         val pieceRadius = with(density) { (geometry.unit * 0.075f).coerceIn(6.dp.toPx(), 20.dp.toPx()) }
         val touchRadius = with(density) { maxOf(pieceRadius * 1.5f, 24.dp.toPx()) }
+        // Smaller than a player's, so a run can still start from the edge of a player holding the shuttle.
+        val shuttleTouchRadius = with(density) { maxOf(pieceRadius * 0.9f, 14.dp.toPx()) }
         val labels = playerLabels(mode)
         val textMeasurer = rememberTextMeasurer()
 
@@ -87,7 +89,7 @@ fun CourtBoard(
         val movePlayer by rememberUpdatedState(onMovePlayer)
         val moveShuttle by rememberUpdatedState(onMoveShuttle)
         val addArrow by rememberUpdatedState(onAddArrow)
-        var draft by remember { mutableStateOf<Pair<Offset, Offset>?>(null) }
+        var draft by remember { mutableStateOf<DraftArrow?>(null) }
 
         val gestures = if (tool == null) Modifier else Modifier.pointerInput(tool, geometry) {
             awaitEachGesture {
@@ -95,7 +97,7 @@ fun CourtBoard(
                 val f = currentFrame
                 val shuttleAt = geometry.toOffset(f.shuttle)
                 val playerAt = f.players.map(geometry::toOffset)
-                val nearShuttle = (shuttleAt - down.position).getDistance() <= touchRadius
+                val nearShuttle = (shuttleAt - down.position).getDistance() <= shuttleTouchRadius
                 val nearPlayer = playerAt.indices
                     .filter { (playerAt[it] - down.position).getDistance() <= touchRadius }
                     .minByOrNull { (playerAt[it] - down.position).getDistance() }
@@ -110,24 +112,24 @@ fun CourtBoard(
                             if (nearShuttle) moveShuttle(to) else nearPlayer?.let { movePlayer(it, to) }
                         }
                     }
-                    BoardTool.MoveArrow, BoardTool.ShotArrow -> {
-                        // An arrow drawn from near a dot starts at its centre: players run, shots leave the shuttle.
-                        val start = when {
-                            tool == BoardTool.ShotArrow && nearShuttle -> shuttleAt
-                            nearPlayer != null -> playerAt[nearPlayer]
-                            nearShuttle -> shuttleAt
-                            else -> down.position
+                    BoardTool.Arrow -> {
+                        // Arrows start on a dot, at its centre: from the shuttle it's a shot, from a player a run.
+                        // Empty court draws nothing, because an arrow there would move nobody.
+                        val (start, kind) = when {
+                            nearShuttle -> shuttleAt to ArrowKind.Shot
+                            nearPlayer != null -> playerAt[nearPlayer] to ArrowKind.Move
+                            else -> return@awaitEachGesture
                         }
                         down.consume()
-                        draft = start to start
+                        draft = DraftArrow(start, start, kind)
                         val finished = drag(down.id) { change ->
                             change.consume()
-                            draft = start to change.position
+                            draft = DraftArrow(start, change.position, kind)
                         }
-                        val end = draft?.second
+                        val end = draft?.to
                         draft = null
                         if (finished && end != null && (end - start).getDistance() > touchRadius) {
-                            addArrow(geometry.toPoint(start), geometry.toPoint(end))
+                            addArrow(geometry.toPoint(start), geometry.toPoint(end), kind)
                         }
                     }
                 }
@@ -138,10 +140,7 @@ fun CourtBoard(
             Canvas(Modifier.matchParentSize()) {
                 drawCourt(geometry, colors)
                 frame.arrows.forEach { drawArrow(geometry.toOffset(it.from), geometry.toOffset(it.to), it.kind, colors, pieceRadius) }
-                draft?.let { (from, to) ->
-                    val kind = if (tool == BoardTool.ShotArrow) ArrowKind.Shot else ArrowKind.Move
-                    drawArrow(from, to, kind, colors, pieceRadius)
-                }
+                draft?.let { drawArrow(it.from, it.to, it.kind, colors, pieceRadius) }
                 frame.players.forEachIndexed { i, point ->
                     val center = geometry.toOffset(point)
                     val ours = i < mode.playersPerSide
@@ -164,6 +163,9 @@ fun CourtBoard(
         }
     }
 }
+
+/** The arrow being drawn, before the finger lifts. */
+private data class DraftArrow(val from: Offset, val to: Offset, val kind: ArrowKind)
 
 /**
  * Maps court points to pixels. [unit] is the court's width in pixels; the board around it leaves room to stand

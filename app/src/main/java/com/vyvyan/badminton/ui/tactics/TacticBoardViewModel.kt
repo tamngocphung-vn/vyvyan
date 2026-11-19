@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.vyvyan.badminton.domain.Formation
 import com.vyvyan.badminton.domain.clampToBoard
 import com.vyvyan.badminton.domain.continued
+import com.vyvyan.badminton.domain.withArrow
 import com.vyvyan.badminton.domain.model.ArrowKind
 import com.vyvyan.badminton.domain.model.CourtArrow
 import com.vyvyan.badminton.domain.model.CourtPoint
@@ -23,7 +24,12 @@ import java.time.Instant
 import javax.inject.Inject
 
 /** What a drag on the court does. */
-enum class BoardTool { Move, MoveArrow, ShotArrow }
+enum class BoardTool {
+    Move,
+
+    /** From a player it's a run, from the shuttle a shot. */
+    Arrow,
+}
 
 /** The parts of a play that are saved, to tell whether anything changed. */
 data class PlayDraft(val name: String, val mode: TacticMode, val frames: List<TacticFrame>)
@@ -103,14 +109,10 @@ class TacticBoardViewModel @Inject constructor(
 
     fun selectTool(tool: BoardTool) = _uiState.update { it.copy(tool = tool) }
 
-    /** Uses the selected arrow tool; with the move tool selected nothing is drawn. */
-    fun addArrow(from: CourtPoint, to: CourtPoint) {
-        val kind = when (_uiState.value.tool) {
-            BoardTool.MoveArrow -> ArrowKind.Move
-            BoardTool.ShotArrow -> ArrowKind.Shot
-            BoardTool.Move -> return
-        }
-        editFrame { it.copy(arrows = it.arrows + CourtArrow(from.clampToBoard(), to.clampToBoard(), kind)) }
+    /** One arrow per dot: a new arrow from a dot replaces the one it had. */
+    fun addArrow(from: CourtPoint, to: CourtPoint, kind: ArrowKind) {
+        if (_uiState.value.tool != BoardTool.Arrow) return
+        editFrame { it.withArrow(CourtArrow(from.clampToBoard(), to.clampToBoard(), kind)) }
     }
 
     fun removeLastArrow() = editFrame { it.copy(arrows = it.arrows.dropLast(1)) }

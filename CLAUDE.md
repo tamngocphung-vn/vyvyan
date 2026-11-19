@@ -172,9 +172,11 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
   upright in portrait with our side at the bottom, on its side in landscape with our side on the left (`CourtBoard`).
   - Singles (A vs X) or Doubles (A, B vs X, Y). Our team is coral, opponents teal, and every dot has a letter, so
     colour isn't the only cue. The board is a dark court in both themes (`VyvyanTheme.extraColors.board`).
-  - Tools: **Move** drags players and the shuttle; **Run** draws dashed arrows for where a player runs; **Shot**
-    draws solid gold arrows for where the shuttle goes. An arrow started near a dot starts at its centre. Undo removes
-    the frame's last arrow.
+  - Tools: **Move** drags players and the shuttle; **Arrow** draws from a dot (user, 2026-11-19): from a player it's
+    a run (white, dashed), from the shuttle a shot (gold, solid). A drag from empty court draws nothing, and each dot
+    keeps one arrow per frame (a new one replaces it), so "+" always knows where every dot goes. When the shuttle sits
+    on a player, a drag from its centre is a shot and one from the player's edge a run. Older loose arrows stay until
+    undone. Undo removes the frame's last arrow.
   - **Formations** (`domain/TacticBoard.kt`): Serve and receive, Attack (front and back), Defence (side by side), and
     for singles Serve and receive and Base position. Reset puts the frame back to the last formation chosen.
   - **Frames**: a play is a list of frames, each with an optional note. "+" adds a frame after the selected one, starting

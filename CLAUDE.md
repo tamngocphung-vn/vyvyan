@@ -374,6 +374,7 @@ Streaks (compute in `domain/`; don't store them):
   0.14.0 made on 2026-11-19 (database versions 8 and 9): past-sessions fix, Trainees quick view, Tactics tab with Focus.
   Upgrade from 0.13.0 tested on the emulator: a trained session kept its drill and minutes, changing that drill's skills
   offered to update the 1 past session (so the name link worked), and the Tactics tab opened empty.
+  0.14.1 made on 2026-11-19 (database version still 9): arrows start on a dot, one Arrow tool. No upgrade test needed.
 
 ## Theme & assets
 

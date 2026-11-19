@@ -7,6 +7,8 @@ import com.vyvyan.badminton.domain.Formation
 import com.vyvyan.badminton.domain.clampToBoard
 import com.vyvyan.badminton.domain.continued
 import com.vyvyan.badminton.domain.withArrow
+import com.vyvyan.badminton.domain.withPlayerAt
+import com.vyvyan.badminton.domain.withShuttleAt
 import com.vyvyan.badminton.domain.model.ArrowKind
 import com.vyvyan.badminton.domain.model.CourtArrow
 import com.vyvyan.badminton.domain.model.CourtPoint
@@ -100,12 +102,10 @@ class TacticBoardViewModel @Inject constructor(
         editDraft { draft -> draft.copy(frames = draft.frames.toMutableList().also { it[index] = change(it[index]) }) }
     }
 
-    fun movePlayer(index: Int, to: CourtPoint) = editFrame { frame ->
-        if (index !in frame.players.indices) frame
-        else frame.copy(players = frame.players.toMutableList().also { it[index] = to.clampToBoard() })
-    }
+    /** The dot's arrow moves with it. */
+    fun movePlayer(index: Int, to: CourtPoint) = editFrame { it.withPlayerAt(index, to.clampToBoard()) }
 
-    fun moveShuttle(to: CourtPoint) = editFrame { it.copy(shuttle = to.clampToBoard()) }
+    fun moveShuttle(to: CourtPoint) = editFrame { it.withShuttleAt(to.clampToBoard()) }
 
     fun selectTool(tool: BoardTool) = _uiState.update { it.copy(tool = tool) }
 

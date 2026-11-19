@@ -282,7 +282,7 @@
     <string name="tactics_reset">Đặt lại theo đội hình</string>
     <string name="tactics_tool_move">Kéo</string>
     <string name="tactics_tool_arrow">Mũi tên</string>
-    <string name="tactics_hint_arrow">Vẽ từ người chơi để chỉ đường chạy, hoặc từ quả cầu để chỉ đường cầu.</string>
+    <string name="tactics_hint_arrow">Vẽ từ người chơi (chạy) hoặc quả cầu (cú đánh).</string>
     <string name="tactics_hint_move">Kéo người chơi hoặc quả cầu.</string>
     <string name="tactics_remove_arrow">Xoá mũi tên vừa vẽ</string>
     <string name="tactics_caption">Ghi chú cho khung này (không bắt buộc)</string>

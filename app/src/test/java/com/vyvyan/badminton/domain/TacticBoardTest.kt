@@ -37,9 +37,9 @@ class TacticBoardTest {
             players = listOf(a, b, CourtPoint(0.3f, 0.3f), CourtPoint(0.7f, 0.3f)),
             shuttle = CourtPoint(0.5f, 0.88f),
             arrows = listOf(
-                CourtArrow(CourtPoint(0.52f, 0.84f), CourtPoint(0.4f, 0.7f), ArrowKind.Move), // drawn from near A
+                CourtArrow(a, CourtPoint(0.4f, 0.7f), ArrowKind.Move),
                 CourtArrow(CourtPoint(0.5f, 0.88f), CourtPoint(0.2f, 0.1f), ArrowKind.Shot),
-                CourtArrow(CourtPoint(0.9f, 0.95f), CourtPoint(0.9f, 0.6f), ArrowKind.Move), // starts on nobody
+                CourtArrow(CourtPoint(0.52f, 0.84f), CourtPoint(0.9f, 0.6f), ArrowKind.Move), // near A but not on it: older loose arrow
             ),
             caption = "They clear",
         )
@@ -90,5 +90,24 @@ class TacticBoardTest {
         val result = frame.withArrow(shotOne).withArrow(run).withArrow(shotTwo)
 
         assertEquals(listOf(loose, run, shotTwo), result.arrows)
+    }
+
+    @Test
+    fun aDotTakesItsArrowAlong() {
+        val frame = Formation.DoublesAttack.frame()
+        val a = frame.players[0]
+        val run = CourtArrow(a, CourtPoint(0.3f, 0.55f), ArrowKind.Move)
+        val shot = CourtArrow(frame.shuttle, CourtPoint(0.2f, 0.2f), ArrowKind.Shot)
+        val moved = frame.copy(arrows = listOf(run, shot))
+            .withPlayerAt(0, CourtPoint(0.6f, 0.7f))
+            .withShuttleAt(CourtPoint(0.8f, 0.9f))
+
+        assertEquals(CourtArrow(CourtPoint(0.6f, 0.7f), CourtPoint(0.3f, 0.55f), ArrowKind.Move), moved.arrows[0])
+        assertEquals(CourtArrow(CourtPoint(0.8f, 0.9f), CourtPoint(0.2f, 0.2f), ArrowKind.Shot), moved.arrows[1])
+
+        // Still the dot's arrow: a new one replaces it rather than adding a second.
+        val redrawn = moved.withArrow(CourtArrow(CourtPoint(0.6f, 0.7f), CourtPoint(0.9f, 0.6f), ArrowKind.Move))
+        assertEquals(2, redrawn.arrows.size)
+        assertEquals(CourtPoint(0.9f, 0.6f), redrawn.continued().players[0])
     }
 }

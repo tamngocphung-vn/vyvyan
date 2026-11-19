@@ -5,6 +5,7 @@ import com.vyvyan.badminton.domain.model.CourtArrow
 import com.vyvyan.badminton.domain.model.CourtPoint
 import com.vyvyan.badminton.domain.model.TacticFrame
 import com.vyvyan.badminton.domain.model.TacticMode
+import kotlin.math.abs
 
 /** Standard positions that set every dot at once. Our team is the near side (bottom of the board). */
 enum class Formation(val mode: TacticMode) {
@@ -75,52 +76,45 @@ fun TacticFrame.towards(next: TacticFrame, t: Float): TacticFrame {
 private fun CourtPoint.lerp(to: CourtPoint, t: Float) = CourtPoint(x + (to.x - x) * t, y + (to.y - y) * t)
 
 /**
- * The next frame starts where this one's arrows lead: a player with a move arrow starting on them goes to its end,
- * and the shuttle follows a shot arrow from it. No arrows and no caption yet.
+ * Arrows belong to the dot they start on: the board starts every arrow exactly on a dot, and moving the dot moves the
+ * start of its arrow with it ([withPlayerAt], [withShuttleAt]). An arrow that starts on no dot (drawn before arrows had
+ * to start on one) moves nothing.
+ */
+fun CourtPoint.isOn(dot: CourtPoint): Boolean = abs(x - dot.x) < SAME_SPOT && abs(y - dot.y) < SAME_SPOT
+
+private const val SAME_SPOT = 0.0005f
+
+private fun CourtArrow.isFromPlayer(player: CourtPoint) = kind == ArrowKind.Move && from.isOn(player)
+private fun CourtArrow.isFromShuttle(shuttle: CourtPoint) = kind == ArrowKind.Shot && from.isOn(shuttle)
+
+/** Moves player [index] to [to]; its arrow keeps pointing at the same spot. */
+fun TacticFrame.withPlayerAt(index: Int, to: CourtPoint): TacticFrame {
+    val from = players.getOrNull(index) ?: return this
+    return copy(
+        players = players.toMutableList().also { it[index] = to },
+        arrows = arrows.map { if (it.isFromPlayer(from)) it.copy(from = to) else it },
+    )
+}
+
+/** Moves the shuttle to [to]; its shot arrow keeps pointing at the same spot. */
+fun TacticFrame.withShuttleAt(to: CourtPoint): TacticFrame = copy(
+    shuttle = to,
+    arrows = arrows.map { if (it.isFromShuttle(shuttle)) it.copy(from = to) else it },
+)
+
+/**
+ * The next frame starts where this one's arrows lead: each player goes to the end of their run arrow, and the shuttle
+ * to the end of its shot arrow. No arrows and no caption yet.
  */
 fun TacticFrame.continued(): TacticFrame {
-    var players = players
-    var shuttle = shuttle
-    arrows.forEach { arrow ->
-        when (arrow.kind) {
-            ArrowKind.Move -> {
-                val i = players.indexOfClosest(arrow.from)
-                if (i >= 0) players = players.toMutableList().also { it[i] = arrow.to }
-            }
-            ArrowKind.Shot -> if (shuttle.distanceTo(arrow.from) <= ARROW_SNAP) shuttle = arrow.to
-        }
-    }
+    val players = players.map { player -> arrows.firstOrNull { it.isFromPlayer(player) }?.to ?: player }
+    val shuttle = arrows.firstOrNull { it.isFromShuttle(shuttle) }?.to ?: shuttle
     return TacticFrame(players = players, shuttle = shuttle)
 }
 
-/**
- * Adds [arrow], replacing the arrow that already starts on the same dot, so each dot has one place to go. Arrows
- * that start on no dot (from before arrows had to) are left alone.
- */
-fun TacticFrame.withArrow(arrow: CourtArrow): TacticFrame {
-    fun dotOf(a: CourtArrow): Int? = when (a.kind) {
-        ArrowKind.Shot -> if (shuttle.distanceTo(a.from) <= ARROW_SNAP) -1 else null
-        ArrowKind.Move -> players.indexOfClosest(a.from).takeIf { it >= 0 }
-    }
-    val dot = dotOf(arrow)
-    val kept = if (dot == null) arrows else arrows.filterNot { dotOf(it) == dot }
-    return copy(arrows = kept + arrow)
-}
+/** Adds [arrow], replacing the arrow that already starts on the same dot, so each dot has one place to go. */
+fun TacticFrame.withArrow(arrow: CourtArrow): TacticFrame =
+    copy(arrows = arrows.filterNot { it.kind == arrow.kind && it.from.isOn(arrow.from) } + arrow)
 
-/** An arrow drawn this close to a dot (in court widths) starts on it. */
-const val ARROW_SNAP = 0.12f
-
-/** The player closest to [point] within [ARROW_SNAP], or -1. */
-fun List<CourtPoint>.indexOfClosest(point: CourtPoint): Int {
-    val i = indices.minByOrNull { this[it].distanceTo(point) } ?: return -1
-    return if (this[i].distanceTo(point) <= ARROW_SNAP) i else -1
-}
-
-/** Distance in court widths; the court is 13.4 m long and 6.1 m wide. */
-fun CourtPoint.distanceTo(other: CourtPoint): Float {
-    val dx = x - other.x
-    val dy = (y - other.y) * COURT_LENGTH_IN_WIDTHS
-    return kotlin.math.sqrt(dx * dx + dy * dy)
-}
-
+/** The court is 13.4 m long and 6.1 m wide. */
 const val COURT_LENGTH_IN_WIDTHS = 13.4f / 6.1f

@@ -175,8 +175,9 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
   - Tools: **Move** drags players and the shuttle; **Arrow** draws from a dot (user, 2026-11-19): from a player it's
     a run (white, dashed), from the shuttle a shot (gold, solid). A drag from empty court draws nothing, and each dot
     keeps one arrow per frame (a new one replaces it), so "+" always knows where every dot goes. When the shuttle sits
-    on a player, a drag from its centre is a shot and one from the player's edge a run. Older loose arrows stay until
-    undone. Undo removes the frame's last arrow.
+    on a player, a drag from its centre is a shot and one from the player's edge a run. An arrow belongs to the dot it
+    starts on exactly: moving the dot moves the arrow's start, and its end keeps pointing at the same spot. Older loose
+    arrows stay until undone and move nothing. Undo removes the frame's last arrow.
   - **Formations** (`domain/TacticBoard.kt`): Serve and receive, Attack (front and back), Defence (side by side), and
     for singles Serve and receive and Base position. Reset puts the frame back to the last formation chosen.
   - **Frames**: a play is a list of frames, each with an optional note. "+" adds a frame after the selected one, starting

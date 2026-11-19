@@ -57,14 +57,26 @@ fun TraineesRoute(
     viewModel: TraineesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-    TraineesScreen(uiState = uiState, onAddTrainee = onAddTrainee, onOpenTrainee = onOpenTrainee)
+    val quickView by viewModel.quickView.collectAsStateWithLifecycle()
+    TraineesScreen(uiState = uiState, onAddTrainee = onAddTrainee, onTapTrainee = viewModel::showQuickView)
+    quickView?.let { view ->
+        TraineeQuickViewSheet(
+            view = view,
+            onDetails = {
+                viewModel.closeQuickView()
+                onOpenTrainee(view.trainee.id)
+            },
+            onDismiss = viewModel::closeQuickView,
+        )
+    }
 }
 
 @Composable
 fun TraineesScreen(
     uiState: TraineesUiState,
     onAddTrainee: () -> Unit,
-    onOpenTrainee: (Long) -> Unit,
+    /** Opens the quick view; the trainee card is one more tap from there. */
+    onTapTrainee: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val hasTrainees = uiState is TraineesUiState.Ready && uiState.items.isNotEmpty()
@@ -117,7 +129,7 @@ fun TraineesScreen(
                         contentPadding = PaddingValues(top = 8.dp, bottom = 96.dp),
                     ) {
                         items(uiState.items, key = { it.trainee.id }) { item ->
-                            TraineeRow(item, onClick = { onOpenTrainee(item.trainee.id) })
+                            TraineeRow(item, onClick = { onTapTrainee(item.trainee.id) })
                             HorizontalDivider(Modifier.padding(start = 88.dp), color = MaterialTheme.colorScheme.outlineVariant)
                         }
                     }
@@ -180,11 +192,11 @@ private val previewItems = listOf(
 @PreviewLightDark
 @Composable
 private fun TraineesScreenPreview() {
-    VyvyanTheme { TraineesScreen(TraineesUiState.Ready(previewItems), onAddTrainee = {}, onOpenTrainee = {}) }
+    VyvyanTheme { TraineesScreen(TraineesUiState.Ready(previewItems), onAddTrainee = {}, onTapTrainee = {}) }
 }
 
 @PreviewLightDark
 @Composable
 private fun TraineesScreenEmptyPreview() {
-    VyvyanTheme { TraineesScreen(TraineesUiState.Ready(emptyList()), onAddTrainee = {}, onOpenTrainee = {}) }
+    VyvyanTheme { TraineesScreen(TraineesUiState.Ready(emptyList()), onAddTrainee = {}, onTapTrainee = {}) }
 }

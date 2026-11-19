@@ -82,6 +82,9 @@
     <!-- Trainees -->
     <string name="trainees_add">Thêm học viên</string>
     <string name="trainees_empty_action">Thêm học viên đầu tiên</string>
+    <string name="trainees_last_session">Buổi tập gần nhất · %1$s</string>
+    <string name="trainees_no_sessions">Chưa có buổi tập nào</string>
+    <string name="trainees_details">Chi tiết</string>
     <string name="trainee_born">Sinh năm %1$d</string>
     <plurals name="trainee_streak_description">
         <item quantity="other">Chuỗi %1$d buổi</item>

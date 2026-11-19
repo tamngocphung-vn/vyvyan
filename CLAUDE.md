@@ -204,8 +204,11 @@ runs on a fresh install, and never re-adds anything.
 - Built in part 4: `TraineesScreen` (rows with sticker, name, nickname · level · born year, and a gold
   🔥 `StreakBadge` when the current streak is above 0) and `TraineeEditorScreen` (route
   `trainees/edit?traineeId=`). New trainees start with the first sticker no one uses yet.
-  `AvatarPickerSheet` (in `ui/components`) is a reusable bottom-sheet grid. Tapping a trainee opens
-  their profile; the pencil on the profile opens the editor.
+  `AvatarPickerSheet` (in `ui/components`) is a reusable bottom-sheet grid. The pencil on the profile opens the editor.
+- **Quick view** (user, 2026-11-19, for when the list grows): tapping a trainee opens `TraineeQuickViewSheet`, a bottom
+  sheet with the sticker and name, the coach's note (left out when there is none), and "Last completed session · Nov 17"
+  with each drill's minutes ("—" when it has none; "No completed sessions yet" before the first). One button,
+  "Details", opens the trainee card. Read-only: nothing is edited in the sheet.
 
 ### 5. Trainee Profile (also the trainee's own progress view)
 - Header: large avatar sticker (tap to change), name, level.

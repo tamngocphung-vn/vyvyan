@@ -89,6 +89,9 @@
     <!-- Trainees -->
     <string name="trainees_add">Add trainee</string>
     <string name="trainees_empty_action">Add your first trainee</string>
+    <string name="trainees_last_session">Last completed session · %1$s</string>
+    <string name="trainees_no_sessions">No completed sessions yet</string>
+    <string name="trainees_details">Details</string>
     <string name="trainee_born">Born %1$d</string>
     <plurals name="trainee_streak_description">
         <item quantity="one">%1$d session streak</item>

@@ -381,6 +381,8 @@ Streaks (compute in `domain/`; don't store them):
   0.14.1 made on 2026-11-19 (database version still 9): arrows start on a dot, one Arrow tool. No upgrade test needed.
   0.14.2 made on 2026-11-19 (database version still 9): arrows follow their dot; playback hides arrows, shuttle first.
   No upgrade test needed.
+  0.14.3 made on 2026-11-19 (database version still 9): Play goes on from the frame shown; frame note removed.
+  No upgrade test needed.
 
 ## Theme & assets
 

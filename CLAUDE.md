@@ -377,6 +377,8 @@ Streaks (compute in `domain/`; don't store them):
   Upgrade from 0.13.0 tested on the emulator: a trained session kept its drill and minutes, changing that drill's skills
   offered to update the 1 past session (so the name link worked), and the Tactics tab opened empty.
   0.14.1 made on 2026-11-19 (database version still 9): arrows start on a dot, one Arrow tool. No upgrade test needed.
+  0.14.2 made on 2026-11-19 (database version still 9): arrows follow their dot; playback hides arrows, shuttle first.
+  No upgrade test needed.
 
 ## Theme & assets
 

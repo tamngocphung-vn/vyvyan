@@ -3,6 +3,9 @@ package com.vyvyan.badminton.ui.clips
 import androidx.lifecycle.SavedStateHandle
 import com.vyvyan.badminton.domain.model.Clip
 import com.vyvyan.badminton.domain.model.ClipShot
+import com.vyvyan.badminton.domain.model.VideoPoint
+import com.vyvyan.badminton.domain.model.Sketch
+import com.vyvyan.badminton.domain.model.ClipDrawing
 import com.vyvyan.badminton.testing.FakeClipRepository
 import com.vyvyan.badminton.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -61,4 +64,40 @@ class ClipViewModelTest {
 
         assertTrue(vm.uiState.value.isGone)
     }
+
+    @Test
+    fun `marks on the same frame build one drawing and undo takes the last off`() = runTest {
+        val repository = FakeClipRepository(listOf(clip(1)))
+        val vm = viewer(repository)
+        val arrow = Sketch.Arrow(VideoPoint(0.1f, 0.1f), VideoPoint(0.5f, 0.5f))
+        val angle = Sketch.Angle(VideoPoint(0.2f, 0.2f), VideoPoint(0.3f, 0.4f), VideoPoint(0.5f, 0.3f))
+
+        vm.addSketch(1_000, 16, arrow)
+        vm.addSketch(1_010, 16, angle) // same frame, a slightly different pause
+        vm.addSketch(2_000, 16, arrow)
+
+        assertEquals(
+            listOf(ClipDrawing(1_000, listOf(arrow, angle)), ClipDrawing(2_000, listOf(arrow))),
+            vm.uiState.value.drawings,
+        )
+
+        vm.undoSketch(1_005, 16)
+        assertEquals(listOf(arrow), vm.uiState.value.drawings.first().sketches)
+    }
+
+    @Test
+    fun `a dragged angle point replaces the angle and clearing removes the moment`() = runTest {
+        val repository = FakeClipRepository(listOf(clip(1)))
+        val vm = viewer(repository)
+        val angle = Sketch.Angle(VideoPoint(0.2f, 0.2f), VideoPoint(0.3f, 0.4f), VideoPoint(0.5f, 0.3f))
+        vm.addSketch(1_000, 16, angle)
+
+        val moved = angle.copy(joint = VideoPoint(0.35f, 0.45f))
+        vm.replaceSketch(1_000, 16, 0, moved)
+        assertEquals(listOf(moved), vm.uiState.value.drawings.single().sketches)
+
+        vm.clearDrawing(1_000, 16)
+        assertTrue(vm.uiState.value.drawings.isEmpty())
+    }
 }
+

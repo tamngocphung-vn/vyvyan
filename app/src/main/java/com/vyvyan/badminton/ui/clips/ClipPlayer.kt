@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -22,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -139,10 +141,13 @@ private fun rememberPlayerFailed(player: Player): State<Boolean> {
     return failed
 }
 
-/** The video, fitted inside the space it's given. */
+/**
+ * The video, fitted inside the space it's given. [overlay] is laid exactly over the picture once its size is known,
+ * and gets the picture's width / height.
+ */
 @OptIn(UnstableApi::class)
 @Composable
-fun ClipVideo(player: Player, modifier: Modifier = Modifier) {
+fun ClipVideo(player: Player, modifier: Modifier = Modifier, overlay: @Composable (Modifier, Float) -> Unit = { _, _ -> }) {
     val presentation = rememberPresentationState(player)
     val failed by rememberPlayerFailed(player)
     Box(modifier.background(VyvyanTheme.extraColors.header), contentAlignment = Alignment.Center) {
@@ -151,6 +156,11 @@ fun ClipVideo(player: Player, modifier: Modifier = Modifier) {
             surfaceType = SURFACE_TYPE_TEXTURE_VIEW,
             modifier = Modifier.resizeWithContentScale(ContentScale.Fit, presentation.videoSizeDp),
         )
+        val videoSize = presentation.videoSizeDp
+        if (videoSize != null && videoSize.isSpecified && videoSize.width > 0f && videoSize.height > 0f && !failed) {
+            // The resize only caps the size, so the overlay fills what's left: exactly the picture.
+            overlay(Modifier.resizeWithContentScale(ContentScale.Fit, videoSize).fillMaxSize(), videoSize.width / videoSize.height)
+        }
         if (failed) {
             Text(
                 text = stringResource(R.string.clip_cannot_play),

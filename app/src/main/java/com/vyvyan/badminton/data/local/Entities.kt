@@ -147,6 +147,29 @@ data class ClipEntity(
     val addedAt: Instant,
 )
 
+/**
+ * What the coach drew on one moment of a clip (DB version 10), stored as text by [SketchCodec]. One row per moment;
+ * deleting the clip deletes its drawings.
+ */
+@Entity(
+    tableName = "clip_drawing",
+    foreignKeys = [
+        ForeignKey(
+            entity = ClipEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["clipId"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index("clipId")],
+)
+data class ClipDrawingEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val clipId: Long,
+    val positionMs: Long,
+    val sketches: String,
+)
+
 /** Query result: one (trainee, date) pair. */
 data class TraineeDateRow(val traineeId: Long, val date: LocalDate)
 

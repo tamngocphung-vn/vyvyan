@@ -8,7 +8,7 @@ A badminton training planner for Android with a cute Pokémon-sticker look, buil
 - ✅ **Attendance:** after a session, the trainer ticks each trainee who trained
 - 👤 **Trainees:** a profile for each player, with a sticker avatar they pick themselves, and a quick view of the
   coach's note and last session
-- 🎥 **Technique:** a library of video clips by shot, played slowly frame by frame to mark the moment of the hit
+- 🎥 **Technique:** a library of video clips by shot, played slowly frame by frame to mark the moment of the hit, and drawn on (pen, arrows, circles, and angles in degrees)
 - ♟️ **Tactics:** a court board for singles and doubles with draggable players and shuttle, run and shot arrows,
   standard formations, and frames that play as an animation, plus a Focus view for talking a play through
 - ⚙️ **Settings:** English or Tiếng Việt, and light or dark, or follow the phone for both

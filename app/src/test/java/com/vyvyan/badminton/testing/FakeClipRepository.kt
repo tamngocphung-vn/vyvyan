@@ -1,7 +1,9 @@
 package com.vyvyan.badminton.testing
 
 import com.vyvyan.badminton.domain.model.Clip
+import com.vyvyan.badminton.domain.model.ClipDrawing
 import com.vyvyan.badminton.domain.model.ClipShot
+import com.vyvyan.badminton.domain.model.Sketch
 import com.vyvyan.badminton.domain.repository.ClipRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,7 +28,21 @@ class FakeClipRepository(initial: List<Clip> = emptyList()) : ClipRepository {
 
     override suspend fun setHit(id: Long, hitMs: Long) = change(id) { it.copy(hitMs = hitMs) }
     override suspend fun setShot(id: Long, shot: ClipShot) = change(id) { it.copy(shot = shot) }
-    override suspend fun delete(id: Long) = clips.update { list -> list.filterNot { it.id == id } }
+    override suspend fun delete(id: Long) {
+        clips.update { list -> list.filterNot { it.id == id } }
+        drawings.update { it - id }
+    }
+
+    /** By clip id. */
+    val drawings = MutableStateFlow<Map<Long, List<ClipDrawing>>>(emptyMap())
+
+    override fun observeDrawings(clipId: Long): Flow<List<ClipDrawing>> = drawings.map { it[clipId].orEmpty() }
+
+    override suspend fun saveDrawing(clipId: Long, positionMs: Long, sketches: List<Sketch>) = drawings.update { all ->
+        val kept = all[clipId].orEmpty().filterNot { it.positionMs == positionMs }
+        val list = if (sketches.isEmpty()) kept else kept + ClipDrawing(positionMs, sketches)
+        all + (clipId to list.sortedBy { it.positionMs })
+    }
 
     private fun change(id: Long, edit: (Clip) -> Clip) = clips.update { list -> list.map { if (it.id == id) edit(it) else it } }
 }

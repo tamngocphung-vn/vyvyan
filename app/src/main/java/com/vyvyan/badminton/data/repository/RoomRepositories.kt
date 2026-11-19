@@ -7,6 +7,7 @@ import com.vyvyan.badminton.data.local.ClipEntity
 import com.vyvyan.badminton.data.local.DrillDao
 import com.vyvyan.badminton.data.local.PlanDao
 import com.vyvyan.badminton.data.local.PlannedDrillEntity
+import com.vyvyan.badminton.data.local.SketchCodec
 import com.vyvyan.badminton.data.local.TacticDao
 import com.vyvyan.badminton.data.local.TacticPlayEntity
 import com.vyvyan.badminton.data.local.TraineeDao
@@ -16,6 +17,8 @@ import com.vyvyan.badminton.data.local.TrainingRecordEntity
 import com.vyvyan.badminton.data.local.toEntity
 import com.vyvyan.badminton.data.local.toModel
 import com.vyvyan.badminton.domain.model.Clip
+import com.vyvyan.badminton.domain.model.ClipDrawing
+import com.vyvyan.badminton.domain.model.Sketch
 import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.DrillCategory
@@ -68,6 +71,12 @@ class RoomClipRepository @Inject constructor(
 
     override suspend fun setHit(id: Long, hitMs: Long) = dao.setHit(id, hitMs)
     override suspend fun setShot(id: Long, shot: ClipShot) = dao.setShot(id, shot)
+
+    override fun observeDrawings(clipId: Long): Flow<List<ClipDrawing>> =
+        dao.observeDrawings(clipId).map { list -> list.map { it.toModel() } }
+
+    override suspend fun saveDrawing(clipId: Long, positionMs: Long, sketches: List<Sketch>) =
+        dao.saveDrawing(clipId, positionMs, SketchCodec.encode(sketches))
 
     override suspend fun delete(id: Long) {
         val fileName = dao.fileName(id)

@@ -52,6 +52,22 @@ interface ClipDao {
 
     @Query("DELETE FROM clip WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("SELECT * FROM clip_drawing WHERE clipId = :clipId ORDER BY positionMs")
+    fun observeDrawings(clipId: Long): Flow<List<ClipDrawingEntity>>
+
+    @Query("DELETE FROM clip_drawing WHERE clipId = :clipId AND positionMs = :positionMs")
+    suspend fun deleteDrawing(clipId: Long, positionMs: Long)
+
+    @Insert
+    suspend fun insertDrawing(drawing: ClipDrawingEntity)
+
+    /** One row per moment: replaces what was drawn there, or removes it when nothing is left. */
+    @Transaction
+    suspend fun saveDrawing(clipId: Long, positionMs: Long, sketches: String) {
+        deleteDrawing(clipId, positionMs)
+        if (sketches.isNotEmpty()) insertDrawing(ClipDrawingEntity(clipId = clipId, positionMs = positionMs, sketches = sketches))
+    }
 }
 
 @Dao

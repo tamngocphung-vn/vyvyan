@@ -1,5 +1,16 @@
 package com.vyvyan.badminton.ui.clips
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.geometry.Offset
+import com.vyvyan.badminton.domain.firstPassed
+import com.vyvyan.badminton.domain.model.Sketch
+import com.vyvyan.badminton.domain.near
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,12 +63,38 @@ fun ClipRoute(onBack: () -> Unit, viewModel: ClipViewModel = hiltViewModel()) {
     val playWhenReady by rememberPlayWhenReady(player)
     var speed by rememberSaveable { mutableFloatStateOf(1f) }
     val isPlaying = playWhenReady && player.playbackState != Player.STATE_ENDED
+    var isDrawing by rememberSaveable { mutableStateOf(false) }
+    var tool by rememberSaveable { mutableStateOf(SketchTool.Pen) }
+    // Half a frame: a pause can land anywhere inside the frame that was drawn on.
+    val toleranceMs = (player.frameMs() / 2).coerceAtLeast(1)
+
+    // Playing stops on each drawn moment, so the coach can explain it.
+    val drawings by rememberUpdatedState(uiState.drawings)
+    LaunchedEffect(player, isPlaying) {
+        if (!isPlaying) return@LaunchedEffect
+        val startedAt = player.currentPosition
+        var last = startedAt
+        while (true) {
+            withFrameNanos {}
+            val now = player.currentPosition
+            val passed = if (now > last) drawings.firstPassed(maxOf(last, startedAt + toleranceMs), now) else null
+            if (passed != null) {
+                player.pause()
+                player.seekTo(passed.positionMs)
+                break
+            }
+            last = now
+        }
+    }
 
     ClipScreen(
         uiState = uiState,
         positionMs = position,
         isPlaying = isPlaying,
         speed = speed,
+        toleranceMs = toleranceMs,
+        isDrawing = isDrawing,
+        tool = tool,
         actions = ClipActions(
             onBack = onBack,
             onSeek = { player.seekTo(it); player.pause() },
@@ -72,8 +110,14 @@ fun ClipRoute(onBack: () -> Unit, viewModel: ClipViewModel = hiltViewModel()) {
             onMarkHit = { viewModel.markHit(player.currentPosition) },
             onSetShot = viewModel::setShot,
             onDelete = viewModel::delete,
+            onDrawingChange = { drawing -> isDrawing = drawing; if (drawing) player.pause() },
+            onToolChange = { tool = it },
+            onAddSketch = { viewModel.addSketch(player.currentPosition, toleranceMs, it) },
+            onReplaceSketch = { index, sketch -> viewModel.replaceSketch(player.currentPosition, toleranceMs, index, sketch) },
+            onUndoSketch = { viewModel.undoSketch(player.currentPosition, toleranceMs) },
+            onClearDrawing = { viewModel.clearDrawing(player.currentPosition, toleranceMs) },
         ),
-        video = { ClipVideo(player, it) },
+        video = { modifier, overlay -> ClipVideo(player, modifier, overlay) },
     )
 }
 
@@ -88,9 +132,19 @@ data class ClipActions(
     val onMarkHit: () -> Unit = {},
     val onSetShot: (ClipShot) -> Unit = {},
     val onDelete: () -> Unit = {},
+    /** Turns drawing on (pausing the video) or off. */
+    val onDrawingChange: (Boolean) -> Unit = {},
+    val onToolChange: (SketchTool) -> Unit = {},
+    val onAddSketch: (Sketch) -> Unit = {},
+    val onReplaceSketch: (Int, Sketch) -> Unit = { _, _ -> },
+    val onUndoSketch: () -> Unit = {},
+    val onClearDrawing: () -> Unit = {},
 )
 
-/** [video] is a slot because previews have no player. */
+/**
+ * [video] is a slot because previews have no player; it lays the overlay it's given over the picture. Marks drawn on
+ * a frame show while the video is paused there (within [toleranceMs]).
+ */
 @Composable
 fun ClipScreen(
     uiState: ClipUiState,
@@ -99,10 +153,16 @@ fun ClipScreen(
     speed: Float,
     actions: ClipActions,
     modifier: Modifier = Modifier,
-    video: @Composable (Modifier) -> Unit,
+    toleranceMs: Long = 16,
+    isDrawing: Boolean = false,
+    tool: SketchTool = SketchTool.Pen,
+    video: @Composable (Modifier, @Composable (Modifier, Float) -> Unit) -> Unit,
 ) {
     val clip = uiState.clip ?: return
     var confirmingDelete by rememberSaveable { mutableStateOf(false) }
+    var confirmingClear by rememberSaveable { mutableStateOf(false) }
+    val drawing = if (isPlaying) null else uiState.drawings.near(positionMs, toleranceMs)
+    val sketches = drawing?.sketches.orEmpty()
 
     Column(modifier.fillMaxSize().navigationBarsPadding()) {
         VyvyanTopBar(
@@ -114,18 +174,41 @@ fun ClipScreen(
                 }
             },
             actions = {
+                if (isDrawing) {
+                    TextButton(
+                        onClick = { actions.onDrawingChange(false) },
+                        colors = ButtonDefaults.textButtonColors(contentColor = VyvyanTheme.extraColors.headerAccent),
+                    ) { Text(stringResource(R.string.clip_draw_done)) }
+                } else {
+                    IconButton(onClick = { actions.onDrawingChange(true) }) {
+                        Icon(painterResource(R.drawable.ic_draw), contentDescription = stringResource(R.string.clip_draw))
+                    }
+                }
                 IconButton(onClick = { confirmingDelete = true }) {
                     Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.clip_delete))
                 }
             },
         )
-        video(Modifier.weight(1f).fillMaxWidth())
+        video(Modifier.weight(1f).fillMaxWidth()) { overlayModifier, aspect ->
+            if (sketches.isNotEmpty() || isDrawing) {
+                ClipSketchLayer(
+                    sketches = sketches,
+                    tool = if (isDrawing && !isPlaying) tool else null,
+                    aspect = aspect,
+                    frameKey = drawing?.positionMs ?: positionMs,
+                    onAdd = actions.onAddSketch,
+                    onReplace = actions.onReplaceSketch,
+                    modifier = overlayModifier,
+                )
+            }
+        }
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Slider(
                 value = positionMs.toFloat().coerceIn(0f, clip.durationMs.toFloat()),
                 onValueChange = { actions.onSeek(it.toLong()) },
                 valueRange = 0f..clip.durationMs.toFloat(),
             )
+            DrawingMarks(uiState.drawings.map { it.positionMs }, clip.durationMs)
             Text(
                 text = stringResource(R.string.clip_position, secondsText(positionMs), secondsText(clip.durationMs)),
                 style = MaterialTheme.typography.labelMedium,
@@ -140,16 +223,33 @@ fun ClipScreen(
                 onSpeedChange = actions.onSpeedChange,
             )
             HitRow(clip, actions)
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ClipShot.entries.forEach { shot ->
-                    FilterChip(
-                        selected = clip.shot == shot,
-                        onClick = { actions.onSetShot(shot) },
-                        label = { Text(stringResource(shot.labelRes)) },
-                    )
+            if (isDrawing) {
+                SketchTools(tool, hasMarks = sketches.isNotEmpty(), actions, onClear = { confirmingClear = true })
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ClipShot.entries.forEach { shot ->
+                        FilterChip(
+                            selected = clip.shot == shot,
+                            onClick = { actions.onSetShot(shot) },
+                            label = { Text(stringResource(shot.labelRes)) },
+                        )
+                    }
                 }
             }
         }
+    }
+
+    if (confirmingClear) {
+        AlertDialog(
+            onDismissRequest = { confirmingClear = false },
+            title = { Text(stringResource(R.string.clip_clear_title)) },
+            confirmButton = {
+                TextButton(onClick = { confirmingClear = false; actions.onClearDrawing() }) { Text(stringResource(R.string.clip_clear)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmingClear = false }) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
     }
 
     if (confirmingDelete) {
@@ -181,6 +281,53 @@ private fun HitRow(clip: Clip, actions: ClipActions) {
     }
 }
 
+/** Pen, arrow, circle and angle, then undo and clear for the frame shown, with a hint for the tool. */
+@Composable
+private fun SketchTools(tool: SketchTool, hasMarks: Boolean, actions: ClipActions, onClear: () -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            SingleChoiceSegmentedButtonRow(Modifier.weight(1f)) {
+                SketchTool.entries.forEachIndexed { index, option ->
+                    SegmentedButton(
+                        selected = option == tool,
+                        onClick = { actions.onToolChange(option) },
+                        shape = SegmentedButtonDefaults.itemShape(index, SketchTool.entries.size),
+                        icon = {},
+                        label = { Icon(painterResource(option.icon), contentDescription = stringResource(option.label)) },
+                    )
+                }
+            }
+            IconButton(onClick = actions.onUndoSketch, enabled = hasMarks) {
+                Icon(painterResource(R.drawable.ic_undo), contentDescription = stringResource(R.string.clip_sketch_undo))
+            }
+            IconButton(onClick = onClear, enabled = hasMarks) {
+                Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.clip_sketch_clear))
+            }
+        }
+        Text(
+            text = stringResource(tool.hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** Small ticks under the scrubber where something is drawn. */
+@Composable
+private fun DrawingMarks(positions: List<Long>, durationMs: Long) {
+    if (positions.isEmpty() || durationMs <= 0) return
+    val color = MaterialTheme.colorScheme.primary
+    Canvas(Modifier.fillMaxWidth().height(6.dp).padding(horizontal = SliderTrackInset)) {
+        positions.forEach { ms ->
+            val x = size.width * (ms.toFloat() / durationMs).coerceIn(0f, 1f)
+            drawCircle(color, radius = 3.dp.toPx(), center = Offset(x, size.height / 2))
+        }
+    }
+}
+
+/** Where the Material 3 slider puts value 0 and the end: half its 4dp thumb in from each edge (checked on the emulator). */
+private val SliderTrackInset = 2.dp
+
 @PreviewLightDark
 @Composable
 private fun ClipScreenPreview() {
@@ -193,7 +340,7 @@ private fun ClipScreenPreview() {
                 isPlaying = false,
                 speed = 0.5f,
                 actions = ClipActions(),
-                video = { Surface(it, color = MaterialTheme.colorScheme.surfaceContainerHighest) {} },
+                video = { modifier, _ -> Surface(modifier, color = MaterialTheme.colorScheme.surfaceContainerHighest) {} },
             )
         }
     }

@@ -221,6 +221,25 @@
     <string name="clip_mark_hit">Mark the hit here</string>
     <string name="clip_move_hit">Move the hit here</string>
     <string name="clip_go_to_hit">Go to hit (%1$s)</string>
+    <string name="clip_draw">Draw</string>
+    <string name="clip_draw_done">Done</string>
+    <string name="clip_sketch_pen">Pen</string>
+    <string name="clip_sketch_arrow">Arrow</string>
+    <string name="clip_sketch_circle">Circle</string>
+    <string name="clip_sketch_angle">Angle</string>
+    <string name="clip_sketch_undo">Undo last mark</string>
+    <string name="clip_sketch_clear">Clear this frame</string>
+    <string name="clip_hint_pen">Draw freely, like the racket path.</string>
+    <string name="clip_hint_arrow">Drag from the start to the end.</string>
+    <string name="clip_hint_circle">Drag from the centre out.</string>
+    <string name="clip_hint_angle">Tap 3 points, the joint second. Drag a point to adjust.</string>
+    <string name="clip_clear_title">Clear the drawing on this frame?</string>
+    <string name="clip_clear">Clear</string>
+    <plurals name="clip_drawing_description">
+        <item quantity="one">%d mark drawn on this frame</item>
+        <item quantity="other">%d marks drawn on this frame</item>
+    </plurals>
+    <string name="clip_angle_description">angle %d°</string>
     <string name="clip_delete">Delete clip</string>
     <string name="clip_delete_title">Delete this clip?</string>
     <string name="clip_delete_body">The video is removed from the app. The original on your phone, if you still have it, isn\'t touched.</string>

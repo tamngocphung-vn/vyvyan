@@ -4,6 +4,13 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.vyvyan.badminton.data.local.VyvyanDatabase
+import com.vyvyan.badminton.domain.model.VideoPoint
+import com.vyvyan.badminton.domain.model.Sketch
+import com.vyvyan.badminton.domain.model.ClipShot
+import com.vyvyan.badminton.domain.model.ClipDrawing
+import com.vyvyan.badminton.data.local.toModel
+import com.vyvyan.badminton.data.local.SketchCodec
+import com.vyvyan.badminton.data.local.ClipEntity
 import com.vyvyan.badminton.data.repository.RoomDrillRepository
 import com.vyvyan.badminton.data.repository.RoomPlanRepository
 import com.vyvyan.badminton.data.repository.RoomTraineeRepository
@@ -314,5 +321,27 @@ class VyvyanDatabaseTest {
         tactics.delete(id)
         assertNull(tactics.get(id))
         db.query("SELECT COUNT(*) FROM tactic_frame", null).use { c -> c.moveToNext(); assertEquals(0, c.getInt(0)) }
+    }
+
+    @Test
+    fun aClipKeepsOneDrawingPerMomentAndLosesThemWithTheClip() = runTest {
+        val clips = db.clipDao()
+        val clipId = clips.insert(
+            ClipEntity(fileName = "a.mp4", shot = ClipShot.Smash, recordedOn = LocalDate.of(2026, 11, 19), durationMs = 4_000, sizeBytes = 1, hitMs = null, addedAt = Instant.EPOCH),
+        )
+        val angle = Sketch.Angle(VideoPoint(0.2f, 0.3f), VideoPoint(0.4f, 0.4f), VideoPoint(0.5f, 0.2f))
+        val arrow = Sketch.Arrow(VideoPoint(0.1f, 0.1f), VideoPoint(0.9f, 0.9f))
+        clips.saveDrawing(clipId, 1_200, SketchCodec.encode(listOf(angle)))
+        clips.saveDrawing(clipId, 1_200, SketchCodec.encode(listOf(angle, arrow)))
+        clips.saveDrawing(clipId, 2_000, SketchCodec.encode(listOf(arrow)))
+
+        val saved = clips.observeDrawings(clipId).first().map { it.toModel() }
+        assertEquals(listOf(ClipDrawing(1_200, listOf(angle, arrow)), ClipDrawing(2_000, listOf(arrow))), saved)
+
+        clips.saveDrawing(clipId, 2_000, "") // nothing left: the moment goes
+        assertEquals(1, clips.observeDrawings(clipId).first().size)
+
+        clips.delete(clipId)
+        db.query("SELECT COUNT(*) FROM clip_drawing", null).use { c -> c.moveToNext(); assertEquals(0, c.getInt(0)) }
     }
 }

@@ -256,6 +256,25 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migrate9To10AddsClipDrawingsAndKeepsClipsAndPlays() {
+        helper.createDatabase(DB, 9).apply {
+            execSQL("INSERT INTO clip (id, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs, addedAt) VALUES (1, 'a.mp4', 'Smash', 20400, 4000, 10, 1200, 0)")
+            execSQL("INSERT INTO tactic_play (id, name, mode, updatedAt) VALUES (1, 'Serve press', 'Doubles', 0)")
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(DB, 10, true)
+
+        db.query("SELECT COUNT(*) FROM clip_drawing").use { c -> c.moveToNext(); assertEquals(0, c.getInt(0)) }
+        db.query("SELECT fileName, hitMs FROM clip").use { c ->
+            c.moveToNext()
+            assertEquals("a.mp4", c.getString(0))
+            assertEquals(1200L, c.getLong(1))
+        }
+        db.query("SELECT name FROM tactic_play").use { c -> c.moveToNext(); assertEquals("Serve press", c.getString(0)) }
+    }
+
     private companion object {
         const val DB = "migration-test.db"
     }

@@ -84,6 +84,8 @@ something that can't happen again (a one-off setup step, a bug since fixed for g
   are tuned for text and fail as filled shapes. Keep the results in `VyvyanTheme.extraColors`.
 - **Drag to reorder: swap when the row's leading edge passes the neighbour's middle,** and wait for a new layout before
   the next swap. Swapping on "middle over neighbour" flickers with rows of mixed heights.
+- **An overlay on the video needs `resizeWithContentScale(...).fillMaxSize()`.** The resize modifier only caps the
+  size, so a bare `Canvas` there is 0×0: it draws nothing and gets no touches. (2026-11-19: clip drawing did nothing.)
 - **Mixed-type bind arguments need `arrayOf<Any>(...)`** (or `arrayOf<Any?>`); Kotlin 2.4 rejects the inferred type.
 
 ## Assets

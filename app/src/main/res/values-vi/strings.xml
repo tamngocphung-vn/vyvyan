@@ -206,6 +206,24 @@
     <string name="clip_mark_hit">Đánh dấu điểm chạm</string>
     <string name="clip_move_hit">Dời điểm chạm về đây</string>
     <string name="clip_go_to_hit">Đến điểm chạm (%1$s)</string>
+    <string name="clip_draw">Vẽ</string>
+    <string name="clip_draw_done">Xong</string>
+    <string name="clip_sketch_pen">Bút</string>
+    <string name="clip_sketch_arrow">Mũi tên</string>
+    <string name="clip_sketch_circle">Vòng tròn</string>
+    <string name="clip_sketch_angle">Góc</string>
+    <string name="clip_sketch_undo">Bỏ nét vừa vẽ</string>
+    <string name="clip_sketch_clear">Xoá hình vẽ khung này</string>
+    <string name="clip_hint_pen">Vẽ tự do, như đường vợt.</string>
+    <string name="clip_hint_arrow">Kéo từ điểm đầu đến điểm cuối.</string>
+    <string name="clip_hint_circle">Kéo từ tâm ra ngoài.</string>
+    <string name="clip_hint_angle">Chạm 3 điểm, khớp ở giữa. Kéo một điểm để chỉnh.</string>
+    <string name="clip_clear_title">Xoá hình vẽ trên khung này?</string>
+    <string name="clip_clear">Xoá</string>
+    <plurals name="clip_drawing_description">
+        <item quantity="other">%d nét vẽ trên khung này</item>
+    </plurals>
+    <string name="clip_angle_description">góc %d°</string>
     <string name="clip_delete">Xóa video</string>
     <string name="clip_delete_title">Xóa video này?</string>
     <string name="clip_delete_body">Video sẽ bị xóa khỏi ứng dụng. Bản gốc trên điện thoại, nếu còn, vẫn được giữ nguyên.</string>

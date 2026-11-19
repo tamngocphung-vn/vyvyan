@@ -145,7 +145,7 @@ new task on the Calendar, because ViewModels outlive `recreate()` and keep the o
   has plans on those days, a dialog asks: Replace, Keep (fill only the empty days) or Cancel. All in one
   transaction (`PlanRepository.replaceDays`).
 
-### Technique tab (clip library; no AI yet)
+### Technique tab (clip library with drawing; no AI yet)
 Built 2026-11-07: `TechniqueScreen` + `TechniqueViewModel`, route `technique`. A **library** of clips that belong to
 no trainee (user, 2026-11-18; DB version 7 dropped `clip.traineeId` and kept every clip). Newest first, with filter
 chips for the shot (tap the selected one again to clear it), and a line with the count and size ("only on this
@@ -158,6 +158,13 @@ Details of the clips themselves:
   until it is.
 - `ClipScreen` (route `clip/{clipId}`) plays the clip muted, with 1×, ½× and ¼× speed, frame steps and a scrubber.
   The coach marks the moment of the hit, can correct the shot and can delete the clip.
+- **Drawing on a clip** (user, 2026-11-19): the Draw icon in the top bar (Done while drawing) pauses the video and shows the tools Pen, Arrow, Circle (drag from
+  the centre out) and Angle (tap 3 points with the joint second; with the Angle tool its points can be dragged), plus
+  Undo and Clear (asks first) for the frame shown. Marks are one yellow with a dark edge, so they show on any video.
+  The angle's degrees are measured on the real picture (`Sketch.Angle.degrees(aspect)`, since `VideoPoint` stretches
+  both sides to 0..1). Marks belong to one frame (`clip_drawing` table, DB version 10, one row per moment, text from
+  `SketchCodec`) and show while paused within half a frame of it. Playing stops on each drawn frame so the coach can
+  explain; Play again goes on. Dots under the scrubber show where drawings are. Saved at once, like the hit mark.
 - Comparing two clips side by side was removed on 2026-11-18 (user: not needed). Don't bring it back unasked.
 - Media3 1.11.1 (`media3-exoplayer`, `media3-ui-compose`), approved by the user on 2026-11-07. The player tries the
   emulator's `goldfish` decoder last, because it fails on the first data it's given there. Deleting a trainee
@@ -318,6 +325,7 @@ TrainingRecordDrill(recordId, position, drillName, category, durationMin?, reps?
 Clip(id, fileName, shot, recordedOn, durationMs, sizeBytes, hitMs?, addedAt)  // DB version 6; version 7 dropped traineeId; the file is in ClipFiles
 TacticPlay(id, name, mode, updatedAt)                        // DB version 9, table tactic_play
 TacticFrame(id, playId, position, players, shuttle, arrows, caption)  // tactic_frame, cascade on play delete; dots and arrows as text (TacticCodec)
+ClipDrawing(id, clipId, positionMs, sketches)                // DB version 10, table clip_drawing, cascade on clip delete; marks as text (SketchCodec)
 ```
 
 Where it lives (built in part 2):
@@ -387,6 +395,8 @@ Streaks (compute in `domain/`; don't store them):
   No upgrade test needed.
   0.14.3 made on 2026-11-19 (database version still 9): Play goes on from the frame shown; frame note removed.
   No upgrade test needed.
+  0.15.0 made on 2026-11-19 (database version 10, adds clip_drawing): duplicate a play (⋮ menu); draw on clips with
+  pen, arrow, circle and angle. Upgrade from 0.14.3 tested: the clip and its hit mark were kept, and drawing works.
 
 ## Theme & assets
 

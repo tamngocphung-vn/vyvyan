@@ -4,10 +4,12 @@ import com.vyvyan.badminton.domain.model.AppLanguage
 import com.vyvyan.badminton.domain.model.AppSettings
 import com.vyvyan.badminton.domain.model.AppTheme
 import com.vyvyan.badminton.domain.model.Clip
+import com.vyvyan.badminton.domain.model.ClipDrawing
 import com.vyvyan.badminton.domain.model.ClipShot
 import com.vyvyan.badminton.domain.model.DayPlan
 import com.vyvyan.badminton.domain.model.Drill
 import com.vyvyan.badminton.domain.model.DrillCategory
+import com.vyvyan.badminton.domain.model.Sketch
 import com.vyvyan.badminton.domain.model.RecordDrill
 import com.vyvyan.badminton.domain.model.TacticPlay
 import com.vyvyan.badminton.domain.model.Trainee
@@ -33,6 +35,12 @@ interface ClipRepository {
     suspend fun add(sourceUri: String, shot: ClipShot, recordedOn: LocalDate): Boolean
     suspend fun setHit(id: Long, hitMs: Long)
     suspend fun setShot(id: Long, shot: ClipShot)
+
+    /** What the coach drew on the clip, one entry per moment, earliest first. */
+    fun observeDrawings(clipId: Long): Flow<List<ClipDrawing>>
+
+    /** Replaces what's drawn at [positionMs]; an empty list removes the moment. */
+    suspend fun saveDrawing(clipId: Long, positionMs: Long, sketches: List<Sketch>)
 
     /** Also deletes the video file. */
     suspend fun delete(id: Long)

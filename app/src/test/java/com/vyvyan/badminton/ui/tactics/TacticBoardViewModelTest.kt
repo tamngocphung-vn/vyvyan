@@ -238,6 +238,43 @@ class TacticBoardViewModelTest {
     }
 
     @Test
+    fun duplicatingSavesACopyAndEditsItLeavingTheOriginalAsSaved() {
+        val repository = FakeTacticRepository(listOf(saved))
+        val vm = viewModel(repository, 7)
+        vm.selectFrame(1)
+        vm.movePlayer(0, CourtPoint(0.1f, 0.9f)) // unsaved, goes into the copy
+        vm.duplicate("Clear → attack (copy)")
+
+        val plays = repository.plays.value
+        assertEquals(2, plays.size)
+        assertEquals(saved.frames, plays.single { it.id == 7L }.frames)
+        val copy = plays.single { it.id != 7L }
+        assertEquals("Clear → attack (copy)", copy.name)
+        assertEquals(CourtPoint(0.1f, 0.9f), copy.frames[1].players[0])
+
+        val state = vm.uiState.value
+        assertEquals("Clear → attack (copy)", state.draft.name)
+        assertFalse(state.hasChanges)
+        assertEquals(1, state.frameIndex)
+        assertTrue(state.isNaming) // to give the variant its own name
+        vm.rename("Clear → attack, drive")
+        assertEquals("Clear → attack, drive", repository.plays.value.single { it.id == copy.id }.name)
+        assertEquals("Clear → attack", repository.plays.value.single { it.id == 7L }.name)
+
+        vm.movePlayer(1, CourtPoint(0.2f, 0.95f))
+        vm.save() // saves the copy, not the original
+        assertEquals(saved.frames, repository.plays.value.single { it.id == 7L }.frames)
+        assertEquals(CourtPoint(0.2f, 0.95f), repository.plays.value.single { it.id == copy.id }.frames[1].players[1])
+    }
+
+    @Test
+    fun aNewPlayCannotBeDuplicated() {
+        val repository = FakeTacticRepository()
+        viewModel(repository).duplicate("x (copy)")
+        assertTrue(repository.plays.value.isEmpty())
+    }
+
+    @Test
     fun deletingClosesTheBoard() {
         val repository = FakeTacticRepository(listOf(saved))
         val vm = viewModel(repository, 7)

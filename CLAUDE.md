@@ -189,6 +189,10 @@ belong to no trainee, and there are no trainee stickers on the dots (user: a dis
   - Switching Singles/Doubles with more than one frame asks first, because the frames are replaced by one starting
     frame. Changes stay on the board until Save. A new play asks for its name on the first save. Closing with unsaved
     changes asks Discard / Keep editing.
+  - Top bar: Focus, Save, and a ⋮ menu with Rename, and for a saved play **Duplicate** and Delete (moved there on
+    2026-11-19 so the name has room). **Duplicate** (user, 2026-11-19, to make a slightly different play quickly) saves
+    the play as shown, unsaved edits included, as a new play "<name> (copy)" and goes on editing the copy; the original
+    stays as last saved. The name dialog opens straight away, since a long name hides "(copy)"; Cancel keeps it.
   - **Focus** (user, 2026-11-19, for talking a play through): a full-screen icon in the top bar hides the top bar and
     every control. What's left is the court as large as it fits and one strip: leave focus, previous
     and next frame, "Frame 2 of 3", Play. Dragging dots still works there (move tool) and counts as an edit to save.

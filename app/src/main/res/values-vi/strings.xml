@@ -291,6 +291,9 @@
     <string name="tactics_play">Phát</string>
     <string name="tactics_stop">Dừng</string>
     <string name="tactics_rename">Đổi tên</string>
+    <string name="tactics_more">Thêm</string>
+    <string name="tactics_duplicate">Nhân bản</string>
+    <string name="tactics_copy_name">%1$s (bản sao)</string>
     <string name="tactics_name_title">Đặt tên cho bài</string>
     <string name="tactics_name_label">Tên</string>
     <string name="tactics_delete">Xoá bài</string>

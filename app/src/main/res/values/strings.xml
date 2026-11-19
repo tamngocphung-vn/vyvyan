@@ -342,6 +342,9 @@
     <string name="tactics_play">Play</string>
     <string name="tactics_stop">Stop</string>
     <string name="tactics_rename">Rename</string>
+    <string name="tactics_more">More</string>
+    <string name="tactics_duplicate">Duplicate</string>
+    <string name="tactics_copy_name">%1$s (copy)</string>
     <string name="tactics_name_title">Name this play</string>
     <string name="tactics_name_label">Name</string>
     <string name="tactics_delete">Delete play</string>

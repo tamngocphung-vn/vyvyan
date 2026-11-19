@@ -105,6 +105,7 @@ fun TacticBoardRoute(onClose: () -> Unit, viewModel: TacticBoardViewModel = hilt
             onRename = viewModel::rename,
             onCancelRename = viewModel::cancelRename,
             onSave = viewModel::save,
+            onDuplicate = viewModel::duplicate,
             onDelete = viewModel::delete,
         ),
     )
@@ -133,6 +134,8 @@ data class TacticBoardActions(
     val onRename: (String) -> Unit = {},
     val onCancelRename: () -> Unit = {},
     val onSave: () -> Unit = {},
+    /** Gets the copy's name. */
+    val onDuplicate: (String) -> Unit = {},
     val onDelete: () -> Unit = {},
 )
 
@@ -192,19 +195,12 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
                     IconButton(onClick = { actions.onSetFocused(true) }, enabled = !uiState.isLoading) {
                         Icon(painterResource(R.drawable.ic_focus), contentDescription = stringResource(R.string.tactics_focus))
                     }
-                    IconButton(onClick = actions.onStartRename, enabled = !uiState.isLoading) {
-                        Icon(painterResource(R.drawable.ic_edit), contentDescription = stringResource(R.string.tactics_rename))
-                    }
-                    if (!uiState.isNew) {
-                        IconButton(onClick = { confirmDelete = true }) {
-                            Icon(painterResource(R.drawable.ic_delete), contentDescription = stringResource(R.string.tactics_delete))
-                        }
-                    }
                     TextButton(
                         onClick = actions.onSave,
                         enabled = !uiState.isLoading && (uiState.isNew || uiState.hasChanges),
                         colors = ButtonDefaults.textButtonColors(contentColor = VyvyanTheme.extraColors.headerAccent),
                     ) { Text(stringResource(R.string.action_save)) }
+                    PlayMenu(uiState, actions, onDelete = { confirmDelete = true })
                 },
             )
         },
@@ -279,6 +275,38 @@ fun TacticBoardScreen(uiState: TacticBoardUiState, onClose: () -> Unit, actions:
 
 /** What the board shows right now: the selected frame, or the one being played. */
 private data class BoardView(val frame: TacticFrame, val frameIndex: Int)
+
+/** Rename, and for a saved play Duplicate and Delete: kept off the top bar so the play's name has room. */
+@Composable
+private fun PlayMenu(uiState: TacticBoardUiState, actions: TacticBoardActions, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, enabled = !uiState.isLoading) {
+            Icon(painterResource(R.drawable.ic_more_vert), contentDescription = stringResource(R.string.tactics_more))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.tactics_rename)) },
+                leadingIcon = { Icon(painterResource(R.drawable.ic_edit), contentDescription = null) },
+                onClick = { open = false; actions.onStartRename() },
+            )
+            if (!uiState.isNew) {
+                val copyName = stringResource(R.string.tactics_copy_name, uiState.draft.name)
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tactics_duplicate)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_copy), contentDescription = null) },
+                    enabled = !uiState.isPlaying,
+                    onClick = { open = false; actions.onDuplicate(copyName) },
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tactics_delete)) },
+                    leadingIcon = { Icon(painterResource(R.drawable.ic_delete), contentDescription = null) },
+                    onClick = { open = false; onDelete() },
+                )
+            }
+        }
+    }
+}
 
 @Composable
 private fun Court(uiState: TacticBoardUiState, board: BoardView, actions: TacticBoardActions, modifier: Modifier) {

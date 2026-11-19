@@ -209,6 +209,23 @@ class TacticBoardViewModel @Inject constructor(
         }
     }
 
+    /**
+     * Saves the play as shown, unsaved changes included, as a new play called [copyName], and goes on editing the
+     * copy. The original stays as last saved. The name dialog opens, because a long name hides the "(copy)" and the
+     * variant usually wants its own name; cancelling keeps [copyName].
+     */
+    fun duplicate(copyName: String) {
+        val state = _uiState.value
+        if (state.isNew || state.isLoading || state.isPlaying) return
+        val draft = state.draft.copy(name = copyName.trim().ifEmpty { state.draft.name })
+        viewModelScope.launch {
+            playId = repository.save(TacticPlay(0, draft.name, draft.mode, draft.frames, Instant.EPOCH))
+            savedStateHandle[PLAY_ID_ARG] = playId
+            saved = draft
+            _uiState.update { it.copy(draft = draft, hasChanges = false, isNaming = true, saveAfterName = true) }
+        }
+    }
+
     fun delete() {
         viewModelScope.launch {
             if (playId != 0L) repository.delete(playId)

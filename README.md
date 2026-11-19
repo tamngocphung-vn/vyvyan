@@ -6,16 +6,21 @@ A badminton training planner for Android with a cute Pokémon-sticker look, buil
 - 🏷️ **Drills:** a library with tags for skill, level and format, grouped by level
 - 📝 **Day planner:** add, drag to order and edit the drills for any day, and assign trainees
 - ✅ **Attendance:** after a session, the trainer ticks each trainee who trained
-- 👤 **Trainees:** a profile for each player, with a sticker avatar they pick themselves
+- 👤 **Trainees:** a profile for each player, with a sticker avatar they pick themselves, and a quick view of the
+  coach's note and last session
+- 🎥 **Technique:** a library of video clips by shot, played slowly frame by frame to mark the moment of the hit
+- ♟️ **Tactics:** a court board for singles and doubles with draggable players and shuttle, run and shot arrows,
+  standard formations, and frames that play as an animation, plus a Focus view for talking a play through
 - ⚙️ **Settings:** English or Tiếng Việt, and light or dark, or follow the phone for both
 - 🏅 **Badges:** earned by total training time, from First Serve to Shuttle Demon at 300 hours
-- 🔥 **Progress:** each trainee's next session, coach's note, time on each skill, streak calendar, a year of training days, stats and training history
+- 🔥 **Progress:** each trainee's next session, coach's note, training time per skill, streak calendar, a year of
+  training days, stats and training history
 
-> Status: early development (MVP). See [CLAUDE.md](CLAUDE.md) for the full spec and conventions.
+> Status: in use by one coach, released as signed APKs (latest 0.14.0). See [CLAUDE.md](CLAUDE.md) for the full spec and conventions.
 
 ## Tech
 
-Kotlin · Jetpack Compose · Material 3 · Room · Hilt · Navigation Compose
+Kotlin · Jetpack Compose · Material 3 · Room · Hilt · Navigation Compose · Media3 (clips)
 
 ## Setup
 
@@ -56,12 +61,14 @@ versions can't be installed over the current one.
 
 ```
 app/src/main/java/com/vyvyan/badminton/
-  MainActivity.kt            entry point (edge-to-edge, theme)
-  navigation/                bottom-nav tabs
+  MainActivity.kt            entry point (edge-to-edge, theme, language)
+  navigation/                the five bottom-nav tabs
+  data/                      Room database, DAOs, repositories, clip files, settings
+  domain/                    models and rules: attendance, streaks, badges, training time, tactics
   ui/VyvyanApp.kt            app shell: bottom nav + screens
   ui/theme/                  colours (from the calendar art), Nunito type, theme
-  ui/components/             StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState, Stickers
-  ui/calendar|day|drills|trainees|profile/  one folder per screen
+  ui/components/             StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState, MonthGrid, Stickers
+  ui/calendar|day|drills|trainees|profile|technique|clips|tactics|settings/  one folder per area
 ```
 
 ## Working with Claude Code

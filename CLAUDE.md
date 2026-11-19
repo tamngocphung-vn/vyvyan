@@ -53,8 +53,9 @@ Ask before adding any dependency not listed here.
 1. Read `LESSONS.md`: past mistakes and the rules that came out of them.
 2. Use the installed agent skills (`.claude/skills/`, start with `using-agent-skills`) whenever
    they apply, e.g. `incremental-implementation` for building and `frontend-ui-engineering` for any UI.
-3. When something goes wrong, a check catches a mistake, or the user corrects you, add an entry to
-   `LESSONS.md` before finishing the task.
+3. When something goes wrong, a check catches a mistake, or the user corrects you, add a rule to
+   `LESSONS.md` before finishing the task. Keep it compact: one bullet per rule, grouped by topic, and delete rules
+   that moved into this file or can't happen again.
 
 ## Builds and tests run in a subagent
 
@@ -423,8 +424,8 @@ Asset rules:
     domain/      (models, use cases: SetAttendanceUseCase, StreakCalculator, ...)
     ui/theme/    (Color.kt, Theme.kt, Type.kt, Shape.kt)
     ui/calendar/ ui/day/ ui/drills/ ui/trainees/ ui/profile/ ui/technique/ ui/clips/ ui/tactics/
-    ui/components/ (shared composables: StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState;
-                    later AvatarPicker, MonthGrid, ...)
+    ui/components/ (shared composables: StickerAvatar, TrainerAvatar, VyvyanTopBar, EmptyState,
+                    AvatarPicker, MonthGrid, NumberField, ...)
     navigation/
   ```
 - `MonthGrid` is shared by the main Calendar and the profile streak calendar. Build it once, with
@@ -471,7 +472,10 @@ Asset rules:
       time card on 2026-11-18.)
   13. ✅ Settings: Vietnamese, language switch, and a light/dark switch.
   14. ✅ Badges for total training time.
-  15. Backup: export/import JSON file (when others start using the app, or before a phone change). Postponed by the
+  15. ✅ Clips in the Technique tab, now a library that belongs to no trainee (comparing was removed on 2026-11-18).
+  16. ✅ Trainees quick view, and correcting past sessions when a drill's skills change.
+  17. ✅ Tactics tab: court board with formations, arrows, frames, playback and Focus.
+  18. Backup: export/import JSON file (when others start using the app, or before a phone change). Postponed by the
       user on 2026-11-07.
 - After each slice: build, run the tests, and summarize what changed and how to see it on the device.
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
@@ -492,8 +496,8 @@ Asset rules:
   body position and follow-through were readable; timing and contact point only roughly; grip not at all. The coach
   corrected my shot types (1 of 3 right, see `LESSONS.md`), so the coach picks the shot type, and the checks must suit
   it: clear, full smash and stick smash differ. Tutorial source: notes on BadmintonInsight's YouTube smash video.
-  Planned order: compare clips side by side without AI (built, see **Clips**), then AI drafts for one stroke, then
-  progress over time.
+  Planned order: AI drafts for one stroke, then progress over time. (Side-by-side comparing was built first and removed
+  on 2026-11-18 as not needed; the clip library stays.)
 - **Skill badges** (2026-11-06; for later): badges for enough hours on one skill, such as Clear, Drop shot or Smash.
   Time per skill already exists in `domain/TrainingProgress.kt`. `set3` has 6 unused badges.
 - **Attendance badges** (2026-11-06; for later): for showing up, such as 10 sessions in a row, using the existing

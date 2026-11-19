@@ -368,6 +368,9 @@ Streaks (compute in `domain/`; don't store them):
   0.12.0 made on 2026-11-18 (database version 7): clips became a library without a trainee, comparing removed. Upgrade
   from 0.11.0 tested on the emulator: a clip with a marked hit kept its shot, date, hit and video.
   0.13.0 made on 2026-11-18 (database version still 7): one Training time card on the trainee card. No upgrade test needed.
+  0.14.0 made on 2026-11-19 (database versions 8 and 9): past-sessions fix, Trainees quick view, Tactics tab with Focus.
+  Upgrade from 0.13.0 tested on the emulator: a trained session kept its drill and minutes, changing that drill's skills
+  offered to update the 1 past session (so the name link worked), and the Tactics tab opened empty.
 
 ## Theme & assets
 

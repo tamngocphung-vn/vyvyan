@@ -17,8 +17,8 @@ android {
         applicationId = "com.vyvyan.badminton"
         minSdk = 26
         targetSdk = 37
-        versionCode = 8
-        versionName = "0.13.0"
+        versionCode = 9
+        versionName = "0.14.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

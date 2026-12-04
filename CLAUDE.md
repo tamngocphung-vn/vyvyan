@@ -400,10 +400,12 @@ Streaks (compute in `domain/`; don't store them):
 
 ## Theme & assets
 
-Root `assets/` is the **design reference** (not the Android `assets/` folder). See `assets/STICKERS.md`.
+Root `assets/` is the **local-only design reference** (not the Android `assets/` folder); it is ignored by Git.
+See `assets/STICKERS.md` in the maintainer's local checkout.
 - `calendar.jpg`, the "Poketober 2026" sticker calendar, is the **main visual reference**.
-- The 29 stickers are already converted to `app/src/main/res/drawable-nodpi/sticker_<key>.webp` (512px).
-  They have opaque white backgrounds, so always render them on a white rounded surface.
+- The 29 stickers are already converted to `app/src/main/res/drawable-nodpi/sticker_<key>.webp` (512px). These
+  app image files are local-only and ignored by Git. They have opaque white backgrounds, so always render them on
+  a white rounded surface.
 - `mascot_dragonite.webp` (transparent) is the **trainer's avatar**. Show it in the top app bar (e.g.
   "Coach Dragonite" greeting on Calendar), next to the attendance ticks on Day Detail, and in empty
   states / the splash screen. It's **not** in the trainee avatar picker. It's transparent, so it needs
@@ -437,8 +439,8 @@ Asset rules:
 - Never rename a shipped sticker file (that would break stored keys). Add new ones instead.
 - Resource names must be lowercase `[a-z0-9_]` and can't start with a digit. Downscale new art to
   ~512px WebP. Leave originals in root `assets/` untouched.
-- The stickers are fan art by "Yellowdog", which is fine for personal/family use. Flag it to the user
-  before any public release (e.g. Play Store).
+- The stickers are fan art by "Yellowdog". The originals and app copies stay local-only; earlier Git
+  commits still contain them unless history is separately rewritten.
 
 ## Code conventions
 
@@ -506,8 +508,8 @@ Asset rules:
 - Commit each part once it's verified (build, tests, lint, on-device check), one commit per part,
   so the history shows clear progress (the user's preference). Push only when asked. Ask before adding dependencies.
 - GitHub: `origin` is github.com/tamngocphung-vn/vyvyan, **private** since 2026-11-06, shared with friends as
-  collaborators. Keep it private while the repo holds the fan art and badge art (see "Asset rules"). Making it
-  public needs replacement art and a decision about the email in the commits.
+  collaborators. Artwork is excluded from new commits, but previous commits retain it unless Git history is
+  separately rewritten. Decide how to handle history before making the repository public.
 - If a requirement here is ambiguous, ask instead of guessing, and update this file once it's decided.
 - If the user suggests something the app already has, or that overlaps with it, say so and discuss it before
   recording or building it. They can't be expected to know what's already in the code.

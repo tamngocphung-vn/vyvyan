@@ -1,6 +1,6 @@
 # Vyvyan 🏸
 
-A badminton training planner for Android with a cute Pokémon-sticker look, built with Material Design 3.
+A badminton training planner for Android with a cute sticker theme, built with Material Design 3.
 
 - 📅 **Calendar:** a big month view showing the drills planned for each day, and copying one week's plan onto the next
 - 🏷️ **Drills:** a library with tags for skill, level and format, grouped by level
@@ -78,11 +78,12 @@ app/src/main/java/com/vyvyan/badminton/
 - Builds and tests run in the `android-test-runner` subagent (Haiku). A hook in `.claude/settings.json`
   blocks Gradle build/test runs in the main session, so long logs stay out of the conversation.
 
-## Assets
+## Local-only files
 
-- `assets/` holds the original design reference: the "Poketober 2026" sticker calendar and its stickers.
-- The optimized copies the app uses live in `app/src/main/res/drawable-nodpi/`.
-- [assets/STICKERS.md](assets/STICKERS.md) lists which file is which.
+Artwork in `assets/` and `app/src/main/res/drawable-nodpi/` is kept only in the maintainer's local
+checkout and is not included in new commits. As a result, a fresh clone does not contain the image
+resources needed to build the app; use properly licensed replacement artwork before building from a
+clone. The bundled Nunito font's license is in [`licenses/Nunito-OFL.txt`](licenses/Nunito-OFL.txt).
 
-The sticker art is fan art by **Yellowdog**, and Pokémon is a trademark of Nintendo / Game Freak / The
-Pokémon Company. This project is for personal use. Replace the art before any public release.
+This removes artwork from the current source tree only. Earlier Git commits still contain the files;
+the repository history has not been rewritten.

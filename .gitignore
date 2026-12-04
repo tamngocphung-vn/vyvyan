@@ -31,3 +31,7 @@ keystore.properties
 
 # Trainee videos stay off GitHub
 assets/vids/
+
+# Artwork stays in the local checkout and is not published
+/assets/
+/app/src/main/res/drawable-nodpi/*.webp
